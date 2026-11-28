@@ -1,0 +1,93 @@
+.member-business-directory {
+  container-type: inline-size;
+  font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+  color: #130f2d;
+  max-width: 1440px;
+  margin-inline: auto;
+}
+.directory-heading { position: relative; padding: 8px 0 24px; overflow: clip; }
+.directory-heading::after { content: ''; position: absolute; right: -80px; top: -135px; width: 300px; height: 300px; border: 1px dashed #0097d730; border-radius: 50%; pointer-events: none; animation: directory-orbit 140s linear infinite; }
+.directory-heading > div { position: relative; z-index: 1; }
+.directory-heading .directory-eyebrow { color: #1f4789; font-size: 10px; font-weight: 700; letter-spacing: .12em; margin-bottom: 10px; }
+.directory-heading h2 { font-size: clamp(26px, 4cqi, 40px); font-weight: 800; line-height: 1.16; letter-spacing: -.05em; margin-bottom: 10px; color: #130f2d; }
+.directory-heading p:last-child { font-size: 14px; line-height: 1.75; color: #596579; max-width: 660px; }
+.member-business-directory .directory-desktop { display: flex; gap: 24px; }
+.member-business-directory .directory-mobile { display: none; }
+.directory-facets { width: 240px; }
+.directory-facets > div { border-color: #dce3e9; border-radius: 16px; box-shadow: none; }
+.directory-facets > div:first-child { background: #edf6fb; border-top: 3px solid #0097d7; }
+.directory-facets > div:first-child > p:first-child { color: #1f4789; letter-spacing: -.05em; }
+.directory-search { min-height: 64px; border: 1px solid #dce3e9; border-radius: 14px; box-shadow: none; }
+.directory-search input { min-width: 0; min-height: 44px; color: #130f2d; }
+.directory-search input:focus-visible { outline: 2px solid #0097d7; outline-offset: 2px; border-radius: 8px; }
+.directory-search button { min-height: 44px; }
+.directory-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.directory-profile-card { min-width: 0; display: flex; flex-direction: column; background: #fff; border: 1px solid #dce3e9; border-radius: 5px; overflow: hidden; cursor: pointer; transition: border-color .2s, transform .25s; }
+.directory-profile-card:hover { border-color: #0097d7; transform: translateY(-3px); }
+.directory-profile-card:focus-visible { outline: 2px solid #0097d7; outline-offset: 3px; }
+.directory-profile-masthead { min-height: 42px; display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0 18px; border-bottom: 1px solid #e3e9ee; color: #1f4789; font-size: 10px; font-weight: 700; }
+.directory-profile-masthead span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.directory-profile-masthead span:last-child { color: #7b8794; font-weight: 500; flex-shrink: 0; }
+.directory-profile-identity { display: flex; align-items: center; gap: 15px; min-height: 118px; padding: 20px 18px; background: #f2fafd; }
+.directory-profile-avatar { width: 68px; height: 80px; flex: 0 0 68px; border-radius: 4px; object-fit: cover; background: #e2f2f8; }
+.directory-profile-person { min-width: 0; flex: 1; }
+.directory-profile-name-row { display: flex; align-items: center; gap: 8px; }
+.directory-profile-name-row h3 { min-width: 0; margin: 0; color: #130f2d; font-size: 19px; line-height: 1.15; font-weight: 800; letter-spacing: -.025em; overflow-wrap: anywhere; }
+.directory-profile-chinese, .directory-profile-position, .directory-profile-company { margin: 0; overflow-wrap: anywhere; }
+.directory-profile-chinese { color: #7b8794; font-size: 11px; }
+.directory-profile-position { margin-top: 7px; color: #596579; font-size: 12px; line-height: 1.4; }
+.directory-profile-company { margin-top: 2px; color: #1f4789; font-size: 13px; line-height: 1.45; font-weight: 700; }
+.directory-ideal-mark { flex-shrink: 0; color: #1f4789; background: #fff; border: 1px solid #b9ddeb; padding: 2px 6px; border-radius: 3px; font-size: 9px; font-weight: 700; }
+.directory-profile-body { display: flex; flex-direction: column; gap: 14px; padding: 18px; flex: 1; }
+.directory-profile-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.directory-profile-about > span, .directory-profile-offer > span { display: flex; align-items: center; gap: 5px; margin-bottom: 5px; color: #1f4789; font-size: 11px; font-weight: 700; }
+.directory-profile-about > span::before { content: ''; width: 2px; height: 11px; background: #0097d7; }
+.directory-profile-about p, .directory-profile-offer p { margin: 0; color: #596579; font-size: 12px; line-height: 1.65; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
+.directory-profile-about p:only-child { color: #91a0ae; }
+.directory-profile-offer { border-left: 3px solid #0097d7; background: #edf6fb; padding: 11px 12px; }
+.directory-profile-offer p { color: #334b61; -webkit-line-clamp: 2; }
+.directory-profile-footer { min-height: 68px; display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 18px; border-top: 1px solid #e3e9ee; }
+.directory-profile-footer > div { min-width: 0; }
+.directory-profile-footer > div span { display: block; color: #7b8794; font-size: 9px; }
+.directory-profile-footer strong { display: block; max-width: 170px; color: #1f4789; font-size: 11px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.directory-profile-footer button { min-height: 40px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 0 13px; border-radius: 4px; background: #1f4789; color: #fff; font-size: 11px; font-weight: 700; }
+.directory-profile-footer button:hover { background: #17396f; }
+.directory-bookmark { min-width: 44px; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; }
+.directory-filter-panel { font-family: 'Plus Jakarta Sans', system-ui, sans-serif; }
+.directory-filter-panel button { min-height: 36px; }
+.directory-filter-panel button[aria-pressed='true'] { background: #1f4789; border-color: #1f4789; }
+.member-business-directory button:focus-visible, .directory-row:focus-visible { outline: 2px solid #0097d7; outline-offset: 2px; }
+.directory-heading, .directory-search, .directory-browser, .directory-cards { animation: directory-enter .5s ease-out; }
+@container (max-width: 900px) {
+  .member-business-directory .directory-desktop { display: none; }
+  .member-business-directory .directory-mobile { display: block; }
+  .directory-search-mobile { position: sticky; top: 0; z-index: 20; padding: 10px; background: #f4f7faf2; backdrop-filter: blur(12px); }
+  .directory-search-mobile input { background: white; font-size: 16px; }
+  .directory-search-mobile button { min-height: 44px !important; box-shadow: none; background: #1f4789; color: white; border-color: #1f4789; }
+  .directory-search-mobile button svg { color: white; }
+  .directory-browser { flex-direction: column; background: transparent; border: 0; border-radius: 0; box-shadow: none; overflow: visible; }
+  .member-business-directory .directory-quick-tabs { flex-direction: row; width: 100%; border-right: 0; border-bottom: 1px solid #dce3e9; background: #f2fafd; }
+  .directory-quick-tabs > button { display: flex; gap: 5px; min-height: 50px; padding: 12px 4px; flex: 1; border: 0; color: #596579; font-size: 11px; font-weight: 700; }
+  .directory-quick-tabs > button[aria-pressed='true'] { color: #1f4789; background: white; }
+  .directory-tab-indicator { position: absolute; inset: auto 10px 0; height: 2px; background: #0097d7; border-radius: 2px; }
+  .directory-browser > div:last-child > div:first-child { border: 1px solid #dce3e9; border-top: 0; }
+  .directory-mobile-cards { display: grid; gap: 14px; padding-top: 14px; background: transparent; }
+  .directory-mobile-cards .directory-profile-card { width: 100%; }
+}
+@container (max-width: 380px) {
+  .directory-search-mobile { gap: 8px; padding: 8px; }
+  .directory-search-mobile button { padding-inline: 10px; gap: 5px; }
+  .directory-profile-masthead, .directory-profile-footer { margin-inline: 13px; }
+  .directory-profile-identity, .directory-profile-body { padding-inline: 13px; }
+  .directory-profile-avatar { width: 58px; height: 70px; flex-basis: 58px; }
+  .directory-profile-name-row h3 { font-size: 17px; }
+  .directory-profile-footer strong { max-width: 125px; }
+  .directory-bookmark { min-width: 36px; }
+  .directory-heading { padding-bottom: 18px; }
+}
+@container (min-width: 1250px) { .directory-cards { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@keyframes directory-enter { from { opacity: 0; translate: 0 10px; } to { opacity: 1; translate: 0 0; } }
+@keyframes directory-orbit { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .member-business-directory *, .member-business-directory *::after { animation: none !important; transition: none !important; }
+}

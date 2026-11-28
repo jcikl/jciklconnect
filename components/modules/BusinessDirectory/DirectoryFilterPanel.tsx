@@ -47,7 +47,7 @@ const Chip: React.FC<{ label: React.ReactNode; count: number; active: boolean; o
 export const DirectoryFilterPanel: React.FC<DirectoryFilterPanelProps> = ({ variant, filters, facets, toggleValue, toggleFlag, clearSection }) => {
   const listCls = variant === 'sidebar' ? 'flex max-h-56 flex-wrap gap-2 overflow-y-auto' : 'flex flex-wrap gap-2';
   return (
-    <div className="space-y-6">
+    <div className="directory-filter-panel space-y-6">
       <div>
         <p className={`${labelCls} mb-3`}>Quick Filters</p>
         <div className="flex flex-wrap gap-2">

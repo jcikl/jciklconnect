@@ -232,3 +232,7 @@
 - [x] 2026-11-29：生日弹窗按附件改为日期时间轴，同日会员共用日期节点并按日升序排列；去除逐人日期框/大卡片，紧凑头像与状态行，保留今日高亮、WhatsApp 标记及逐人复制祝福。仅改 DashboardBirthdayDrawer.tsx 与局部 CSS；固定标题区不参与内部滚动，避免裁切。浏览器确认 39 位会员完整分成 19 个日期组（同日多会员合并）、行高约 57–61px、604px 视口约 8 行完整可见、288/320px 窄屏与 1152px 桌面无横向溢出，预览保留；typecheck/build/git diff --check 通过。未推送 GitHub。
 
 - [x] 2026-11-29：移除会员 Basic/Contact 两个编辑入口的 WhatsApp Group Added 控件及 MemberDetail 编辑初值/保存 payload 中 whatsappGroup，保留只读 WhatsApp 群状态。SCHEMA.md 标注会员资料页只读、不随普通编辑提交；未修改群管理流程、服务或 Firestore 权限。typecheck/build/git diff --check 通过；源码核对两个只读展示均保留。浏览器当前为未登录首页，未执行页面内编辑/保存验证；未写生产资料、未推送 GitHub。
+
+- [x] 2026-11-29：会员商业目录参考首页更新视觉与响应式布局。复用 DirectoryList/DirectoryFilterPanel/收藏和详情处理器，仅调整展示：Plus Jakarta Sans、深蓝/青蓝、轻量入场与圆环、reduced-motion、搜索吸顶、带文字的横向分类、清晰公司/行业层级与桌面商业名片。目录容器 <=900px 采用列表，>=1250px 采用三列名片，中间两列，避免应用侧栏挤压内容；保留数据、权限、搜索/筛选/收藏逻辑。typecheck/build、directoryFacets/directoryOfferParity 共 27 项、git diff --check 通过；浏览器 320px/约1022px/1600px 无横向溢出，搜索空结果/分类/筛选抽屉验证通过，未触发收藏写入。已保留预览，未推送 GitHub。
+
+- [x] 2026-11-29：`/roadmap` Member Business Directory 参考 `business-connect.html` 重做会员卡片。保留 All / Bookmarked / Ideal 并新增 Global 分类（仅筛选既有姐妹会卡片，不绕过 reciprocal sharing 权限）；卡片采用手册式 masthead、直幅头像、姓名 / 职位 / 公司、行业 / 国际 / 优惠标签、简介、网站 / 章节和原详情操作。标题改为 “Local businesses. Global possibilities.”；搜索、筛选、收藏和详情逻辑不变。浏览器验证 580px、320px 四标签同排且无横向溢出，Global 结果均为 Global network；1600px 三列卡片无溢出。typecheck、build、directoryFacets/directoryOfferParity 共 27 项及 git diff --check 通过（既有 chunk / 循环依赖警告仍在）。已保留本地预览，未推送 GitHub。

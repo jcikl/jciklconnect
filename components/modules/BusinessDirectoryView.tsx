@@ -1,3 +1,4 @@
+import './BusinessDirectory/BusinessDirectory.css';
 import React, { useCallback, useMemo, useState } from 'react';
 
 import { useToast } from '../ui/Common';
@@ -133,7 +134,7 @@ export const BusinessDirectoryView: React.FC<BusinessDirectoryViewProps> = ({ se
   if (cardsOnly && !canViewIntl) return <ShareCardNotice onShare={optIn} sharing={optingIn} />;
 
   return (
-    <div className={`space-y-2 relative${isGuestRole ? ' pt-px' : ''}`}>
+    <div className={`member-business-directory space-y-2 relative${isGuestRole ? ' pt-px' : ''}`}>
       {isGuestRole && (
         <MembersOnlyOverlay
           description="The member business directory is exclusive to JCI Kuala Lumpur members. Join us to connect with local businesses and the global JCI network."

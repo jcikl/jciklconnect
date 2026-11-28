@@ -7,6 +7,7 @@ import type { DirectoryItem } from './directoryFacets';
 
 /** 0 = bookmarked, 1 = ideal match, 2 = everything else (list order and mobile tabs). */
 export type DirectoryScore = 0 | 1 | 2;
+type DirectoryQuickFilter = 'all' | 'bookmarked' | 'ideal' | 'global';
 
 interface DirectoryListProps {
   /** Filtered and sorted items (local businesses and sister-chapter member cards). */
@@ -51,6 +52,90 @@ const ItemTags: React.FC<{ item: DirectoryItem; size: 'row' | 'card'; homeChapte
   );
 };
 
+interface DirectoryProfileCardProps {
+  item: DirectoryItem;
+  score: DirectoryScore;
+  isGuest: boolean;
+  homeChapter?: string;
+  bookmark: React.ReactNode;
+  onOpen: () => void;
+  onGuestCta?: () => void;
+}
+
+/** Business Connect's handbook hierarchy, condensed for the working directory. */
+const DirectoryProfileCard: React.FC<DirectoryProfileCardProps> = ({
+  item,
+  score,
+  isGuest,
+  homeChapter,
+  bookmark,
+  onOpen,
+  onGuestCta,
+}) => (
+  <article
+    className="directory-profile-card group"
+    tabIndex={0}
+    role="button"
+    aria-label={`View ${item.name}${item.company ? ` at ${item.company}` : ''}`}
+    onClick={onOpen}
+    onKeyDown={(event) => {
+      if (event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault();
+        onOpen();
+      }
+    }}
+  >
+    <div className="directory-profile-masthead">
+      <span>{item.source === 'sister' ? item.chapter || 'Global JCI member' : 'JCI Kuala Lumpur · Business Connect'}</span>
+      <span>{item.source === 'sister' ? 'Global network' : 'Local business'}</span>
+    </div>
+    <div className="directory-profile-identity">
+      <img src={item.avatarUrl} alt={item.name} className="directory-profile-avatar" />
+      <div className="directory-profile-person">
+        <div className="directory-profile-name-row">
+          <h3>{item.name}</h3>
+          {!isGuest && score === 1 && <span className="directory-ideal-mark">Ideal</span>}
+        </div>
+        {item.chineseName && <p className="directory-profile-chinese">{item.chineseName}</p>}
+        {item.position && <p className="directory-profile-position">{item.position}</p>}
+        <p className="directory-profile-company">{item.company || 'Company not provided'}</p>
+      </div>
+      {!isGuest && bookmark}
+    </div>
+    <div className="directory-profile-body">
+      <div className="directory-profile-tags">
+        <ItemTags item={item} size="card" homeChapter={homeChapter} />
+      </div>
+      <div className="directory-profile-about">
+        <span>About the business</span>
+        <p>{item.description || 'Business introduction not provided yet.'}</p>
+      </div>
+      {item.hasDeal && (
+        <div className="directory-profile-offer">
+          <span><Gift size={11} /> Member offer</span>
+          <p>{item.dealSummary}</p>
+        </div>
+      )}
+    </div>
+    <footer className="directory-profile-footer">
+      <div>
+        <span>{item.website ? 'Website' : item.source === 'sister' ? 'JCI chapter' : 'Member profile'}</span>
+        <strong>{item.website ? item.website.replace(/^https?:\/\//, '').replace(/\/$/, '') : item.chapter || 'JCI Kuala Lumpur'}</strong>
+      </div>
+      <button
+        type="button"
+        onClick={(event) => {
+          event.stopPropagation();
+          if (isGuest) onGuestCta?.();
+          else onOpen();
+        }}
+      >
+        {isGuest ? <><Lock size={13} /> Join to contact</> : item.source === 'local' ? <><Send size={13} /> Contact</> : <><Info size={13} /> View details</>}
+      </button>
+    </footer>
+  </article>
+);
+
 export const DirectoryList: React.FC<DirectoryListProps> = ({
   items,
   totalCount,
@@ -73,18 +158,21 @@ export const DirectoryList: React.FC<DirectoryListProps> = ({
   onGuestCta,
   onBookmarkToggle,
 }) => {
-  const [quickFilter, setQuickFilter] = useState<'all' | 'bookmarked' | 'ideal'>('all');
+  const [quickFilter, setQuickFilter] = useState<DirectoryQuickFilter>('all');
 
   const mobileItems = isGuest ? items : quickFilter === 'bookmarked'
     ? items.filter(i => getScore(i) === 0)
     : quickFilter === 'ideal'
       ? items.filter(i => getScore(i) === 1)
-      : items.filter(i => getScore(i) === 2);
+      : quickFilter === 'global'
+        ? items.filter(i => i.source === 'sister')
+        : items.filter(i => getScore(i) === 2);
 
   const bookmarkButton = (item: DirectoryItem, size: number, extraCls: string) => (
     <button
       type="button"
-      className={`flex-shrink-0 rounded-lg transition-colors hover:bg-slate-100 ${extraCls}`}
+      aria-pressed={bookmarkedIds.has(item.id)}
+      className={`directory-bookmark flex-shrink-0 rounded-lg transition-colors hover:bg-slate-100 ${extraCls}`}
       onClick={(e) => onBookmarkToggle(e, item.id)}
       aria-label={bookmarkedIds.has(item.id) ? 'Remove bookmark' : 'Bookmark'}
     >
@@ -96,13 +184,14 @@ export const DirectoryList: React.FC<DirectoryListProps> = ({
 
   return (
     <>
-      <div className="md:hidden space-y-2">
-        <div className="flex gap-3 items-center bg-white p-4 rounded-xl border border-slate-100 shadow-sm">
+      <div className="directory-mobile md:hidden space-y-2">
+        <div className="directory-search directory-search-mobile flex gap-3 items-center bg-white p-4 rounded-xl border border-slate-100 shadow-sm">
           <div className="relative flex-1 min-w-0">
             <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
             <input
               type="text"
-              placeholder="Search name, company, chapter..."
+              aria-label="Search business directory"
+              placeholder="Search members, companies…"
               value={searchTerm}
               onChange={(e) => onSearchTermChange(e.target.value)}
               className="pl-9 w-full rounded-lg border border-slate-200 px-3 py-2 text-xs focus:border-jci-blue focus:ring-2 focus:ring-jci-blue/20"
@@ -130,33 +219,32 @@ export const DirectoryList: React.FC<DirectoryListProps> = ({
             { id: 'all' as const, label: 'All', Icon: LayoutList },
             { id: 'bookmarked' as const, label: 'Bookmarked', Icon: Bookmark },
             { id: 'ideal' as const, label: 'Ideal', Icon: Star },
+            { id: 'global' as const, label: 'Global', Icon: Globe },
           ];
           const counts = {
             all: items.filter(i => getScore(i) === 2).length,
             bookmarked: items.filter(i => getScore(i) === 0).length,
             ideal: items.filter(i => getScore(i) === 1).length,
+            global: items.filter(i => i.source === 'sister').length,
           };
           const activeLabel = TAB_CONFIG.find(t => t.id === quickFilter)?.label ?? 'All';
           return (
-            <div className="flex rounded-xl border border-slate-200 overflow-hidden shadow-sm">
+            <div className="directory-browser flex rounded-xl border border-slate-200 overflow-hidden shadow-sm">
               {!isGuest && (
-                <div className="flex flex-col border-r border-slate-200 bg-slate-50 w-12 shrink-0">
+                <div className="directory-quick-tabs flex flex-col border-r border-slate-200 bg-slate-50 w-12 shrink-0" aria-label="Directory categories">
                   {TAB_CONFIG.map((tab, i) => {
                     const isActive = quickFilter === tab.id;
                     return (
                       <button
                         key={tab.id}
                         title={tab.label}
+                        aria-pressed={isActive}
                         onClick={() => setQuickFilter(tab.id)}
                         className={`relative flex items-center justify-center py-5 w-full transition-all ${i > 0 ? 'border-t border-slate-200' : ''} ${isActive ? 'bg-white text-jci-blue' : 'text-slate-400 hover:text-slate-600 hover:bg-white/60'}`}
                       >
-                        {isActive && (
-                          <>
-                            <span className="absolute left-0 top-0 bottom-0 w-0.5 bg-jci-blue" />
-                            <span className="absolute right-0 top-0 bottom-0 w-px bg-white" />
-                          </>
-                        )}
+                        {isActive && <span className="directory-tab-indicator" />}
                         <tab.Icon size={15} className="shrink-0" />
+                        <span>{tab.label}</span>
                       </button>
                     );
                   })}
@@ -170,7 +258,7 @@ export const DirectoryList: React.FC<DirectoryListProps> = ({
                   </div>
                 )}
                 <LoadingState loading={loading} error={error} empty={mobileItems.length === 0} emptyMessage="No results found matching this category">
-                  <div className="divide-y divide-slate-100 bg-white">
+                  <div className="directory-mobile-cards">
                     {mobileItems.map((item, idx) => {
                       const prevScore = idx > 0 ? getScore(mobileItems[idx - 1]) : -1;
                       const thisScore = getScore(item);
@@ -182,29 +270,15 @@ export const DirectoryList: React.FC<DirectoryListProps> = ({
                               <span className={`text-[10px] font-black uppercase tracking-widest ${thisScore === 1 ? 'text-sky-500' : 'text-slate-400'}`}>{thisScore === 1 ? 'Suggested for You' : 'All Results'}</span>
                             </div>
                           )}
-                          <div
-                            role="button"
-                            tabIndex={0}
-                            className="w-full text-left flex items-center gap-3 px-4 py-3 hover:bg-slate-50 active:bg-slate-100 transition-colors cursor-pointer"
-                            onClick={() => onItemOpen(item)}
-                            onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onItemOpen(item); } }}
-                          >
-                            <img src={item.avatarUrl} alt={item.name} className="w-11 h-11 rounded-full object-cover border border-slate-200 flex-shrink-0" />
-                            <div className="min-w-0 flex-1">
-                              <div className="flex items-center gap-1.5">
-                                <span className="text-sm font-bold text-slate-900 truncate">{item.name}</span>
-                                {item.chineseName && <span className="text-xs text-slate-400 font-medium truncate hidden sm:inline">({item.chineseName})</span>}
-                                {!isGuest && thisScore === 1 && <span className="ml-auto text-[10px] font-bold bg-violet-50 text-violet-600 border border-violet-200 px-1.5 py-0.5 rounded-full flex items-center gap-0.5 shrink-0">✦ Ideal</span>}
-                              </div>
-                              <p className="text-xs text-slate-500 truncate">{[item.position, item.company].filter(Boolean).join(' · ')}</p>
-                              <div className="flex items-center gap-1.5 mt-1 flex-wrap">
-                                <ItemTags item={item} size="row" homeChapter={homeChapter} />
-                              </div>
-                            </div>
-                            {isGuest
-                              ? <Lock size={13} className="text-slate-300 flex-shrink-0" />
-                              : bookmarkButton(item, 16, 'p-1.5')}
-                          </div>
+                          <DirectoryProfileCard
+                            item={item}
+                            score={thisScore}
+                            isGuest={isGuest}
+                            homeChapter={homeChapter}
+                            bookmark={bookmarkButton(item, 16, '')}
+                            onOpen={() => onItemOpen(item)}
+                            onGuestCta={onGuestCta}
+                          />
                         </React.Fragment>
                       );
                     })}
@@ -216,8 +290,8 @@ export const DirectoryList: React.FC<DirectoryListProps> = ({
         })()}
       </div>
 
-      <div className="hidden md:flex gap-6 pt-2 items-start">
-        <aside className="w-60 shrink-0 space-y-3 sticky top-4">
+      <div className="directory-desktop hidden md:flex gap-6 pt-2 items-start">
+        <aside className="directory-facets w-60 shrink-0 space-y-3 sticky top-4">
           <div className="bg-white rounded-xl border border-slate-200 p-4 dark:bg-slate-800 dark:border-slate-700">
             <p className="text-3xl font-black text-slate-900 dark:text-white">{items.length}</p>
             <p className="text-xs text-slate-500 mt-0.5 dark:text-slate-400">
@@ -235,17 +309,18 @@ export const DirectoryList: React.FC<DirectoryListProps> = ({
         </aside>
 
         <div className="flex-1 min-w-0 space-y-4">
-          <div className="flex gap-3 items-center bg-white p-3 rounded-xl border border-slate-200">
+          <div className="directory-search flex gap-3 items-center bg-white p-3 rounded-xl border border-slate-200">
             <Search size={15} className="text-slate-400 shrink-0" />
             <input
               type="text"
+              aria-label="Search business directory"
               placeholder="Search by name, company, chapter, industry, category…"
               value={searchTerm}
               onChange={(e) => onSearchTermChange(e.target.value)}
               className="flex-1 text-sm bg-transparent outline-none text-slate-800 placeholder-slate-400"
             />
             {searchTerm && (
-              <button onClick={() => onSearchTermChange('')} className="text-slate-400 hover:text-slate-600 text-lg leading-none">×</button>
+              <button aria-label="Clear directory search" onClick={() => onSearchTermChange('')} className="text-slate-400 hover:text-slate-600 text-lg leading-none">×</button>
             )}
           </div>
 
@@ -258,7 +333,7 @@ export const DirectoryList: React.FC<DirectoryListProps> = ({
               if (firstScore === 1) return <p className="text-[10px] font-black text-sky-500 uppercase tracking-widest mb-1 flex items-center gap-1.5">✦ Suggested for You</p>;
               return null;
             })()}
-            <div className="grid grid-cols-2 lg:grid-cols-3 gap-4">
+            <div className="directory-cards grid grid-cols-2 lg:grid-cols-3 gap-4">
               {items.map((item, idx) => {
                 const prevScore = idx > 0 ? getScore(items[idx - 1]) : -1;
                 const thisScore = getScore(item);
@@ -272,57 +347,15 @@ export const DirectoryList: React.FC<DirectoryListProps> = ({
                         <div className="flex-1 h-px bg-slate-200" />
                       </div>
                     )}
-                    <div className="bg-white rounded-xl border border-slate-200 overflow-hidden hover:shadow-md transition-shadow flex flex-col group cursor-pointer"
-                      onClick={() => onItemOpen(item)}>
-                      <div className="p-4 flex gap-3 items-start border-b border-slate-50">
-                        <img src={item.avatarUrl} alt={item.name} className="w-12 h-12 rounded-xl object-cover border border-slate-100 flex-shrink-0 shadow-sm" />
-                        <div className="min-w-0 flex-1">
-                          <div className="flex items-center gap-1.5">
-                            <p className="font-bold text-sm text-slate-900 truncate leading-tight">{item.name}</p>
-                            {!isGuest && thisScore === 1 && <span className="ml-auto text-[10px] font-bold bg-violet-50 text-violet-600 border border-violet-200 px-1.5 py-0.5 rounded-full flex items-center gap-0.5 shrink-0">✦ Ideal</span>}
-                          </div>
-                          {item.chineseName && <p className="text-[11px] text-slate-400 truncate">{item.chineseName}</p>}
-                          <p className="text-xs text-slate-500 truncate mt-0.5">{item.position}</p>
-                          <p className="text-xs font-semibold text-slate-700 truncate">{item.company}</p>
-                        </div>
-                        {!isGuest && bookmarkButton(item, 15, 'p-1 -mt-0.5 -mr-0.5')}
-                      </div>
-                      <div className="p-4 flex-1 flex flex-col gap-3">
-                        <div className="flex flex-wrap gap-1.5">
-                          <ItemTags item={item} size="card" homeChapter={homeChapter} />
-                        </div>
-                        {item.description ? (
-                          <p className="text-xs text-slate-500 line-clamp-2 flex-1 leading-relaxed">{item.description}</p>
-                        ) : (
-                          <p className="text-xs text-slate-300 italic flex-1">No description yet.</p>
-                        )}
-                        {item.hasDeal && (
-                          <div className="bg-amber-50 rounded-lg px-3 py-2 border border-amber-100">
-                            <p className="text-[10px] font-black text-amber-700 uppercase tracking-wider mb-0.5 flex items-center gap-1"><Gift size={9} /> Member Deal</p>
-                            <p className="text-[11px] text-amber-800 line-clamp-2 leading-snug">{item.dealSummary}</p>
-                          </div>
-                        )}
-                      </div>
-                      <div className="px-4 pb-4">
-                          {isGuest ? (
-                            <button
-                              className="w-full bg-slate-100 text-slate-400 text-xs font-bold py-2 rounded-lg flex items-center justify-center gap-1.5 relative overflow-hidden group/lock"
-                              onClick={(e) => { e.stopPropagation(); onGuestCta?.(); }}
-                            >
-                              <span className="absolute inset-0 bg-jci-blue/0 group-hover/lock:bg-jci-blue/5 transition-colors" />
-                              <Lock size={10} className="text-slate-400 group-hover/lock:text-jci-blue transition-colors" />
-                              <span className="group-hover/lock:text-jci-blue transition-colors">Join to Contact</span>
-                            </button>
-                          ) : (
-                            <button
-                              className="w-full bg-jci-blue text-white text-xs font-bold py-2 rounded-lg hover:bg-jci-blue/90 transition-colors flex items-center justify-center gap-1.5"
-                              onClick={(e) => { e.stopPropagation(); onItemOpen(item); }}
-                            >
-                              {item.source === 'local' ? <><Send size={11} /> Contact</> : <><Info size={11} /> View Details</>}
-                            </button>
-                          )}
-                      </div>
-                    </div>
+                    <DirectoryProfileCard
+                      item={item}
+                      score={thisScore}
+                      isGuest={isGuest}
+                      homeChapter={homeChapter}
+                      bookmark={bookmarkButton(item, 15, '')}
+                      onOpen={() => onItemOpen(item)}
+                      onGuestCta={onGuestCta}
+                    />
                   </React.Fragment>
                 );
               })}
