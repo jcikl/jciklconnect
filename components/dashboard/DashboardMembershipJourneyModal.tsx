@@ -1,3 +1,5 @@
+import { useSheetGestures } from '../../hooks/useSheetGestures';
+import './DashboardDialogs.css';
 import React from 'react';
 import { createPortal } from 'react-dom';
 import { AlertTriangle, BookOpen, CheckCircle, Clock, Crown, RefreshCw, TrendingUp } from 'lucide-react';
@@ -46,11 +48,20 @@ export const DashboardMembershipJourneyModal: React.FC<DashboardMembershipJourne
   journeyGroupTab,
   setJourneyGroupTab,
 }) => {
+  const gestures = useSheetGestures({
+    isOpen, onClose, collapsedRatio: .7,
+    onSwipe: direction => {
+      const tabs: JourneyActiveTab[] = ['probation', ...(showEngagementSteps ? ['firstYear', 'secondYear'] as JourneyActiveTab[] : []), 'leadership', 'trainer'];
+      const next = tabs.indexOf(journeyActiveTab) + direction;
+      if (next >= 0 && next < tabs.length) setJourneyActiveTab(tabs[next]);
+    },
+  });
+
   if (!isOpen) return null;
 
   return createPortal(
     <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-[200] flex items-end md:items-center md:justify-center" onClick={onClose}>
-      <div className="rounded-t-[32px] md:rounded-2xl w-full md:max-w-lg shadow-2xl overflow-hidden max-h-[90vh] flex flex-col md:mx-4 animate-slide-up" style={{ background: '#0f172a' }} onClick={(event) => event.stopPropagation()}>
+      <div role="dialog" aria-label="Membership Journey" aria-modal="true" {...gestures.bindings} className="gesture-sheet journey-dialog rounded-t-[32px] md:rounded-2xl w-full md:max-w-lg shadow-2xl overflow-hidden max-h-[90vh] flex flex-col md:mx-4 animate-slide-up" style={{ ...gestures.style, background: '#0f172a' }} onClick={(event) => event.stopPropagation()}>
         <div className="px-5 pt-3 pb-4 flex-shrink-0" style={{
           backgroundImage: 'linear-gradient(135deg, rgba(217,119,6,0.88) 0%, rgba(180,83,9,0.84) 50%, rgba(120,53,15,0.82) 100%), url(/background/birthday-background.webp)',
           backgroundSize: 'cover',
@@ -69,7 +80,7 @@ export const DashboardMembershipJourneyModal: React.FC<DashboardMembershipJourne
                 <p className="text-xs text-amber-200/80">Track your progress at each stage</p>
               </div>
             </div>
-            <button onClick={onClose} className="p-1.5 rounded-lg text-white/70 hover:text-white hover:bg-white/20 transition-colors">
+            <button aria-label="Close membership journey" onClick={onClose} className="p-1.5 rounded-lg text-white/70 hover:text-white hover:bg-white/20 transition-colors">
               <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" /></svg>
             </button>
           </div>
@@ -79,6 +90,7 @@ export const DashboardMembershipJourneyModal: React.FC<DashboardMembershipJourne
           <div className="flex items-start">
             <button
               className="flex flex-col items-center gap-1.5 flex-1 focus:outline-none"
+              aria-pressed={journeyActiveTab === 'probation'}
               onClick={() => setJourneyActiveTab('probation')}
             >
               <div className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold transition-all ${isFullMember ? 'bg-emerald-500 text-white'
@@ -103,7 +115,8 @@ export const DashboardMembershipJourneyModal: React.FC<DashboardMembershipJourne
 
               <button
                 className="flex flex-col items-center gap-1.5 flex-1 focus:outline-none"
-                onClick={() => setJourneyActiveTab('firstYear')}
+                aria-pressed={journeyActiveTab === 'firstYear'}
+              onClick={() => setJourneyActiveTab('firstYear')}
               >
                 <div className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold transition-all ${engagementFirst?.isCompleted ? 'bg-emerald-500 text-white'
                   : journeyActiveTab === 'firstYear' ? 'bg-sky-500 text-white'
@@ -126,7 +139,8 @@ export const DashboardMembershipJourneyModal: React.FC<DashboardMembershipJourne
 
               <button
                 className="flex flex-col items-center gap-1.5 flex-1 focus:outline-none"
-                onClick={() => setJourneyActiveTab('secondYear')}
+                aria-pressed={journeyActiveTab === 'secondYear'}
+              onClick={() => setJourneyActiveTab('secondYear')}
               >
                 <div className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold transition-all ${engagementSecond?.isCompleted ? 'bg-emerald-500 text-white'
                   : journeyActiveTab === 'secondYear' ? 'bg-violet-500 text-white'
@@ -152,6 +166,7 @@ export const DashboardMembershipJourneyModal: React.FC<DashboardMembershipJourne
 
             <button
               className="flex flex-col items-center gap-1.5 flex-1 focus:outline-none"
+              aria-pressed={journeyActiveTab === 'leadership'}
               onClick={() => setJourneyActiveTab('leadership')}
             >
               <div className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold transition-all ${journeyActiveTab === 'leadership' ? 'bg-amber-500 text-white' : 'bg-white/10 text-white/40'}`}>
@@ -167,6 +182,7 @@ export const DashboardMembershipJourneyModal: React.FC<DashboardMembershipJourne
 
             <button
               className="flex flex-col items-center gap-1.5 flex-1 focus:outline-none"
+              aria-pressed={journeyActiveTab === 'trainer'}
               onClick={() => setJourneyActiveTab('trainer')}
             >
               <div className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold transition-all ${journeyActiveTab === 'trainer' ? 'bg-sky-500 text-white' : 'bg-white/10 text-white/40'}`}>
@@ -180,7 +196,7 @@ export const DashboardMembershipJourneyModal: React.FC<DashboardMembershipJourne
           </div>
         </div>
 
-        <div className="p-4 overflow-y-auto no-scrollbar flex-1 space-y-3">
+        <div data-sheet-scroll className="p-4 min-h-0 overflow-y-auto no-scrollbar flex-1 space-y-3">
           {journeyActiveTab === 'probation' && (
             <>
               {promotionProgress && (

@@ -120,6 +120,12 @@
 
 ## 已完成
 
+- [x] 2026-11-29：跨分会注册弹窗复用注册品牌样式，调整 Logo 标题、圆环 / 入场动效、字段留白与固定底部按钮，明确所属分会管理员 → JCI KL 的审批顺序。桌面、平板、手机、最窄屏及短横屏几何检查通过；60 项相关测试、typecheck、build 通过，未提交真实申请。
+
+- [x] 2026-11-29：登录及重设密码弹窗复用首页 / 注册弹窗字体、浅蓝品牌标题、圆环 / 入场动效与深蓝主按钮，新增 LoginModal.css。浏览器验证首页登录及重设密码入口、320 / 375 / 1024 宽度与短横屏布局、必填属性及无横向溢出；预览保留，typecheck / build 通过（既有构建警告仍在）。热更新失败经完整刷新恢复，未执行真实登录或发送密码重设邮件。
+
+- [x] 2026-11-29：参考首页更新 RegisterModal，使用相同字体、浅蓝底、深蓝标题 / 操作按钮，品牌 Logo 与缓慢旋转圆环，四段步骤指示与步骤入场动效；新增局部 RegisterModal.css，适配窄屏单列、短横屏滚动、固定底部操作及 reduced motion。浏览器验证 320 / 375 / 1024 宽度和短横屏均无横向溢出、按钮可达、空表单阻止下一步。11 项注册数据测试通过，预览已保留，未创建账号。
+
 - [x] 2026-11-26：GitHub 更新前补齐 Business Connect 滚动控件的测试环境，16 项目录 / 联系方式 / 头像 / 二维码测试通过；吸顶控件初始化随目录加载执行。提交范围包含 Documents、Business Connect、行业排序及图片尺寸提示，个人配置与本地辅助文件保留在工作区。
 
 - [x] 2026-11-26：按页面批注移除 Documents 内重复标题及说明栏，清理对应局部样式，分类网格直接作为内容入口。5 项组件测试通过。
@@ -216,3 +222,13 @@
 - [x] 批次 9 自动化与治理（2026-09-16；补写 workflows 3行、automationRules 3行、workflow_executions 21行、notifications 2行、templates 1行）
 - [x] 批次 10 会员旅程（2026-09-16；补写 socialPosts 1行；新增 postcodes 集合节）
 - [x] 批次 11 系统与审计（2026-09-16；补写 auditLog 2行、errorLogs 4行、emailLogs 1行、systemLogs 1行；新增 webhooks 和 webhook_logs 集合节）
+
+- [x] 2026-11-29：Dashboard 与应用导航参考首页统一视觉（AppShell.css、App.tsx、SidebarItem、Dashboard 展示组件）：深蓝/青蓝、响应式双列/单列、轻量入场及 reduced-motion、96px 折叠侧栏、手机安全区与底栏选中态；保留角色过滤、现有数据和导航处理器。验证：typecheck、build 通过（已有 chunk/循环依赖警告）；externalAccess 22 项通过；浏览器约 376/760/1422px 无页面横向溢出，侧栏折叠、手机菜单与底栏切换正常。本次未推送。
+
+- [x] 2026-11-29：按首页视觉统一生日、资料完整度、合作伙伴和活动详情弹窗。复用现有 Modal/表单/标签页与数据处理器；新增局部 DashboardDialogs.css，采用蓝白界面、深蓝按钮、青蓝强调、圆环/封面推近动效和 reduced-motion；资料分组增加选中状态，手机表单 16px、44px 操作区、安全区。浏览器验证：生日长列表滚动、资料分组与保存栏（320px/1280px）、活动统计标签与手机报名栏、合作详情关闭与封面动效；未执行数据保存、报名或分享。profileCardSync/eventRegcode 共 23 项通过，最终 typecheck/build 通过（已有打包体积和循环引用警告）；git diff --check 通过。未推送 GitHub。
+
+- [x] 2026-11-29：恢复合作伙伴、Membership Journey、资料完整度及活动详情的手势交互。新增共享 useSheetGestures（已扫描现有手势代码，无可复用 hook），以 Pointer Events 同时支持鼠标/触控：左右切换可见伙伴或权限允许的标签，上滑展开、下滑收起；长内容滚动、表单输入和点击保持独立。Modal 增加可选 panelProps，其他调用方保持原行为；移除活动弹窗与手势冲突的 scrollTop 自动展开/收起。浏览器实际拖动验证四个弹窗切换/展开/收起，资料长内容滚动、合成输入草稿取消未保存、320px 保存栏和 1280px 居中布局；typecheck/build 及现有 profileCardSync/eventRegcode 23 项通过，git diff --check 通过，CAPABILITIES.md 已生成。本次未推送 GitHub。
+
+- [x] 2026-11-29：生日弹窗按附件改为日期时间轴，同日会员共用日期节点并按日升序排列；去除逐人日期框/大卡片，紧凑头像与状态行，保留今日高亮、WhatsApp 标记及逐人复制祝福。仅改 DashboardBirthdayDrawer.tsx 与局部 CSS；固定标题区不参与内部滚动，避免裁切。浏览器确认 39 位会员完整分成 19 个日期组（同日多会员合并）、行高约 57–61px、604px 视口约 8 行完整可见、288/320px 窄屏与 1152px 桌面无横向溢出，预览保留；typecheck/build/git diff --check 通过。未推送 GitHub。
+
+- [x] 2026-11-29：移除会员 Basic/Contact 两个编辑入口的 WhatsApp Group Added 控件及 MemberDetail 编辑初值/保存 payload 中 whatsappGroup，保留只读 WhatsApp 群状态。SCHEMA.md 标注会员资料页只读、不随普通编辑提交；未修改群管理流程、服务或 Firestore 权限。typecheck/build/git diff --check 通过；源码核对两个只读展示均保留。浏览器当前为未登录首页，未执行页面内编辑/保存验证；未写生产资料、未推送 GitHub。

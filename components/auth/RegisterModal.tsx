@@ -1,11 +1,12 @@
 // Register Modal Component - Optimized Version
 import React, { useState, useEffect, useRef } from 'react';
-import { Mail, Lock, User, AlertCircle, Phone, CheckCircle, ChevronRight, ChevronLeft, Sparkles, Users, Shield, Star } from 'lucide-react';
+import { Mail, Lock, User, AlertCircle, Phone, CheckCircle, ChevronRight, ChevronLeft, Sparkles, Shield, Star } from 'lucide-react';
 import { Modal, Button, useToast, ProgressBar } from '../ui/Common';
 import { Input, Select, Textarea, Checkbox } from '../ui/Form';
 import { useAuth } from '../../hooks/useAuth';
 import { buildSignUpExtras } from './signUpExtras';
 import { JOIN_US_SURVEY_QUESTIONS, NATIONALITY_OPTIONS } from '../../config/constants';
+import './RegisterModal.css';
 
 // Hobbies options from MembersView
 const HOBBY_OPTIONS = [
@@ -797,25 +798,24 @@ export const RegisterModal: React.FC<RegisterModalProps> = ({
     <Modal
       isOpen={isOpen}
       onClose={onClose}
-      size="sm"
+      size="lg"
+      className="register-modal"
       scrollInBody={false}
-      variant="jci"
+      variant="default"
       title={
-        <div className="flex items-center gap-4">
-          <div className="bg-white/20 backdrop-blur-sm p-2.5 rounded-xl shadow-lg flex-shrink-0">
-            <Users size={24} className="text-white" />
-          </div>
+        <div className="register-heading">
+          <img src="/JCI Kuala Lumpur-transparent.png" alt="JCI Kuala Lumpur" />
           <div>
-            <h2 className="text-xl font-bold leading-tight">Join JCI Kuala Lumpur</h2>
-            <p className="text-blue-100 text-[10px] font-medium uppercase tracking-wider">Young Professionals Changing the World</p>
+            <p className="register-eyebrow">Your next chapter</p>
+            <h2>Join JCI Kuala Lumpur</h2>
           </div>
         </div>
       }
     >
-      <div className="flex flex-col h-[min(650px,78vh)] -mx-4 md:-mx-6 -mt-4 md:-mt-6 -mb-4 md:-mb-6 overflow-hidden">
+      <div className="register-modal-body flex flex-col -mx-4 md:-mx-6 -mt-4 md:-mt-6 -mb-4 md:-mb-6 overflow-hidden">
         <form onSubmit={handleSubmit} noValidate className="flex-1 flex flex-col min-h-0">
           {/* Fixed Progress & Highlight Section */}
-          <div className="flex-none px-6 py-4 space-y-4 bg-white border-b border-slate-50">
+          <div className="register-progress flex-none">
             {/* Enhanced Progress Indicator */}
             <div className="space-y-2.5">
               <div className="flex justify-between items-center text-[10px] uppercase font-bold tracking-wider">
@@ -823,33 +823,22 @@ export const RegisterModal: React.FC<RegisterModalProps> = ({
                   <span className="text-slate-400">Step {currentStep} / {totalSteps}</span>
                   <span className="text-jci-blue">{stepTitles[currentStep - 1]}</span>
                 </div>
-                <span className="text-slate-400">{Math.round((currentStep / totalSteps) * 100)}%</span>
               </div>
 
               {/* Step Pills */}
-              <div className="flex items-center gap-1.5">
+              <div className="register-steps" aria-label="Registration steps">
                 {[1, 2, 3, 4].map((step) => (
                   <React.Fragment key={step}>
                     <button
                       type="button"
                       onClick={() => step < currentStep && setCurrentStep(step)}
                       disabled={step > currentStep}
-                      className={`
-                        flex items-center justify-center w-6 h-6 rounded-full text-[10px] font-bold transition-all duration-300
-                        ${step === currentStep
-                          ? 'bg-jci-blue text-white shadow-lg shadow-jci-blue/30 scale-110'
-                          : step < currentStep
-                            ? 'bg-green-500 text-white cursor-pointer hover:scale-105'
-                            : 'bg-slate-100 text-slate-400'
-                        }
-                      `}
+                      aria-current={step === currentStep ? 'step' : undefined}
+                      aria-label={`Step ${step}: ${stepTitles[step - 1]}`}
+                      className="register-step"
                     >
                       {step < currentStep ? <CheckCircle size={12} /> : step}
                     </button>
-                    {step < totalSteps && (
-                      <div className={`flex-1 h-0.5 rounded-full transition-all duration-500 ${step < currentStep ? 'bg-green-500' : 'bg-slate-100'
-                        }`} />
-                    )}
                   </React.Fragment>
                 ))}
               </div>
@@ -863,7 +852,7 @@ export const RegisterModal: React.FC<RegisterModalProps> = ({
           </div>
 
           {/* Scrollable Content Area */}
-          <div className="flex-1 overflow-y-auto px-6 py-5 custom-scrollbar">
+          <div className="register-content flex-1 min-h-0 overflow-y-auto custom-scrollbar">
             {/* Error Message */}
             {error && (
               <div className="bg-red-50 border border-red-200 rounded-lg p-3 flex items-start gap-2 mb-5 animate-shake">
@@ -872,13 +861,13 @@ export const RegisterModal: React.FC<RegisterModalProps> = ({
               </div>
             )}
 
-            <div className="min-h-[250px]">
+            <div key={currentStep} className="register-step-content">
               {renderStepContent()}
             </div>
           </div>
 
           {/* Fixed Footer (Navigation) */}
-          <div className="flex-none px-6 py-4 border-t border-slate-100 bg-slate-50/50">
+          <div className="register-footer flex-none">
             <div className="flex justify-between items-center">
               {currentStep === 1 && onSwitchToLogin ? (
                 <button

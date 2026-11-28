@@ -1,4 +1,5 @@
 import React from 'react';
+import './AppShell.css';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { SidebarItem } from '../layout/SidebarItem';
 import {
@@ -75,7 +76,7 @@ export const AppShell: React.FC<AppShellProps> = ({
   };
 
   return (
-    <div className="h-screen bg-slate-50 flex overflow-hidden">
+    <div className="connect-shell h-screen bg-slate-50 flex overflow-hidden">
       {isSidebarOpen && (
         <div
           className="fixed inset-0 bg-black/50 z-40 md:hidden"
@@ -86,10 +87,10 @@ export const AppShell: React.FC<AppShellProps> = ({
       )}
 
       <aside className={`
-        fixed inset-y-0 left-0 z-50 flex flex-col bg-white border-r border-slate-200 transition-all duration-300 ease-in-out
+        connect-sidebar fixed inset-y-0 left-0 z-50 flex flex-col bg-white border-r border-slate-200 transition-all duration-300 ease-in-out
         ${isSidebarOpen ? 'translate-x-0' : '-translate-x-full'}
         md:translate-x-0 md:relative md:flex
-        ${isSidebarCollapsed ? 'w-40' : 'w-64'}
+        ${isSidebarCollapsed ? 'w-24' : 'w-64'}
       `}>
         <div className="h-full flex flex-col min-h-0">
           <div className={`h-16 flex items-center border-b border-slate-100 flex-shrink-0 transition-all duration-200 ${isSidebarCollapsed ? 'pl-4 justify-center' : 'pl-6 justify-between'}`}>
@@ -113,6 +114,8 @@ export const AppShell: React.FC<AppShellProps> = ({
             <button
               onClick={onToggleSidebarCollapsed}
               className="hidden md:flex rounded-lg text-slate-400 items-center hover:text-jci-blue transition-colors"
+              aria-label={isSidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+              aria-expanded={!isSidebarCollapsed}
               title={isSidebarCollapsed ? 'Expand Sidebar' : 'Collapse Sidebar'}
             >
               {isSidebarCollapsed ? <ChevronRight size={18} /> : <ChevronLeft size={18} />}

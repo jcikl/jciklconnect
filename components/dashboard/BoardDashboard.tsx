@@ -445,7 +445,8 @@ export const BoardDashboard: React.FC<BoardDashboardProps> = ({ onNavigate, sear
   }, [currentMonthIndex]);
 
   return (
-    <div className="space-y-4 pb-24">
+    <div className="connect-dashboard space-y-4 pb-24">
+      <header className="connect-dashboard-heading"><p>CHAPTER OPERATIONS</p><h2>Board overview.</h2><span>Your chapter at a glance.</span></header>
 
 
 

@@ -1,3 +1,5 @@
+import { useSheetGestures } from '../../../hooks/useSheetGestures';
+import '../../dashboard/DashboardDialogs.css';
 import React, { useState, useMemo, useEffect, useCallback } from 'react';
 import { Modal, useToast } from '../../ui/Common';
 import { usePermissions } from '../../../hooks/usePermissions';
@@ -62,7 +64,6 @@ export const EventDetailModal: React.FC<EventDetailModalProps> = ({
   const [markPaidReg, setMarkPaidReg] = useState<EventRegistration | null>(null);
   const [expandedRows, setExpandedRows] = useState<Set<string>>(new Set());
   const [participantSubTab, setParticipantSubTab] = useState<EventParticipantSubTab>('all');
-  const [isExpanded, setIsExpanded] = useState(false);
   const [isFeedbackModalOpen, setIsFeedbackModalOpen] = useState(false);
   const [descExpanded, setDescExpanded] = useState(false);
   const [showQrModal, setShowQrModal] = useState(false);
@@ -139,6 +140,15 @@ export const EventDetailModal: React.FC<EventDetailModalProps> = ({
     tabs.push({ id: 'Feedback', label: 'Feedback' });
     return tabs;
   }, [isCommitteeMember]);
+  const gestures = useSheetGestures({
+    onClose, collapsedRatio: .85,
+    onSwipe: direction => {
+      const ids: Record<string, EventDetailActiveTab> = { 'Event Details': 'details', Participants: 'participants', Stats: 'stats', Feedback: 'feedback' };
+      const tabs = availableTabs.map(tab => ids[tab.id]);
+      const next = tabs.indexOf(activeTab) + direction;
+      if (next >= 0 && next < tabs.length) setActiveTab(tabs[next]);
+    },
+  });
 
   useEffect(() => {
     if (activeTab === 'feedback') {
@@ -351,14 +361,10 @@ export const EventDetailModal: React.FC<EventDetailModalProps> = ({
         title={null}
         size="2xl"
         drawerOnMobile
-        mobileHeight={isExpanded ? "h-screen" : "h-[85vh] md:h-auto"}
+        mobileHeight="h-[85vh] md:h-auto"
+        panelProps={{ ...gestures.bindings, style: gestures.style }}
         scrollInBody={true}
-        onScroll={(e) => {
-          const scrollTop = e.currentTarget.scrollTop;
-          if (scrollTop > 10 && !isExpanded) setIsExpanded(true);
-          else if (scrollTop <= 0 && isExpanded) setIsExpanded(false);
-        }}
-        className="premium-event-modal"
+        className="gesture-sheet chapter-dialog chapter-event-dialog premium-event-modal"
         footerClassName="md:hidden flex-none px-5 py-4 bg-white border-t border-slate-100 z-30 pb-safe shadow-[0_-4px_16px_-2px_rgba(0,0,0,0.08)]"
         footer={activeTab === 'details' ? (
           <EventMobileRegistrationFooter

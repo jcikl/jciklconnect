@@ -211,7 +211,6 @@ export const MemberDetail: React.FC<{ member: Member, onBack: () => void, isSelf
 
       phone: member.contact?.phone || '',
       alternatePhone: member.contact?.alternatePhone || '',
-      whatsappGroup: !!member.contact?.whatsappJoined,
       email: member.contact?.email || '',
       address: member.contact?.address || '',
       linkedin: member.contact?.socials?.linkedin || '',
@@ -338,7 +337,7 @@ export const MemberDetail: React.FC<{ member: Member, onBack: () => void, isSelf
         specialOffers: inlineValues.specialOffers ?? [],
         specialOffer: (inlineValues.specialOffers ?? [])[0] ?? inlineValues.specialOffer,
         phone: inlineValues.phone, alternatePhone: inlineValues.alternatePhone, email: inlineValues.email,
-        whatsappGroup: inlineValues.whatsappGroup, address: inlineValues.address,
+        address: inlineValues.address,
         emergencyContactName: inlineValues.emergencyContactName, emergencyContactRelationship: inlineValues.emergencyContactRelationship,
         emergencyContactPhone: inlineValues.emergencyContactPhone, linkedin: inlineValues.linkedin,
         facebook: inlineValues.facebook, instagram: inlineValues.instagram, wechat: inlineValues.wechat,

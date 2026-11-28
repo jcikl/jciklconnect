@@ -15,6 +15,7 @@ interface ModalProps {
   header?: React.ReactNode;
   subHeader?: React.ReactNode;
   className?: string;
+  panelProps?: React.HTMLAttributes<HTMLDivElement>;
   footerClassName?: string;
   headerStyle?: React.CSSProperties;
   noDragHandle?: boolean;
@@ -46,6 +47,7 @@ export const Modal: React.FC<ModalProps> = ({
   footer,
   header,
   className,
+  panelProps,
   footerClassName,
   headerStyle,
   noDragHandle,
@@ -129,6 +131,7 @@ export const Modal: React.FC<ModalProps> = ({
       aria-labelledby="modal-title"
     >
       <div
+        {...panelProps}
         className={`
           bg-white shadow-2xl w-full overflow-hidden flex flex-col md:rounded-xl transition-all duration-300 ease-in-out
           ${(bottomSheet || drawerOnMobile)
@@ -138,7 +141,7 @@ export const Modal: React.FC<ModalProps> = ({
             : `rounded-xl max-w-[95vw] max-h-[90vh] animate-scale-in ${sizeClasses[size]}`}
           ${className || ''}
         `}
-        style={!drawerOnMobile ? { maxWidth: size === 'sm' ? '448px' : size === 'md' ? '512px' : undefined } : {}}
+        style={{ ...(!drawerOnMobile ? { maxWidth: size === 'sm' ? '448px' : size === 'md' ? '512px' : undefined } : {}), ...panelProps?.style }}
       >
         {(bottomSheet || drawerOnMobile) && !noDragHandle && !dragHandleInHeader && (
           <div className="absolute top-0 left-0 right-0 h-10 flex items-center justify-center z-50 pointer-events-none md:hidden">
@@ -186,6 +189,7 @@ export const Modal: React.FC<ModalProps> = ({
         )}
         <div
           className={`p-4 md:p-6 flex-1 min-h-0 flex flex-col ${scrollInBody ? 'overflow-y-auto' : 'overflow-hidden'}`}
+          data-sheet-scroll={panelProps ? '' : undefined}
           onScroll={onScroll}
         >
           {children}

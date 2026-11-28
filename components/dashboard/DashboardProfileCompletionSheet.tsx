@@ -1,3 +1,5 @@
+import { useSheetGestures } from '../../hooks/useSheetGestures';
+import './DashboardDialogs.css';
 import React from 'react';
 import { createPortal } from 'react-dom';
 import { CheckCircle } from 'lucide-react';
@@ -41,6 +43,15 @@ export const DashboardProfileCompletionSheet: React.FC<DashboardProfileCompletio
 }) => {
   const { showToast } = useToast();
 
+  const gestures = useSheetGestures({
+    isOpen, onClose, collapsedRatio: .7,
+    onSwipe: direction => {
+      const tabs = ['basic', 'contact', 'professional'];
+      const next = tabs.indexOf(profileTab) + direction;
+      if (next >= 0 && next < tabs.length) setProfileTab(tabs[next]);
+    },
+  });
+
   if (!isOpen || !profileCompleteness) return null;
 
   const { done, total, pct, missing } = profileCompleteness;
@@ -71,58 +82,54 @@ export const DashboardProfileCompletionSheet: React.FC<DashboardProfileCompletio
 
   return createPortal(
     <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-[200] flex items-end md:items-center md:justify-center" onClick={onClose}>
-      <div className="rounded-t-[32px] md:rounded-2xl w-full md:max-w-lg shadow-2xl overflow-hidden max-h-[90vh] flex flex-col md:mx-4 animate-slide-up" style={{ background: '#0f172a' }} onClick={e => e.stopPropagation()}>
-        <div className="px-5 pt-3 pb-4 flex-shrink-0" style={{
-          backgroundImage: 'linear-gradient(135deg, rgba(0,111,183,0.92) 0%, rgba(0,75,135,0.90) 55%, rgba(0,40,90,0.88) 100%), url(/background/birthday-background.webp)',
-          backgroundSize: 'cover',
-          backgroundPosition: 'center',
-        }}>
+      <div role="dialog" aria-modal="true" aria-labelledby="profile-sheet-title" className="gesture-sheet chapter-dialog profile-dialog rounded-t-[32px] md:rounded-2xl w-full md:max-w-lg shadow-2xl overflow-hidden max-h-[90vh] flex flex-col md:mx-4 animate-slide-up" {...gestures.bindings} style={gestures.style} onClick={e => e.stopPropagation()}>
+        <div className="profile-dialog-heading px-5 pt-3 pb-4 flex-shrink-0">
           <div className="flex justify-center pb-2 md:hidden"><div className="w-10 h-1 rounded-full bg-white/30" /></div>
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
               <div className="relative flex-shrink-0 w-10 h-10">
                 <svg width="40" height="40" viewBox="0 0 40 40" className="-rotate-90" aria-hidden="true">
-                  <circle cx="20" cy="20" r="16" fill="none" stroke="rgba(255,255,255,0.22)" strokeWidth="3.5" />
-                  <circle cx="20" cy="20" r="16" fill="none" stroke="white" strokeWidth="3.5"
+                  <circle cx="20" cy="20" r="16" fill="none" stroke="#dce3e9" strokeWidth="3.5" />
+                  <circle cx="20" cy="20" r="16" fill="none" stroke="#0097d7" strokeWidth="3.5"
                     strokeDasharray={`${2 * Math.PI * 16} ${2 * Math.PI * 16}`}
                     strokeDashoffset={2 * Math.PI * 16 * (1 - pct / 100)}
                     strokeLinecap="round" style={{ transition: 'stroke-dashoffset 0.7s ease' }} />
                 </svg>
                 <div className="absolute inset-0 flex items-center justify-center">
-                  <span className="text-[10px] font-black text-white leading-none">{pct}%</span>
+                  <span className="text-[10px] font-black text-[#1f4789] leading-none">{pct}%</span>
                 </div>
               </div>
               <div>
-                <h3 className="font-bold text-white">{member?.general?.name ?? 'Your Profile'}</h3>
-                <p className="text-xs text-blue-200/80">{done} of {total} sections filled</p>
+                <h3 id="profile-sheet-title" className="font-bold text-[#130f2d]">{member?.general?.name ?? 'Your Profile'}</h3>
+                <p className="text-xs text-slate-500">{done} of {total} sections filled</p>
               </div>
             </div>
             <button onClick={onClose} aria-label="Close"
-              className="p-1.5 rounded-lg text-white/70 hover:text-white hover:bg-white/20 transition-colors">
+              className="p-1.5 rounded-lg text-slate-600 hover:text-[#1f4789] hover:bg-white/20 transition-colors">
               <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" /></svg>
             </button>
           </div>
         </div>
 
-        <div className="px-5 py-4 flex-shrink-0" style={{ borderBottom: '1px solid rgba(255,255,255,0.08)' }}>
+        <div className="px-5 py-4 flex-shrink-0" style={{ borderBottom: '1px solid #dce3e9' }}>
           <div className="flex items-start">
             {tabDefs.map((tab, index) => (
               <React.Fragment key={tab.id}>
                 {index > 0 && (
-                  <div className={`flex-1 h-0.5 mt-4 transition-colors ${tabDefs[index - 1].count === 0 ? 'bg-emerald-500/60' : 'bg-white/15'}`} />
+                  <div className={`flex-1 h-0.5 mt-4 transition-colors ${tabDefs[index - 1].count === 0 ? 'bg-emerald-500/60' : 'bg-slate-200'}`} />
                 )}
-                <button className="flex flex-col items-center gap-1.5 flex-1 focus:outline-none" onClick={() => setProfileTab(tab.id)}>
+                <button aria-pressed={profileTab === tab.id} className="profile-section-tab flex flex-col items-center gap-1.5 flex-1" onClick={() => setProfileTab(tab.id)}>
                   <div className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold transition-all ${tab.count === 0 ? 'bg-emerald-500 text-white'
                     : profileTab === tab.id ? 'bg-jci-blue text-white'
-                      : 'bg-white/10 text-white/40'
+                      : 'bg-slate-100 text-slate-500'
                     }`}>
                     {tab.count === 0 ? <CheckCircle size={14} /> : tab.count}
                   </div>
-                  <span className={`text-[10px] font-semibold whitespace-nowrap ${tab.count === 0 ? 'text-emerald-400'
-                    : profileTab === tab.id ? 'text-blue-300'
-                      : 'text-white/40'
+                  <span className={`text-[10px] font-semibold whitespace-nowrap ${tab.count === 0 ? 'text-emerald-700'
+                    : profileTab === tab.id ? 'text-[#1f4789]'
+                      : 'text-slate-500'
                     }`}>{tab.label}</span>
-                  <span className={`text-[10px] ${tab.count === 0 ? 'text-emerald-400' : 'text-blue-300'}`}>
+                  <span className={`text-[10px] ${tab.count === 0 ? 'text-emerald-700' : 'text-[#1f4789]'}`}>
                     {`${Math.round((tab.total - tab.count) / tab.total * 100)}%`}
                   </span>
                 </button>
@@ -131,22 +138,18 @@ export const DashboardProfileCompletionSheet: React.FC<DashboardProfileCompletio
           </div>
         </div>
 
-        <div className="flex-1 overflow-y-auto p-4 space-y-3
-          [&_input]:bg-white/10 [&_input]:border-white/20 [&_input]:text-white [&_input]:placeholder:text-white/30
-          [&_button[type=button]]:bg-white/10 [&_button[type=button]]:border-white/20 [&_button[type=button]]:text-white
-          [&_textarea]:bg-white/10 [&_textarea]:border-white/20 [&_textarea]:text-white [&_textarea]:placeholder:text-white/30
-          [&_label]:text-white/60">
+        <div data-sheet-scroll className="profile-dialog-body flex-1 min-h-0 overflow-y-auto p-4 space-y-3">
           {profileTab === 'basic' && (
             basicCount === 0
               ? <div className="space-y-2">
                   <div className="flex items-center gap-2 pb-1 mb-1">
-                    <CheckCircle size={16} className="text-emerald-400 shrink-0" />
-                    <p className="text-xs font-semibold text-emerald-400">All basic info filled</p>
+                    <CheckCircle size={16} className="text-emerald-700 shrink-0" />
+                    <p className="text-xs font-semibold text-emerald-700">All basic info filled</p>
                   </div>
                   {(member?.general?.avatarUrl || member?.avatarUrl) && (
-                    <div className="flex items-center justify-between py-2 px-3 rounded-xl bg-white/5">
-                      <span className="text-xs text-white/40">Profile Photo</span>
-                      <img src={member?.general?.avatarUrl || member?.avatarUrl} alt="avatar" className="w-8 h-8 rounded-full object-cover border border-white/20" />
+                    <div className="flex items-center justify-between py-2 px-3 rounded-xl bg-slate-50">
+                      <span className="text-xs text-slate-500">Profile Photo</span>
+                      <img src={member?.general?.avatarUrl || member?.avatarUrl} alt="avatar" className="w-8 h-8 rounded-full object-cover border border-slate-200" />
                     </div>
                   )}
                   {[
@@ -154,16 +157,16 @@ export const DashboardProfileCompletionSheet: React.FC<DashboardProfileCompletio
                     { label: 'T-Shirt Size', value: member?.others?.tshirtSize },
                     { label: 'Jacket Size', value: member?.others?.jacketSize },
                   ].filter(row => row.value).map(row => (
-                    <div key={row.label} className="flex items-center justify-between py-2 px-3 rounded-xl bg-white/5">
-                      <span className="text-xs text-white/40">{row.label}</span>
-                      <span className="text-xs text-white/80 font-medium">{row.value}</span>
+                    <div key={row.label} className="flex items-center justify-between py-2 px-3 rounded-xl bg-slate-50">
+                      <span className="text-xs text-slate-500">{row.label}</span>
+                      <span className="text-xs text-slate-700 font-medium">{row.value}</span>
                     </div>
                   ))}
                 </div>
               : <div className="space-y-3">
                 {missing.find(field => field.label === 'Apparel & Items') && (
                   <div className="space-y-3">
-                    <p className="text-xs font-semibold text-white/40 uppercase tracking-wider">Apparel & Items</p>
+                    <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Apparel & Items</p>
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                       <Select label="Shirt Style"
                         value={val('shirtStyle', member?.others?.shirtStyle ?? '')}
@@ -186,8 +189,8 @@ export const DashboardProfileCompletionSheet: React.FC<DashboardProfileCompletio
             contactCount === 0
               ? <div className="space-y-2">
                   <div className="flex items-center gap-2 pb-1 mb-1">
-                    <CheckCircle size={16} className="text-emerald-400 shrink-0" />
-                    <p className="text-xs font-semibold text-emerald-400">All contact info filled</p>
+                    <CheckCircle size={16} className="text-emerald-700 shrink-0" />
+                    <p className="text-xs font-semibold text-emerald-700">All contact info filled</p>
                   </div>
                   {[
                     { label: 'Phone Number', value: member?.contact?.phone },
@@ -196,9 +199,9 @@ export const DashboardProfileCompletionSheet: React.FC<DashboardProfileCompletio
                     { label: 'Emergency Relationship', value: member?.contact?.emergency?.relationship },
                     { label: 'Emergency Phone', value: member?.contact?.emergency?.phone },
                   ].filter(row => row.value).map(row => (
-                    <div key={row.label} className="flex items-start justify-between gap-3 py-2 px-3 rounded-xl bg-white/5">
-                      <span className="text-xs text-white/40 shrink-0">{row.label}</span>
-                      <span className="text-xs text-white/80 font-medium text-right">{row.value}</span>
+                    <div key={row.label} className="flex items-start justify-between gap-3 py-2 px-3 rounded-xl bg-slate-50">
+                      <span className="text-xs text-slate-500 shrink-0">{row.label}</span>
+                      <span className="text-xs text-slate-700 font-medium text-right">{row.value}</span>
                     </div>
                   ))}
                 </div>
@@ -215,7 +218,7 @@ export const DashboardProfileCompletionSheet: React.FC<DashboardProfileCompletio
                 )}
                 {missing.find(field => field.label === 'Emergency contact') && (
                   <div className="space-y-3">
-                    <p className="text-xs font-semibold text-white/40 uppercase tracking-wider">Emergency Contact</p>
+                    <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Emergency Contact</p>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                       <Input label="Name"
                         value={val('emergencyContactName', member?.contact?.emergency?.name ?? '')}
@@ -243,15 +246,15 @@ export const DashboardProfileCompletionSheet: React.FC<DashboardProfileCompletio
                 { label: 'International Business', value: member?.business?.acceptInternationalBusiness },
                 { label: 'Level of Management', value: member?.business?.levelOfManagement },
               ].filter(row => row.value).map(row => (
-                <div key={row.label} className="flex items-start justify-between gap-3 py-2 px-3 rounded-xl bg-white/5">
-                  <span className="text-xs text-white/40 shrink-0">{row.label}</span>
-                  <span className="text-xs text-white/80 font-medium text-right">{row.value}</span>
+                <div key={row.label} className="flex items-start justify-between gap-3 py-2 px-3 rounded-xl bg-slate-50">
+                  <span className="text-xs text-slate-500 shrink-0">{row.label}</span>
+                  <span className="text-xs text-slate-700 font-medium text-right">{row.value}</span>
                 </div>
               ))}
               {professionalCount === 0
                 ? <div className="flex items-center gap-2 pt-1">
-                    <CheckCircle size={14} className="text-emerald-400 shrink-0" />
-                    <p className="text-xs font-semibold text-emerald-400">All professional info filled</p>
+                    <CheckCircle size={14} className="text-emerald-700 shrink-0" />
+                    <p className="text-xs font-semibold text-emerald-700">All professional info filled</p>
                   </div>
                 : <>
                     {missing.find(field => field.label === 'Company name') && (
@@ -287,7 +290,7 @@ export const DashboardProfileCompletionSheet: React.FC<DashboardProfileCompletio
                     )}
                     {missing.find(field => field.label === 'Level of management') && (
                       <div className="space-y-1.5">
-                        <span className="text-xs text-white/60">Level of Management</span>
+                        <span className="text-xs text-slate-600">Level of Management</span>
                         <div className="flex gap-2">
                           {['Top', 'Middle', 'Frontline'].map(option => (
                             <button key={option} type="button"
@@ -295,7 +298,7 @@ export const DashboardProfileCompletionSheet: React.FC<DashboardProfileCompletio
                               className="flex-1 py-2 rounded-lg text-xs font-semibold transition-colors"
                               style={val('levelOfManagement', member?.business?.levelOfManagement ?? '') === option
                                 ? { backgroundColor: '#0097D7', color: '#fff' }
-                                : { backgroundColor: 'rgba(255,255,255,0.1)', color: 'rgba(255,255,255,0.6)' }}>
+                                : { backgroundColor: '#f4f7fa', color: '#596579' }}>
                               {option}
                             </button>
                           ))}
@@ -308,9 +311,9 @@ export const DashboardProfileCompletionSheet: React.FC<DashboardProfileCompletio
           )}
         </div>
 
-        <div className="flex-none px-4 py-3 flex items-center gap-3" style={{ borderTop: '1px solid rgba(255,255,255,0.08)' }}>
+        <div className="profile-dialog-footer flex-none px-4 py-3 flex items-center gap-3" style={{ borderTop: '1px solid #dce3e9' }}>
           <button onClick={onClose}
-            className="flex-shrink-0 px-4 py-2.5 text-sm font-semibold text-white/50 hover:text-white/80 transition-colors rounded-xl hover:bg-white/10">
+            className="flex-shrink-0 px-4 py-2.5 text-sm font-semibold text-slate-500 hover:text-slate-700 transition-colors rounded-xl hover:bg-slate-100">
             Cancel
           </button>
           <button disabled={profileSaving || Object.keys(profileDraft).length === 0}

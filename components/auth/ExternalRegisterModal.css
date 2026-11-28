@@ -1,0 +1,51 @@
+.external-register-modal > .flex-1 {
+  padding: 24px 30px;
+  overscroll-behavior: contain;
+  scroll-padding-block: 20px;
+}
+.external-register-intro {
+  color: #596579;
+  font-size: 13px;
+  line-height: 1.75;
+  padding-bottom: 20px;
+  border-bottom: 1px solid #dce3e9;
+}
+.external-register-review-label {
+  margin-top: 14px;
+  font-size: 11px;
+  color: #596579;
+}
+.external-register-review {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  list-style: none;
+  padding: 0;
+  margin: 5px 0 0;
+  color: #1f4789;
+  font-size: 12px;
+  font-weight: 600;
+}
+.external-register-review li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.external-register-review svg { flex-shrink: 0; }
+.external-register-form input[type='date'] { max-width: 100%; }
+.external-register-form label { color: #334155; }
+.external-register-form input,
+.external-register-form button { scroll-margin-block: 20px; }
+@media (prefers-reduced-motion: no-preference) {
+  .external-register-form { animation: register-enter .45s ease-out both; }
+}
+@media (max-width: 540px) {
+  .external-register-modal > .flex-1 { padding: 20px 18px; }
+  .external-register-modal .grid { grid-template-columns: minmax(0, 1fr); }
+  .external-register-form input { font-size: 16px; }
+  .external-register-modal .register-heading h2 { font-size: 19px; }
+}
+@media (max-height: 540px) {
+  .external-register-modal > .flex-1 { padding-block: 16px; }
+}

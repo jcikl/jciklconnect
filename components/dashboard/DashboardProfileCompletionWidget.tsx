@@ -17,7 +17,7 @@ export const DashboardProfileCompletionWidget: React.FC<DashboardProfileCompleti
 
   return (
     <div
-      className="relative overflow-hidden rounded-2xl shadow-md cursor-pointer group"
+      className="connect-profile relative overflow-hidden rounded-2xl shadow-md cursor-pointer group"
       style={{ backgroundImage: 'linear-gradient(135deg, rgba(0,111,183,0.90) 0%, rgba(0,75,135,0.88) 55%, rgba(0,40,90,0.86) 100%), url(/background/birthday-background.webp)', backgroundSize: 'cover', backgroundPosition: 'center' }}
       onClick={onOpen}
     >

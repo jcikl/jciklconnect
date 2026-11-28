@@ -1,11 +1,13 @@
 // External self-registration (Phase 1 WP-3): members of another JCI chapter apply for an account.
 // Creates an AFFILIATE doc with affiliation.status 'pending_chapter'; the chapter admin approves, then JCI KL.
 import React, { useMemo, useState } from 'react';
-import { AlertCircle } from 'lucide-react';
+import { AlertCircle, ChevronRight } from 'lucide-react';
 import { Modal, Button, useToast } from '../ui/Common';
 import { Input, Select, Checkbox } from '../ui/Form';
 import { useAuth } from '../../hooks/useAuth';
 import { useSisterChapters } from '../../hooks/useSisterChapters';
+import './RegisterModal.css';
+import './ExternalRegisterModal.css';
 
 interface ExternalRegisterModalProps {
   isOpen: boolean;
@@ -72,8 +74,18 @@ export const ExternalRegisterModal: React.FC<ExternalRegisterModalProps> = ({ is
     <Modal
       isOpen={isOpen}
       onClose={onClose}
-      title="Join from another JCI chapter"
-      size="md"
+      title={
+        <div className="register-heading">
+          <img src="/JCI Kuala Lumpur-transparent.png" alt="JCI Kuala Lumpur" />
+          <div>
+            <p className="register-eyebrow">Connect across chapters</p>
+            <h2>Join from another JCI chapter</h2>
+          </div>
+        </div>
+      }
+      size="lg"
+      className="register-modal external-register-modal"
+      footerClassName="register-footer"
       footer={
         <div className="flex gap-3 justify-end w-full">
           <Button variant="outline" type="button" onClick={onClose}>Cancel</Button>
@@ -81,14 +93,19 @@ export const ExternalRegisterModal: React.FC<ExternalRegisterModalProps> = ({ is
         </div>
       }
     >
-      <form id="external-register-form" onSubmit={submit} className="space-y-4">
-        <p className="text-sm text-slate-600 dark:text-slate-300">
-          For members of JCI chapters partnered with JCI Kuala Lumpur. Your chapter administrator approves your request first, then JCI KL.
-        </p>
+      <form id="external-register-form" onSubmit={submit} className="external-register-form space-y-5">
+        <div className="external-register-intro">
+          <p>For members of JCI chapters partnered with JCI Kuala Lumpur.</p>
+          <p className="external-register-review-label">Your request is reviewed by</p>
+          <ol aria-label="Approval order" className="external-register-review">
+            <li>Your chapter administrator</li>
+            <li><ChevronRight size={15} aria-hidden="true" />JCI Kuala Lumpur</li>
+          </ol>
+        </div>
         {error && (
-          <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg p-3 flex items-start gap-2">
+          <div role="alert" className="bg-red-50 border border-red-200 rounded-lg p-3 flex items-start gap-2">
             <AlertCircle className="text-red-600 flex-shrink-0 mt-0.5" size={18} />
-            <p className="text-sm text-red-700 dark:text-red-300">{error}</p>
+            <p className="text-sm text-red-700">{error}</p>
           </div>
         )}
         <Select
@@ -121,7 +138,7 @@ export const ExternalRegisterModal: React.FC<ExternalRegisterModalProps> = ({ is
           onChange={e => patch('agree', e.target.checked)}
         />
         {onSwitchToLogin && (
-          <p className="text-center text-sm text-slate-600 dark:text-slate-300">
+          <p className="text-center text-sm text-slate-600">
             Already have an account?{' '}
             <button type="button" onClick={() => { onClose(); onSwitchToLogin(); }} className="text-jci-blue hover:underline font-medium">Sign in</button>
           </p>

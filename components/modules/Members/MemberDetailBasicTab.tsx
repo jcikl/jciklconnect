@@ -333,14 +333,6 @@ const MemberDetailBasicTabBase: React.FC<MemberDetailBasicTabProps> = (props) =>
                       <label className="text-slate-500 block text-xs uppercase font-medium mb-1">Email</label>
                       <input type="email" value={inlineValues.email ?? ''} onChange={e => setInlineValues({ ...inlineValues, email: e.target.value })} className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm focus:border-jci-blue" />
                     </div>
-                    <div>
-                      <label className="text-slate-500 block text-xs uppercase font-medium mb-1">WhatsApp Group Added</label>
-                      <div className="grid grid-cols-2 gap-1 rounded-lg border border-slate-300 bg-white p-1">
-                        {[{ label: 'No', value: false }, { label: 'Yes', value: true }].map(option => (
-                          <button key={option.label} type="button" onClick={() => setInlineValues({ ...inlineValues, whatsappGroup: option.value })} className={`h-8 rounded-md text-sm font-medium transition-colors ${inlineValues.whatsappGroup === option.value ? 'bg-jci-blue text-white shadow-sm' : 'text-slate-600 hover:bg-slate-100'}`}>{option.label}</button>
-                        ))}
-                      </div>
-                    </div>
                     <div className="col-span-2">
                       <label className="text-slate-500 block text-xs uppercase font-medium mb-1">Address</label>
                       {canViewSensitiveFields

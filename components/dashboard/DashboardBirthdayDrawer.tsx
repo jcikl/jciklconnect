@@ -1,7 +1,7 @@
+import './DashboardDialogs.css';
 import React from 'react';
 import { Modal, useToast } from '../ui/Common';
 import {
-  getAvatarGradientClass,
   getMemberDisplayName,
   getMemberDob,
   getMemberInitials,
@@ -17,10 +17,10 @@ interface DashboardBirthdayDrawerProps {
 
 const getMembershipBadge = (type: string) => {
   const normalizedType = (type || '').toLowerCase();
-  if (normalizedType.includes('probation')) return { label: 'Probation', cls: 'bg-amber-400/20 text-amber-300 border-amber-400/30' };
-  if (normalizedType.includes('associate')) return { label: 'Associate', cls: 'bg-sky-400/20 text-sky-300 border-sky-400/30' };
-  if (normalizedType.includes('full') || normalizedType.includes('voting') || normalizedType.includes('member')) return { label: 'Member', cls: 'bg-violet-400/20 text-violet-300 border-violet-400/30' };
-  return { label: type || 'Member', cls: 'bg-white/10 text-white/50 border-white/15' };
+  if (normalizedType.includes('probation')) return { label: 'Probation', cls: 'bg-amber-400/20 text-amber-800 border-amber-400/30' };
+  if (normalizedType.includes('associate')) return { label: 'Associate', cls: 'bg-sky-400/20 text-sky-800 border-sky-400/30' };
+  if (normalizedType.includes('full') || normalizedType.includes('voting') || normalizedType.includes('member')) return { label: 'Member', cls: 'bg-violet-400/20 text-violet-800 border-violet-400/30' };
+  return { label: type || 'Member', cls: 'bg-slate-100 text-slate-600 border-slate-200' };
 };
 
 export const DashboardBirthdayDrawer: React.FC<DashboardBirthdayDrawerProps> = ({
@@ -31,36 +31,38 @@ export const DashboardBirthdayDrawer: React.FC<DashboardBirthdayDrawerProps> = (
   currentDay,
 }) => {
   const { showToast } = useToast();
+  const birthdayGroups = new Map<number, typeof birthdayMembers>();
+  birthdayMembers.forEach(member => {
+    const day = new Date(getMemberDob(member)!).getDate();
+    if (!Number.isFinite(day)) return;
+    const group = birthdayGroups.get(day) ?? [];
+    group.push(member);
+    birthdayGroups.set(day, group);
+  });
+  const sortedGroups = [...birthdayGroups.entries()].sort(([first], [second]) => first - second);
 
   return (
     <Modal
       isOpen={isOpen}
       onClose={onClose}
-      title={
-        <div className="flex items-center gap-2">
-          <span className="text-xl leading-none">🎂</span>
-          <span className="font-bold text-white">Birthdays This Month</span>
-          <span className="text-[10px] font-black uppercase tracking-widest text-rose-200/80 bg-white/15 px-2 py-0.5 rounded-full border border-white/20">
-            {now.toLocaleString('default', { month: 'long' })}
-          </span>
-        </div>
-      }
-      headerStyle={{
-        backgroundImage: 'linear-gradient(135deg, rgba(190,18,60,0.82) 0%, rgba(134,25,143,0.78) 50%, rgba(79,70,229,0.75) 100%), url(/background/birthday-background.webp)',
-        backgroundSize: 'cover',
-        backgroundPosition: 'center',
-      }}
+      title={<div className="birthday-heading"><h2>Birthdays this month.</h2><span>{now.toLocaleString('default', { month: 'long' })}</span></div>}
       size="md"
       drawerOnMobile={true}
       bottomSheet={true}
       dragHandleInHeader
-      className="!bg-slate-900"
+      className="chapter-dialog birthday-dialog"
       scrollInBody={false}
     >
-      <div className="space-y-2 max-h-[60vh] overflow-y-auto no-scrollbar -mx-4 px-4 md:-mx-6 md:px-6 pb-2">
-        {birthdayMembers.map(member => {
-          const dob = new Date(getMemberDob(member)!);
-          const day = dob.getDate();
+      <div className="birthday-list">
+        <ol className="birthday-timeline" aria-label="Birthdays by date">
+        {sortedGroups.map(([day, members]) => (
+          <li key={day} className={`birthday-group ${day === currentDay ? 'birthday-group-today' : ''}`}>
+            <h3 className="birthday-group-date">
+              <span>{day} {now.toLocaleString('default', { month: 'short' })}</span>
+              {day === currentDay && <span className="birthday-today">Today 🎂</span>}
+            </h3>
+            <ul aria-label={`${day} ${now.toLocaleString('default', { month: 'long' })}`}>
+        {members.map(member => {
           const isToday = day === currentDay;
           const name = getMemberDisplayName(member);
           const avatarUrl = member.general?.avatarUrl || member.general?.avatarUrl;
@@ -68,30 +70,24 @@ export const DashboardBirthdayDrawer: React.FC<DashboardBirthdayDrawerProps> = (
           const duesPaid = member.jciCareer?.isDuesPaidCurrentYear ?? (member.duesStatus === 'paid');
           const duesLabel = duesPaid ? 'Dues Paid' : 'Dues Pending';
           const duesCls = duesPaid
-            ? 'bg-emerald-400/15 text-emerald-300 border-emerald-400/30'
-            : 'bg-red-400/15 text-red-300 border-red-400/30';
+            ? 'bg-emerald-400/15 text-emerald-800 border-emerald-400/30'
+            : 'bg-red-400/15 text-red-800 border-red-400/30';
           const isInWhatsAppGroup = member.contact?.whatsappJoined || member.contact?.whatsappJoined;
 
           return (
-            <div
+            <li
               key={member.id}
-              className="flex items-center gap-3 px-3.5 py-3 rounded-2xl transition-all"
-              style={{
-                background: isToday
-                  ? 'linear-gradient(135deg, rgba(190,18,60,0.25) 0%, rgba(134,25,143,0.20) 100%)'
-                  : 'rgba(255,255,255,0.06)',
-                border: isToday ? '1px solid rgba(251,113,133,0.35)' : '1px solid rgba(255,255,255,0.08)',
-              }}
+              className={`birthday-row ${isToday ? 'birthday-row-today' : ''}`}
             >
               <div className="relative flex-shrink-0">
                 {avatarUrl ? (
                   <img
                     src={avatarUrl}
                     alt={name}
-                    className={`w-11 h-11 rounded-full object-cover shadow-md ${isToday ? 'ring-2 ring-rose-400/70 ring-offset-1 ring-offset-slate-900' : 'ring-1 ring-white/20'}`}
+                    className={`w-9 h-9 rounded-full object-cover shadow-md ${isToday ? 'ring-2 ring-sky-500/70 ring-offset-1 ring-offset-white' : 'ring-1 ring-slate-200'}`}
                   />
                 ) : (
-                  <div className={`w-11 h-11 rounded-full bg-gradient-to-br ${getAvatarGradientClass(name)} flex items-center justify-center text-sm font-bold text-white shadow-md ${isToday ? 'ring-2 ring-rose-400/70 ring-offset-1 ring-offset-slate-900' : 'ring-1 ring-white/20'}`}>
+                  <div className={`w-9 h-9 rounded-full bg-[#1f4789] flex items-center justify-center text-sm font-bold text-white shadow-md ${isToday ? 'ring-2 ring-sky-500/70 ring-offset-1 ring-offset-white' : 'ring-1 ring-slate-200'}`}>
                     {getMemberInitials(member)}
                   </div>
                 )}
@@ -113,7 +109,7 @@ export const DashboardBirthdayDrawer: React.FC<DashboardBirthdayDrawerProps> = (
               </div>
 
               <div className="flex-1 min-w-0">
-                <h4 className="font-bold text-white text-sm leading-snug truncate">{name}</h4>
+                <h4 className="font-bold text-[#130f2d] text-sm leading-snug break-words">{name}</h4>
                 <div className="flex items-center gap-1 mt-0.5 flex-wrap">
                   <span className={`text-[9px] font-black uppercase tracking-wider px-1.5 py-0.5 rounded-full border ${badge.cls}`}>
                     {badge.label}
@@ -124,33 +120,25 @@ export const DashboardBirthdayDrawer: React.FC<DashboardBirthdayDrawerProps> = (
                 </div>
               </div>
 
-              <div className="flex-shrink-0 flex flex-col items-end gap-1.5">
-                {isToday ? (
-                  <>
-                    <span className="text-[10px] font-black uppercase tracking-wider px-2.5 py-1 rounded-full text-white shadow-sm" style={{ background: 'rgba(225,29,72,0.7)', border: '1px solid rgba(251,113,133,0.5)' }}>
-                      Today 🎂
-                    </span>
-                    <button
-                      className="text-[9px] font-bold px-2 py-0.5 rounded-full text-white/80 border border-white/20 hover:bg-white/15 transition-colors"
-                      style={{ background: 'rgba(255,255,255,0.10)' }}
-                      onClick={() => {
-                        navigator.clipboard.writeText(`Happy Birthday ${name}! 🎂 Wishing you a wonderful day!`);
-                        showToast('Copied wishes to clipboard!', 'success');
-                      }}
-                    >
-                      Copy Wishes
-                    </button>
-                  </>
-                ) : (
-                  <div className="flex flex-col items-center px-2.5 py-1.5 rounded-xl" style={{ background: 'rgba(255,255,255,0.08)', border: '1px solid rgba(255,255,255,0.10)' }}>
-                    <span className="text-[9px] font-black uppercase tracking-wider text-white/40 leading-none">{dob.toLocaleString('default', { month: 'short' })}</span>
-                    <span className="text-base font-extrabold text-white leading-tight">{day}</span>
-                  </div>
-                )}
-              </div>
-            </div>
+              {isToday && (
+                <button
+                  className="birthday-copy"
+                  aria-label={`Copy birthday wishes for ${name}`}
+                  onClick={() => {
+                    navigator.clipboard.writeText(`Happy Birthday ${name}! 🎂 Wishing you a wonderful day!`);
+                    showToast('Copied wishes to clipboard!', 'success');
+                  }}
+                >
+                  Copy Wishes
+                </button>
+              )}
+            </li>
           );
         })}
+            </ul>
+          </li>
+        ))}
+        </ol>
       </div>
     </Modal>
   );

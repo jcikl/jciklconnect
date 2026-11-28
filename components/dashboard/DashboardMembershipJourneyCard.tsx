@@ -47,7 +47,7 @@ export const DashboardMembershipJourneyCard: React.FC<DashboardMembershipJourney
 
   return (
     <div
-      className="relative overflow-hidden rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300 cursor-pointer group"
+      className="connect-journey relative overflow-hidden rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300 cursor-pointer group"
       onClick={(isProbationMember || isFullMember) ? onOpen : onRestricted}
     >
       <div className="absolute inset-0" style={{ backgroundImage: 'url(/background/birthday-background.webp)', backgroundSize: 'cover', backgroundPosition: 'center' }} />

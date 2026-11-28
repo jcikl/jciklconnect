@@ -42,7 +42,7 @@
 | contact.address | string | ✓ | | address | 角色: 自己(非锁定字段) 或 B+；系统: 导入 normalize | `PostcodeService` 解析生成 `contact.area/state` |
 | contact.area | string | — | |  | 系统: `contact.address` 解析 | 地区筛选/展示 |
 | contact.state | string | — | |  | 系统: `contact.address` 解析 | 地区筛选/展示 |
-| contact.whatsappJoined | boolean | ✓ | | whatsappJoined / whatsappGroup / whatsappgroup | 角色: 自己(非锁定字段) 或 B+ | WhatsApp 群管理、会员联系展示 |
+| contact.whatsappJoined | boolean | ✓ | 会员资料页只读；普通资料编辑不显示、不提交此字段 | whatsappJoined / whatsappGroup / whatsappgroup | 角色: 自己(非锁定字段) 或 B+ | WhatsApp 群管理、会员联系展示 |
 | contact.socials | object | ✓ | |  | 社交资料表单 / 导入 normalize | 会员资料展示（受 privacy 控制） |
 | contact.socials.linkedin | string | — | | linkedin / linkedIn | 角色: 自己(非锁定字段) 或 B+ | 会员社交资料展示（受隐私设置控制）|
 | contact.socials.facebook | string | — | | facebook | 角色: 自己(非锁定字段) 或 B+ | 会员社交资料展示（受隐私设置控制）|

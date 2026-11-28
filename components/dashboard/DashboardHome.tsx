@@ -257,7 +257,7 @@ export const DashboardHome: React.FC<DashboardHomeProps> = ({
 
   if (!member) {
     return (
-      <div className="space-y-4">
+      <div className="connect-dashboard space-y-4">
         {/* Journey card skeleton */}
         <Skeleton className="h-[72px]" rounded="2xl" />
         {/* Stats grid skeleton */}
@@ -318,8 +318,10 @@ export const DashboardHome: React.FC<DashboardHomeProps> = ({
     : (activeEngSummary?.requirements?.find(r => !r.isCompleted && !r.progress?.pendingVerification)?.title ?? null);
 
   return (
-    <div className="space-y-4">
+    <div className="connect-dashboard space-y-4">
 
+      <header className="connect-dashboard-heading"><p>YOUR CHAPTER, CONNECTED</p><h2>Your next opportunity.</h2><span>Stay involved. Keep growing. Make it matter.</span></header>
+      <div className="connect-dashboard-highlights">
       <DashboardBirthdayBanner
         birthdayMembers={birthdayMembers}
         todayBirthdays={todayBirthdays}
@@ -362,6 +364,7 @@ export const DashboardHome: React.FC<DashboardHomeProps> = ({
         onRestricted={() => setShowUpgradeModal(true)}
       />
 
+      </div>
       {/* Main Content Grid */}
       <div className="grid lg:grid-cols-3 gap-4">
         <DashboardEventsPanel

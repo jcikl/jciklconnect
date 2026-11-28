@@ -1,0 +1,121 @@
+.chapter-dialog {
+  font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+  color: #130f2d;
+  background: white;
+  border: 1px solid #dce3e9;
+  max-height: calc(100dvh - 32px);
+}
+.birthday-dialog > .sticky, .profile-dialog-heading {
+  background: #f2fafd;
+  border-bottom: 1px solid #dce3e9;
+  position: relative;
+  overflow: hidden;
+  padding: 24px;
+}
+.birthday-dialog > .sticky::before, .profile-dialog-heading::before {
+  content: '';
+  position: absolute;
+  pointer-events: none;
+  right: -50px;
+  top: -90px;
+  width: 240px;
+  height: 240px;
+  border: 1px dashed #0097d745;
+  border-radius: 50%;
+  animation: chapter-dialog-orbit 140s linear infinite;
+}
+.birthday-heading, .profile-dialog-heading > div { position: relative; }
+.birthday-heading p { font-size: 10px; letter-spacing: .12em; color: #1f4789; font-weight: 700; margin-bottom: 8px; }
+.birthday-heading h2 { font-size: clamp(20px, 4vw, 26px); font-weight: 800; letter-spacing: -.045em; line-height: 1.15; }
+.birthday-heading > span { display: inline-block; color: #1f4789; font-size: 12px; margin-top: 8px; }
+.birthday-dialog button[aria-label='Close'], .profile-dialog-heading button { min-height: 44px; min-width: 44px; color: #1f4789; }
+.birthday-list { overflow-y: auto; overscroll-behavior: contain; min-height: 0; scrollbar-width: thin; padding: 2px; }
+.birthday-row { display: flex; align-items: center; gap: 10px; min-height: 56px; padding: 8px 0; border-bottom: 1px solid #edf1f5; }
+.birthday-row-today { background: #f2fafd; }
+.birthday-today { color: #1f4789; font-size: 10px; font-weight: 800; }
+.birthday-copy { min-height: 44px; padding: 6px 10px; border-radius: 10px; background: #1f4789; color: white; font-size: 11px; font-weight: 700; }
+.birthday-copy:hover { background: #130f2d; }
+.profile-dialog-heading h3 { font-size: 20px; letter-spacing: -.035em; }
+.profile-dialog-body { overscroll-behavior: contain; scrollbar-width: thin; }
+.profile-dialog-body input, .profile-dialog-body textarea, .profile-dialog-body select { min-height: 44px; border-color: #dce3e9; color: #130f2d; background: white; }
+.profile-dialog-body .text-right { overflow-wrap: anywhere; min-width: 0; }
+.profile-dialog-footer { background: #f4f7fa; padding-bottom: max(16px, env(safe-area-inset-bottom)); }
+.profile-dialog-footer button { min-height: 44px; }
+.profile-dialog-footer button:last-child { background: #1f4789; }
+.profile-section-tab { min-height: 78px; padding-block: 4px; border-radius: 10px; }
+.profile-section-tab[aria-pressed='true'] { background: #edf6fb; box-shadow: inset 0 -2px #0097d7; }
+.chapter-dialog button:focus-visible { outline: 2px solid #0097d7; outline-offset: 3px; }
+.profile-dialog, .birthday-list { animation: chapter-dialog-enter .45s ease-out; }
+.chapter-dialog-hero > img { animation: chapter-photo-push 9s ease-out both; }
+.partnership-dialog h2 { font-size: 28px; font-weight: 800; letter-spacing: -.045em; color: #130f2d; }
+.partnership-dialog .text-slate-400 { color: #596579; }
+.partnership-dialog .text-slate-600 { color: #596579; font-size: 15px; line-height: 1.8; }
+.partnership-dialog .pb-safe { padding-bottom: max(16px, env(safe-area-inset-bottom)); }
+.partnership-dialog .pb-safe button { background: #1f4789; box-shadow: none; letter-spacing: 0; text-transform: none; }
+.chapter-dialog-hero button { min-width: 44px; min-height: 44px; }
+.chapter-event-dialog h2 { letter-spacing: -.035em; }
+.chapter-event-dialog button { transition: background-color .2s, color .2s; }
+.chapter-event-dialog .pb-safe { padding-bottom: max(16px, env(safe-area-inset-bottom)); }
+@keyframes chapter-dialog-orbit { to { transform: rotate(360deg); } }
+@keyframes chapter-dialog-enter { from { opacity: 0; translate: 0 10px; } to { opacity: 1; translate: 0 0; } }
+@keyframes chapter-photo-push { from { transform: scale(1); } to { transform: scale(1.055); } }
+@media (min-width: 768px) {
+  .birthday-dialog { bottom: auto; border-radius: 18px; }
+  .profile-dialog { max-width: 600px; }
+}
+@media (max-width: 767px) {
+  .chapter-dialog { max-height: calc(100dvh - 12px); }
+  .birthday-dialog { width: 100%; }
+  .birthday-dialog > .sticky, .profile-dialog-heading { padding: 20px 18px; }
+  .profile-dialog-body input, .profile-dialog-body textarea, .profile-dialog-body select { font-size: 16px; }
+  .partnership-dialog h2 { font-size: 24px; }
+}
+@media (max-width: 380px) {
+  .birthday-row { gap: 8px; padding-inline: 8px; }
+  .birthday-copy { padding-inline: 7px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .chapter-dialog, .chapter-dialog *, .chapter-dialog *::before { animation: none !important; transition: none !important; }
+}
+
+.chapter-event-dialog [role='tablist'] { background: #f2fafd; border-color: #dce3e9; }
+.chapter-event-dialog [role='tab'] { min-height: 44px; font-weight: 700; }
+.chapter-event-dialog [role='tab'][aria-selected='true'] { background: #1f4789; color: white; box-shadow: none; }
+.chapter-event-dialog .text-slate-400 { color: #596579; }
+.chapter-event-dialog .pb-safe button { background: #1f4789; text-transform: none; letter-spacing: 0; box-shadow: none; }
+.chapter-event-dialog .bg-slate-50 { background-color: #f4f7fa; }
+.chapter-event-dialog .chapter-dialog-hero { border-bottom: 3px solid #0097d7; }
+
+/* Pointer ownership lets mouse and touch drags share the same sheet behavior. */
+.gesture-sheet { touch-action: none; }
+.gesture-sheet input, .gesture-sheet textarea, .gesture-sheet select,
+.gesture-sheet a, .gesture-sheet button { touch-action: manipulation; }
+.gesture-sheet > [data-sheet-scroll], .gesture-sheet [data-sheet-scroll] { min-height: 0; }
+@media (max-width: 767px) {
+  .gesture-sheet { animation: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gesture-sheet { transition: none !important; animation: none !important; }
+}
+
+.birthday-dialog > .sticky { flex-shrink: 0; padding: 16px 20px; overflow: clip; }
+.birthday-heading h2 { font-size: clamp(20px, 4vw, 24px); }
+.birthday-heading > span { margin-top: 4px; }
+.birthday-dialog > .min-h-0 { padding-block: 12px; }
+.birthday-timeline { margin: 0; padding: 0; list-style: none; }
+.birthday-group { position: relative; padding: 0 0 16px 18px; border-left: 1px solid #dce3e9; margin-left: 5px; }
+.birthday-group:last-child { padding-bottom: 0; border-left-color: transparent; }
+.birthday-group-date { display: flex; align-items: center; gap: 10px; min-height: 26px; font-size: 13px; font-weight: 800; color: #1f4789; }
+.birthday-group-date::before { content: ''; position: absolute; left: -5px; width: 9px; height: 9px; border-radius: 50%; background: #1f4789; box-shadow: 0 0 0 3px white; }
+.birthday-group-today > .birthday-group-date::before { background: #0097d7; }
+.birthday-group > ul { list-style: none; padding: 0; margin: 0; }
+.birthday-group-today > ul { padding-inline: 8px; background: #f2fafd; border-radius: 10px; }
+.birthday-group .birthday-row:last-child { border-bottom: 0; }
+.birthday-group .birthday-copy { flex-shrink: 0; min-height: 44px; font-size: 10px; }
+@media (max-width: 380px) {
+  .birthday-dialog > .sticky { padding-inline: 16px; }
+  .birthday-dialog > .min-h-0 { padding-inline: 12px; }
+  .birthday-group { padding-left: 12px; }
+  .birthday-row { gap: 8px; }
+}

@@ -543,13 +543,13 @@ export const JCIKLApp: React.FC = () => {
 
           {/* Global Persistent Header */}
           {member && (
-            <div className="z-[50] text-white relative shrink-0">
+            <div className="connect-header z-[50] text-white relative shrink-0">
               {/* Background */}
-              <div className="absolute inset-0 bg-gradient-to-r from-jci-navy via-[#1a3a7a] to-jci-blue overflow-hidden z-0 shadow-md">
+              <div className="connect-header-background absolute inset-0 overflow-hidden z-0">
                 <div className="absolute right-0 top-0 w-64 h-full opacity-10" style={{ background: 'radial-gradient(ellipse at 100% 50%, white, transparent 70%)' }}></div>
               </div>
 
-              <div className="relative z-10 flex items-center justify-between h-14 px-4 sm:px-6 max-w-7xl mx-auto">
+              <div className="connect-header-inner relative z-10 flex items-center justify-between h-14 px-4 sm:px-6 max-w-7xl mx-auto">
                 {/* Left: Brand mark + chapter / page label */}
                 <div className="flex items-center gap-3 min-w-0 h-9">
                   {(isBoard || isAdmin) ? (
@@ -689,6 +689,7 @@ export const JCIKLApp: React.FC = () => {
 
                   {/* Notifications */}
                   <button
+                    aria-label="Notifications"
                     onClick={() => setNotificationDrawerOpen(true)}
                     className="relative p-2 rounded-lg hover:bg-white/15 transition-all"
                   >
@@ -714,7 +715,7 @@ export const JCIKLApp: React.FC = () => {
           )}
 
           {/* Scrollable Area */}
-          <div ref={scrollContainerRef} className="flex-1 overflow-y-auto no-scrollbar pt-4 pb-32 md:pb-4 px-5 sm:px-8">
+          <div ref={scrollContainerRef} className="connect-content flex-1 overflow-y-auto no-scrollbar pt-4 pb-32 md:pb-4 px-5 sm:px-8">
             <AsyncErrorBoundary>
               <Suspense fallback={
                 // Same light blocks as the index.html member shell (the app has no dark theme, so a
@@ -781,10 +782,11 @@ export const JCIKLApp: React.FC = () => {
       {
         !!effectiveRole && !isBatchMode && (
           <>
-            <div className={`mobile-bottom-nav md:hidden fixed bottom-5 left-4 right-4 ${'bg-slate-900/95 border-slate-700/50'} backdrop-blur-xl rounded-3xl shadow-xl border flex items-center h-[66px] px-1 z-50`}>
+            <div className={`connect-bottom-nav mobile-bottom-nav md:hidden fixed bottom-5 left-4 right-4 ${'bg-slate-900/95 border-slate-700/50'} backdrop-blur-xl rounded-3xl shadow-xl border flex items-center h-[66px] px-1 z-50`}>
               {/* Dashboard */}
               {canSeeView('DASHBOARD') && (
               <button
+                aria-current={view === 'DASHBOARD' ? 'page' : undefined}
                 onClick={() => handleViewChange('DASHBOARD')}
                 className="flex-1 flex flex-col items-center justify-center gap-0.5 py-2 h-full"
               >
@@ -798,6 +800,7 @@ export const JCIKLApp: React.FC = () => {
               {/* Directory */}
               {canSeeView('DIRECTORY') && (
               <button
+                aria-current={view === 'DIRECTORY' ? 'page' : undefined}
                 onClick={() => handleViewChange('DIRECTORY')}
                 className="flex-1 flex flex-col items-center justify-center gap-0.5 py-2 h-full"
               >
@@ -811,6 +814,7 @@ export const JCIKLApp: React.FC = () => {
               {/* Benefits */}
               {canSeeView('BENEFITS') && (
               <button
+                aria-current={view === 'BENEFITS' ? 'page' : undefined}
                 onClick={() => handleViewChange('BENEFITS')}
                 className="flex-1 flex flex-col items-center justify-center gap-0.5 py-2 h-full"
               >
@@ -823,6 +827,8 @@ export const JCIKLApp: React.FC = () => {
 
               {/* Menu / Avatar */}
               <button
+                aria-label="Open navigation menu"
+                aria-expanded={showMobileMenu}
                 onClick={() => setShowMobileMenu(true)}
                 className="flex-1 flex flex-col items-center justify-center gap-0.5 py-2 h-full"
               >
@@ -845,7 +851,7 @@ export const JCIKLApp: React.FC = () => {
                 <div className="absolute inset-0 bg-black/40 backdrop-blur-sm" />
                 <div
                   ref={drawerScrollRef}
-                  className={`absolute bottom-0 left-0 right-0 ${'bg-slate-900 border-slate-700'} border-t rounded-t-3xl px-6 pb-6 pt-4 shadow-2xl max-h-[94vh] overflow-y-auto`}
+                  className={`connect-mobile-menu absolute bottom-0 left-0 right-0 ${'bg-slate-900 border-slate-700'} border-t rounded-t-3xl px-6 pb-6 pt-4 shadow-2xl max-h-[94vh] overflow-y-auto`}
                   style={{ transform: `translateY(${drawerDragY}px)`, transition: drawerDragY === 0 ? 'transform 0.3s ease' : 'none' }}
                   onClick={e => e.stopPropagation()}
                   onTouchStart={handleDrawerTouchStart}

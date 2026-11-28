@@ -58,31 +58,6 @@ const MemberDetailContactTabBase: React.FC<MemberDetailContactTabProps> = ({
                   className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm focus:border-jci-blue"
                 />
               </div>
-              <div>
-                <label className="text-slate-500 block text-xs uppercase font-medium mb-1">WhatsApp Group Added</label>
-                <div className="grid grid-cols-2 gap-1 rounded-lg border border-slate-300 bg-white p-1">
-                  {[
-                    { label: 'No', value: false },
-                    { label: 'Yes', value: true },
-                  ].map(option => {
-                    const isSelected = inlineValues.whatsappGroup === option.value;
-                    return (
-                      <button
-                        key={option.label}
-                        type="button"
-                        onClick={() => setInlineValues({ ...inlineValues, whatsappGroup: option.value })}
-                        className={`h-8 rounded-md text-sm font-medium transition-colors ${
-                          isSelected
-                            ? 'bg-jci-blue text-white shadow-sm'
-                            : 'text-slate-600 hover:bg-slate-100'
-                        }`}
-                      >
-                        {option.label}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
               <div className="col-span-2">
                 <label className="text-slate-500 block text-xs uppercase font-medium mb-1">Address</label>
                 {canViewSensitiveFields ? (

@@ -6,6 +6,8 @@ import { Input } from '../ui/Form';
 import { useAuth } from '../../hooks/useAuth';
 import { fetchSignInMethodsForEmail } from 'firebase/auth';
 import { auth } from '../../config/firebase';
+import './RegisterModal.css';
+import './LoginModal.css';
 
 interface LoginModalProps {
   isOpen: boolean;
@@ -117,10 +119,23 @@ export const LoginModal: React.FC<LoginModalProps> = ({
   };
 
   return (
-    <Modal isOpen={isOpen} onClose={onClose} title="Sign In to JCI Kuala Lumpur">
-      <form onSubmit={handleSubmit} className="space-y-4">
+    <Modal
+      isOpen={isOpen}
+      onClose={onClose}
+      className="register-modal login-modal"
+      title={
+        <div className="register-heading">
+          <img src="/JCI Kuala Lumpur-transparent.png" alt="JCI Kuala Lumpur" />
+          <div>
+            <p className="register-eyebrow">Welcome back</p>
+            <h2>Sign in to JCI Kuala Lumpur</h2>
+          </div>
+        </div>
+      }
+    >
+      <form onSubmit={handleSubmit} className="login-form space-y-5">
         {error && (
-          <div className="bg-red-50 border border-red-200 rounded-lg p-3 flex items-start gap-2">
+          <div role="alert" className="bg-red-50 border border-red-200 rounded-lg p-3 flex items-start gap-2">
             <AlertCircle className="text-red-600 flex-shrink-0 mt-0.5" size={18} />
             <p className="text-sm text-red-700">{error}</p>
           </div>
@@ -207,7 +222,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({
         </div>
 
         {onSwitchToRegister && (
-          <div className="text-center text-sm text-slate-600 pt-2">
+          <div className="login-create-account text-center text-sm text-slate-600">
             Don't have an account?{' '}
             <button
               type="button"
@@ -245,7 +260,17 @@ export const LoginModal: React.FC<LoginModalProps> = ({
           setResetEmail('');
           setError(null);
         }}
-        title="Reset Password"
+        className="register-modal login-modal"
+        footerClassName="register-footer"
+        title={
+          <div className="register-heading">
+            <img src="/JCI Kuala Lumpur-transparent.png" alt="JCI Kuala Lumpur" />
+            <div>
+              <p className="register-eyebrow">Account access</p>
+              <h2>Reset password</h2>
+            </div>
+          </div>
+        }
         footer={(
           <div className="flex gap-3 w-full">
             <Button
@@ -301,7 +326,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({
               setResetLoading(false);
             }
           }}
-          className="space-y-4"
+          className="login-form space-y-4"
         >
           {error && (
             <div className="bg-red-50 border border-red-200 rounded-lg p-3 flex items-start gap-2">

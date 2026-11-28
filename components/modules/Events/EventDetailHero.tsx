@@ -13,7 +13,7 @@ export const EventDetailHero: React.FC<EventDetailHeroProps> = ({ event, onClose
 
   return (
     <>
-      <div className="relative h-56 md:h-72 w-full overflow-hidden">
+      <div className="chapter-dialog-hero relative h-56 md:h-72 w-full overflow-hidden">
         <img
           src={event.imageUrl || undefined}
           onError={(errorEvent) => {

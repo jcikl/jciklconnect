@@ -1,0 +1,29 @@
+.login-modal > .flex-1 {
+  padding: 26px 30px;
+  overscroll-behavior: contain;
+  scroll-padding-block: 20px;
+}
+.login-form button[type='submit'] {
+  min-height: 46px;
+  background: #1f4789;
+  border-radius: 8px;
+}
+.login-form button[type='submit']:hover { background: #173b76; }
+.login-form button.w-full { min-height: 46px; }
+.login-form label { color: #334155; }
+.login-create-account {
+  border-top: 1px solid #dce3e9;
+  padding-top: 22px;
+}
+.login-form input { scroll-margin-block: 20px; }
+@media (prefers-reduced-motion: no-preference) {
+  .login-form { animation: register-enter .45s ease-out both; }
+}
+@media (max-width: 540px) {
+  .login-modal > .flex-1 { padding: 22px 18px; }
+  .login-form input { font-size: 16px; }
+  .login-modal .register-heading h2 { font-size: 20px; }
+}
+@media (max-height: 540px) {
+  .login-modal > .flex-1 { padding-block: 16px; }
+}
