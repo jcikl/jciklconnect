@@ -7,6 +7,8 @@ export interface RoadmapEventDetails {
   logoUrl: string;
   title: string;
   description: string;
+  lgDesc: string;
+  coHosting: string;
   level: ProjectLevel | '';
   pillar: ProjectPillar | '';
   type: ProjectType | '';
@@ -19,6 +21,32 @@ export interface RoadmapEventDetails {
   priceMin?: number;
   priceMax?: number;
 }
+
+interface RoadmapEventTextDetails {
+  desc?: string;
+  lgDesc?: string;
+  coHosting?: string;
+  startTime?: string;
+  endTime?: string;
+}
+
+/** Reads structured event text from the Roadmap detail endpoint via Netlify. */
+const fetchRoadmapEventTextDetails = async (eventId: string): Promise<RoadmapEventTextDetails> => {
+  try {
+    const response = await fetch('/api/jci-event-details', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ ids: [eventId] }),
+    });
+    if (!response.ok) return {};
+
+    const details = await response.json() as Record<string, RoadmapEventTextDetails>;
+    return details[eventId] ?? {};
+  } catch {
+    // The public page scrape below remains a useful fallback for poster and pricing.
+    return {};
+  }
+};
 
 export const fetchRoadmapEventDetails = async (input: string): Promise<RoadmapEventDetails> => {
   let eventId = input.trim();
@@ -367,18 +395,22 @@ export const fetchRoadmapEventDetails = async (input: string): Promise<RoadmapEv
     if (priceMin === priceMax) priceMax = undefined;
   }
 
+  const textDetails = await fetchRoadmapEventTextDetails(eventId);
+
   return {
     logoUrl,
     title,
-    description,
+    description: textDetails.desc || description,
+    lgDesc: textDetails.lgDesc || '',
+    coHosting: textDetails.coHosting || '',
     level,
     pillar,
     type,
     category,
     eventStartDate,
     eventEndDate,
-    eventStartTime,
-    eventEndTime,
+    eventStartTime: textDetails.startTime || eventStartTime,
+    eventEndTime: textDetails.endTime || eventEndTime,
     proposedDate: eventStartDate,
     priceMin,
     priceMax,

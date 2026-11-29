@@ -19,7 +19,21 @@ export function useZoomBookings(memberId: string) {
     }
   }, []);
 
-  useEffect(() => { load(); }, [load]);
+  useEffect(() => {
+    setLoading(true);
+    const unsubscribe = ZoomBookingService.subscribeToAllBookings(
+      bookings => {
+        setBookings(bookings);
+        setError(null);
+        setLoading(false);
+      },
+      () => {
+        setError('Failed to load bookings');
+        setLoading(false);
+      },
+    );
+    return unsubscribe;
+  }, []);
 
   const createBooking = async (
     input: ZoomBookingCreateInput,

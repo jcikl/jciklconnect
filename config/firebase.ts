@@ -1,7 +1,7 @@
 // Firebase Configuration
 import { initializeApp, getApps, FirebaseApp } from 'firebase/app';
 import { getAuth, Auth, setPersistence, browserLocalPersistence } from 'firebase/auth';
-import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager, getFirestore, Firestore } from 'firebase/firestore';
+import { initializeFirestore, memoryLocalCache, getFirestore, Firestore } from 'firebase/firestore';
 import { getStorage, FirebaseStorage } from 'firebase/storage';
 
 // No hardcoded fallbacks — if env var is missing, Firebase init will fail loudly (intentional).
@@ -58,13 +58,16 @@ if (typeof window !== 'undefined') {
     console.error('Error setting auth persistence:', error);
   });
 
-  // persistentLocalCache only in production — HMR in dev causes re-init errors
+  // Do not persist the browser cache across tabs/sessions. This workspace contains
+  // member data, and IndexedDB multi-tab leadership can repeatedly lose its lease
+  // when users keep several tabs open. Memory cache preserves live listeners
+  // without cross-tab primary-lease contention.
   if (import.meta.env.PROD) {
     try {
       db = initializeFirestore(app, {
-        localCache: persistentLocalCache({
-          tabManager: persistentMultipleTabManager()
-        })
+        localCache: memoryLocalCache(),
+        // Fall back automatically when streaming WebChannel is blocked or unstable.
+        experimentalAutoDetectLongPolling: true,
       });
     } catch {
       db = getFirestore(app);

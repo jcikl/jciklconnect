@@ -1,5 +1,5 @@
 import React, { useState, useMemo } from 'react';
-import { Video, Plus, X, ExternalLink, Clock, Calendar, Copy, Check, List, ChevronLeft, ChevronRight, Pencil, RefreshCw } from 'lucide-react';
+import { Video, Plus, X, ExternalLink, Clock, Calendar, Copy, Check, List, ChevronLeft, ChevronRight, Pencil } from 'lucide-react';
 import { Button, Modal, Tabs, useToast } from '../ui/Common';
 import { ViewToggle } from '../ui/ViewToggle';
 import { Input } from '../ui/Form';
@@ -107,7 +107,7 @@ const CopyButton: React.FC<{ text: string }> = ({ text }) => {
 
 export const ZoomBookingView: React.FC = () => {
   const { member, user } = useAuth();
-  const { bookings, loading, createBooking, cancelBooking, updateBooking, syncExistingMeetings } = useZoomBookings(member?.id ?? '');
+  const { bookings, loading, createBooking, cancelBooking, updateBooking } = useZoomBookings(member?.id ?? '');
   const { showToast } = useToast();
 
   const [viewMode, setViewMode] = useState<'list' | 'calendar'>('list');
@@ -120,7 +120,6 @@ export const ZoomBookingView: React.FC = () => {
   const [saving, setSaving] = useState(false);
   const [newBooking, setNewBooking] = useState<ZoomBooking | null>(null);
   const [editingBooking, setEditingBooking] = useState<ZoomBooking | null>(null);
-  const [syncingZoom, setSyncingZoom] = useState(false);
 
   const minDate = new Date().toISOString().split('T')[0];
 
@@ -210,18 +209,6 @@ export const ZoomBookingView: React.FC = () => {
     }
   };
 
-  const handleZoomSync = async () => {
-    setSyncingZoom(true);
-    try {
-      const result = await syncExistingMeetings();
-      showToast(`Zoom synchronized: ${result.created} added, ${result.updated} updated`, 'success');
-    } catch {
-      showToast('Failed to synchronize Zoom meetings', 'error');
-    } finally {
-      setSyncingZoom(false);
-    }
-  };
-
   const occupiedSlots = useMemo(() => {
     if (!date) return [];
     return bookings
@@ -276,7 +263,6 @@ export const ZoomBookingView: React.FC = () => {
             <div><strong>{upcoming.length}</strong><span>upcoming</span></div>
             <div><strong>{formatDuration(upcomingMinutes)}</strong><span>scheduled</span></div>
             <Button variant="primary" onClick={() => openModal()} className="zoom-booking-create"><Plus size={16} /> New booking</Button>
-            {canManageAllBookings && <button type="button" className="zoom-booking-sync" onClick={handleZoomSync} disabled={syncingZoom}><RefreshCw size={14} className={syncingZoom ? 'animate-spin' : ''} /> {syncingZoom ? 'Syncing…' : 'Sync Zoom'}</button>}
           </div>
           {viewMode === 'list' && (
             <Tabs

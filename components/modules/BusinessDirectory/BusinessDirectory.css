@@ -86,10 +86,12 @@
 @container (max-width: 900px) {
   .member-business-directory .directory-desktop { display: none; }
   .member-business-directory .directory-mobile { display: block; }
+  /* Keep the directory heading above the search underlay without changing its layout height. */
+  .member-business-directory > .directory-heading { z-index: 21; }
   /* The app scroll surface adds a 20px inset.  This opaque underlay reaches
      through that inset (and the inter-layer gutter), so the cards never show
      behind the header, search bar, or industry label while scrolling. */
-  .directory-search-mobile { position: sticky; top: 0; z-index: 20; isolation: isolate; padding: 10px; background: #f4f7fa; box-shadow: 0 10px 0 #f4f7fa; }
+  .directory-search-mobile { position: sticky; top: 0; z-index: 20; isolation: isolate; gap: 0; padding: 0; background: #f4f7fa; box-shadow: 0 10px 0 #f4f7fa; }
   .directory-search-mobile::before { content: ''; position: absolute; z-index: 0; inset: -20px -16px -10px; background: #f4f7fa; pointer-events: none; }
   .directory-search-mobile > * { position: relative; z-index: 1; }
   .directory-search-mobile input { background: white; font-size: 16px; }
@@ -106,7 +108,7 @@
   .directory-mobile-cards .directory-industry-members { display: grid; gap: 14px; }
 }
 @container (max-width: 380px) {
-  .directory-search-mobile { gap: 8px; padding: 8px; }
+  .directory-search-mobile { gap: 0; padding: 0; }
   .directory-search-mobile button { padding-inline: 10px; gap: 5px; }
   .directory-profile-masthead, .directory-profile-footer { margin-inline: 13px; }
   .directory-profile-identity, .directory-profile-body { padding-inline: 13px; }
@@ -114,7 +116,7 @@
   .directory-profile-name-row h3 { font-size: 17px; }
   .directory-profile-footer strong { max-width: 125px; }
   .directory-bookmark { min-width: 36px; }
-  .directory-heading { padding-bottom: 0; }
+  .member-business-directory > .directory-heading { z-index: 21; }
   .directory-business-modal { border-radius: 24px 24px 0 0!important; }
   .directory-business-modal > div:nth-child(2) { min-height: 84px; padding: 26px 20px 17px!important; }
   .directory-business-modal > [data-sheet-scroll] { padding: 16px!important; }

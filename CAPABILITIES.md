@@ -477,7 +477,7 @@
 | `flagshipProjectsService.ts` | 156 | 3 | ⚠️ 無說明 | FLAGSHIP_PROJECTS |
 | `projectReportService.ts` | 775 | 3 | Project Report Service - Generates automated project reports | TEMPLATES |
 | `projectsService.ts` | 823 | 21 | Projects Service - CRUD Operations | ACTIVITY_PLANS, MEMBERS, POINTS, PROJECTS, PROJECT_REPORTS, PROJECT_TRANSACTIONS … |
-| `zoomBookingService.ts` | 193 | 1 | ⚠️ 無說明 | ZOOM_BOOKINGS |
+| `zoomBookingService.ts` | 210 | 1 | ⚠️ 無說明 | ZOOM_BOOKINGS |
 
 <details><summary><code>services/activityPlansService.ts</code> — 11 個方法</summary>
 
@@ -624,7 +624,7 @@
 
 </details>
 
-<details><summary><code>services/zoomBookingService.ts</code> — 6 個方法</summary>
+<details><summary><code>services/zoomBookingService.ts</code> — 7 個方法</summary>
 
 | 方法 | 行 | 說明 |
 |---|---|---|
@@ -633,7 +633,8 @@
 | `cancelBooking` | 151 |  |
 | `getMyBookings` | 165 |  |
 | `getAllBookings` | 175 |  |
-| `syncExistingMeetings` | 183 |  |
+| `subscribeToAllBookings` | 183 |  |
+| `syncExistingMeetings` | 200 |  |
 
 </details>
 
@@ -1378,7 +1379,7 @@
 | `useProjects.ts` | 170 | 7 | `useProjects` | projectsService | Projects Data Hook |
 | `usePushNotifications.ts` | 63 | 0 | `usePushNotifications` | — | ⚠️ 無說明 |
 | `useSenatorshipSync.ts` | 56 | 1 | `useSenatorshipSync` | senatorshipSyncService | Developer-only back-fill of JCI Malaysia senator numbers onto members: preview then apply. The server enforces developer-only. |
-| `useSheetGestures.ts` | 78 | 4 | `useSheetGestures` | — | ⚠️ 無說明 |
+| `useSheetGestures.ts` | 78 | 6 | `useSheetGestures` | — | ⚠️ 無說明 |
 | `useSisterChapterMembers.ts` | 95 | 2 | `useSisterChapterMembers` | memberCardsService, membersService, sisterChaptersService | ⚠️ 無說明 |
 | `useSisterChapters.ts` | 26 | 6 | `useSisterChapters` | sisterChaptersService | ⚠️ 無說明 |
 | `useSocialPersonas.ts` | 46 | 2 | `useSocialPersonas` | socialPersonaService | ⚠️ 無說明 |
@@ -1390,7 +1391,7 @@
 | `useToyyibPay.ts` | 98 | 1 | `useToyyibCategories`, `useToyyibBills`, `useCreateBill` | toyyibService | ⚠️ 無說明 |
 | `useToyyibPayment.ts` | 166 | 1 | `useToyyibPayment` | membershipConfigService, toyyibService | ⚠️ 無說明 |
 | `useWebhooks.ts` | 113 | 1 | `useWebhooks` | webhookService | Webhook Management Hook |
-| `useZoomBookings.ts` | 61 | 1 | `useZoomBookings` | zoomBookingService | ⚠️ 無說明 |
+| `useZoomBookings.ts` | 75 | 1 | `useZoomBookings` | zoomBookingService | ⚠️ 無說明 |
 
 ## 4. Util 層（純函數，優先複用）
 
@@ -1597,11 +1598,11 @@
 |---|---|---|
 | `retryOnPermissionDenied` | 7 | Run `read`; if Firestore answers permission-denied, refresh the auth credential and try again. On a page reloa… |
 
-### `utils/roadmapUtils.ts` （387 行，2 處引用）
+### `utils/roadmapUtils.ts` （419 行，2 處引用）
 
 | 函數 | 行 | 說明 |
 |---|---|---|
-| `fetchRoadmapEventDetails` | 23 |  |
+| `fetchRoadmapEventDetails` | 51 |  |
 
 ### `utils/rolePermissions.ts` （140 行，1 處引用）
 
@@ -1645,7 +1646,7 @@
 | `Common.tsx` | 26 | 238 | — |
 | `ConfirmDialog.tsx` | 100 | 5 | `ConfirmDialog`, `CONFIRM_CLOSED` |
 | `DataTable.tsx` | 172 | 0 | `DataTable` |
-| `Drawer.tsx` | 139 | 2 | `Drawer` |
+| `Drawer.tsx` | 141 | 2 | `Drawer` |
 | `EmptyState.tsx` | 36 | 4 | `EmptyState` |
 | `ErrorBoundary.tsx` | 261 | 3 | `ErrorFallback`, `SectionErrorFallback`, `ErrorBoundary`, `AsyncErrorBoundary`, `withErrorBoundary`, `useErrorHandler` |
 | `FilterDrawer.tsx` | 65 | 1 | `FilterDrawer` |

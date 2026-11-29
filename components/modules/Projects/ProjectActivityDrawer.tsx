@@ -102,14 +102,21 @@ export const ProjectActivityDrawer: React.FC<ProjectActivityDrawerProps> = ({
     if (!roadmapUrl) { showToast('Please enter a Roadmap Event URL or ID', 'warning'); return; }
     setIsFetchingPoster(true);
     try {
-      // Sync only fields the batch import cannot capture: logoUrl, pillar, priceMin/priceMax
+      // Structured Roadmap details fill text and schedule; the public page adds media and pricing.
       const details = await fetchRoadmapEventDetails(roadmapUrl);
+      if (details.description) setDescription(details.description);
+      if (details.lgDesc) setLgDesc(details.lgDesc);
+      if (details.coHosting) setCoHosting(details.coHosting);
       if (details.logoUrl) setLogoUrl(details.logoUrl);
       if (details.pillar) setPillar(details.pillar);
       if (details.priceMin != null) setPriceMin(String(details.priceMin));
       if (details.priceMax != null) setPriceMax(String(details.priceMax));
+      if (details.eventStartDate) setEventStartDate(details.eventStartDate);
+      if (details.eventEndDate) setEventEndDate(details.eventEndDate);
+      if (details.eventStartTime) setEventStartTime(details.eventStartTime);
+      if (details.eventEndTime) setEventEndTime(details.eventEndTime);
 
-      showToast('Synced poster, pillar and pricing from JCI Malaysia', 'success');
+      showToast('Synced Roadmap details, poster, pillar and pricing', 'success');
     } catch (err: any) {
       showToast(err.message || 'Failed to sync event details', 'error');
     } finally {

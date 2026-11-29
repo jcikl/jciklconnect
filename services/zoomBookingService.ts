@@ -1,4 +1,4 @@
-import { collection, updateDoc, doc, query, where, getDocs, orderBy, setDoc, writeBatch } from 'firebase/firestore';
+import { collection, updateDoc, doc, query, where, getDocs, orderBy, setDoc, writeBatch, onSnapshot } from 'firebase/firestore';
 import { getAuth } from 'firebase/auth';
 import { db } from '../config/firebase';
 import { COLLECTIONS } from '../config/constants';
@@ -178,6 +178,23 @@ export class ZoomBookingService {
     const q = query(collection(db, COL), orderBy('startTime', 'desc'));
     const snap = await getDocs(q);
     return snap.docs.map(d => ({ id: d.id, ...d.data() } as ZoomBooking));
+  }
+
+  static subscribeToAllBookings(
+    onBookings: (bookings: ZoomBooking[]) => void,
+    onError: () => void,
+  ): () => void {
+    if (isDevMode()) {
+      onBookings(MOCK_BOOKINGS);
+      return () => {};
+    }
+
+    const q = query(collection(db, COL), orderBy('startTime', 'desc'));
+    return onSnapshot(
+      q,
+      snapshot => onBookings(snapshot.docs.map(d => ({ id: d.id, ...d.data() } as ZoomBooking))),
+      onError,
+    );
   }
 
   static async syncExistingMeetings(): Promise<{ created: number; updated: number; skipped: number; total: number }> {
