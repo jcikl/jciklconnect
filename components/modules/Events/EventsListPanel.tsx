@@ -60,7 +60,7 @@ export const EventsListPanel: React.FC<EventsListPanelProps> = ({
   const hasMoreUpcoming  = activeTab === 'Upcoming'  && filteredEvents.length > upcomingLimit;
 
   const eventGrid = (
-    <div className="grid grid-cols-2 lg:grid-cols-3 gap-4">
+    <div className="events-list-grid grid grid-cols-2 lg:grid-cols-3 gap-4">
       {visibleEvents.map(event => (
         <EventRow
           key={event.id}

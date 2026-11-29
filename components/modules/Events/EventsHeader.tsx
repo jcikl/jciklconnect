@@ -17,6 +17,7 @@ export const EventsHeader: React.FC<EventsHeaderProps> = ({
   <PageHeader
     title="Event List"
     description="Plan, track, and analyze LO activities."
+    className="events-list-hero"
     action={
       <ViewToggle
         options={[

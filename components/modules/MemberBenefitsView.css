@@ -90,7 +90,21 @@
   .benefits-card-copy { min-height: 128px; padding: 12px; }
   .benefits-new-offer-copy { padding: 12px; }
 }
-@container (max-width: 390px) { .benefits-grid { grid-template-columns: minmax(0, 1fr); } }
+@container (max-width: 390px) {
+  .benefits-grid { grid-template-columns: minmax(0, 1fr); }
+
+  /* A single-column feed reads faster as a compact media row: artwork on the
+     left, offer details and status on the right. */
+  .benefits-card,
+  .benefits-new-offer { flex-direction: row; min-height: 148px; }
+  .benefits-card-media,
+  .benefits-new-offer-art { flex: 0 0 39%; align-self: stretch; aspect-ratio: auto; min-height: 146px; }
+  .benefits-card-copy,
+  .benefits-new-offer-copy { min-width: 0; min-height: 0; padding: 14px; }
+  .benefits-card-copy { justify-content: center; }
+  .benefits-new-offer-copy { display: flex; flex-direction: column; justify-content: center; }
+  .benefits-new-offer-art::before { width: 136px; height: 136px; }
+}
 @keyframes benefits-enter { from { opacity: 0; translate: 0 12px; } to { opacity: 1; translate: 0 0; } }
 @keyframes benefits-orbit { to { rotate: 1turn; } }
 

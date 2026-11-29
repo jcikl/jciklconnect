@@ -86,7 +86,12 @@
 @container (max-width: 900px) {
   .member-business-directory .directory-desktop { display: none; }
   .member-business-directory .directory-mobile { display: block; }
-  .directory-search-mobile { position: sticky; top: 0; z-index: 20; padding: 10px; background: #f4f7faf2; backdrop-filter: blur(12px); }
+  /* The app scroll surface adds a 20px inset.  This opaque underlay reaches
+     through that inset (and the inter-layer gutter), so the cards never show
+     behind the header, search bar, or industry label while scrolling. */
+  .directory-search-mobile { position: sticky; top: 0; z-index: 20; isolation: isolate; padding: 10px; background: #f4f7fa; box-shadow: 0 10px 0 #f4f7fa; }
+  .directory-search-mobile::before { content: ''; position: absolute; z-index: 0; inset: -20px -16px -10px; background: #f4f7fa; pointer-events: none; }
+  .directory-search-mobile > * { position: relative; z-index: 1; }
   .directory-search-mobile input { background: white; font-size: 16px; }
   .directory-search-mobile button { min-height: 44px !important; box-shadow: none; background: #1f4789; color: white; border-color: #1f4789; }
   .directory-search-mobile button svg { color: white; }
@@ -96,7 +101,7 @@
   .directory-quick-tabs > button[aria-pressed='true'] { color: #1f4789; background: white; }
   .directory-tab-indicator { position: absolute; inset: auto 10px 0; height: 2px; background: #0097d7; border-radius: 2px; }
   .directory-mobile-cards { gap: 22px; padding-top: 14px; background: transparent; }
-  .directory-mobile-cards .directory-industry-heading { top: 68px; z-index: 8; min-height: 38px; margin-bottom: 10px; padding: 8px 12px; }
+  .directory-mobile-cards .directory-industry-heading { top: 68px; z-index: 8; min-height: 38px; margin-bottom: 10px; padding: 8px 12px; background: #f8fcfe; box-shadow: 0 10px 0 #f4f7fa, 0 8px 18px rgb(19 15 45 / 6%); }
   .directory-mobile-cards .directory-profile-card { width: 100%; }
   .directory-mobile-cards .directory-industry-members { display: grid; gap: 14px; }
 }

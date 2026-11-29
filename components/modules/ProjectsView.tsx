@@ -5,6 +5,7 @@ import { useProjects } from '../../hooks/useProjects';
 import { useTemplates } from '../../hooks/useTemplates';
 import { useAuth } from '../../hooks/useAuth';
 import { usePermissions } from '../../hooks/usePermissions';
+import './Projects/ProjectsView.css';
 import { Project } from '../../types';
 import { BatchImportModal } from '../shared/batchImport/BatchImportModal';
 import { projectImportConfig } from './Projects/config/projectImportConfig';
@@ -386,7 +387,7 @@ export const ProjectsView: React.FC<{ onNavigate?: (view: string) => void; searc
   };
 
   return (
-    <div className="space-y-2">
+    <div className="projects-management-view space-y-2">
       {selectedProject ? (
         <ProjectsDetailHeader
           project={selectedProject}
@@ -399,6 +400,7 @@ export const ProjectsView: React.FC<{ onNavigate?: (view: string) => void; searc
         <PageHeader
           title="Events Management"
           description="Create proposals, track approval, and manage activities."
+          className="projects-management-hero"
         />
       )}
 

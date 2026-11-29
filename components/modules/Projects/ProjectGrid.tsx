@@ -185,10 +185,10 @@ const ProjectGridBase: React.FC<ProjectGridProps> = ({
       </div>
 
       {/*  Mobile cards  */}
-      <div className="md:hidden space-y-3">
+      <div className="projects-mobile-grid md:hidden space-y-3">
         {/* New Project CTA */}
         <div onClick={onNewProposal}
-          className="border-2 border-dashed border-slate-200 rounded-xl p-4 flex items-center gap-3 text-slate-400 hover:border-jci-blue hover:text-jci-blue hover:bg-sky-50 transition-colors cursor-pointer">
+          className="projects-new-cta border-2 border-dashed border-slate-200 rounded-xl p-4 flex items-center gap-3 text-slate-400 hover:border-jci-blue hover:text-jci-blue hover:bg-sky-50 transition-colors cursor-pointer">
           <div className="w-9 h-9 rounded-lg border-2 border-dashed border-current flex items-center justify-center shrink-0">
             <Zap size={16} />
           </div>
@@ -205,7 +205,7 @@ const ProjectGridBase: React.FC<ProjectGridProps> = ({
           const budgetPct = budget > 0 ? Math.min(100, Math.round((spent / budget) * 100)) : 0;
           return (
             <div key={project.id}
-              className={`bg-white border rounded-2xl overflow-hidden transition-all ${selectedIds?.has(project.id) ? 'border-jci-blue bg-blue-50/30' : 'border-slate-100'}`}
+              className={`projects-mobile-card bg-white border rounded-2xl overflow-hidden transition-all ${selectedIds?.has(project.id) ? 'border-jci-blue bg-blue-50/30' : 'border-slate-100'}`}
               onClick={() => onToggleSelection?.(project.id)}>
               {/* Top row: thumbnail + title + status */}
               <div className="flex items-center gap-3 p-3 pb-0">

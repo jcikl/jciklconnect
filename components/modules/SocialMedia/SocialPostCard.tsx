@@ -14,7 +14,7 @@ interface SocialPostCardProps {
 
 export const SocialPostCard: React.FC<SocialPostCardProps> = ({ post, isBod, onClick, onSubmit }) => (
   <div
-    className="bg-white border border-slate-200 rounded-xl p-4 hover:border-slate-300 transition-colors cursor-pointer group"
+    className="social-post-card group"
     onClick={onClick}
   >
     <div className="flex items-start gap-3">

@@ -214,7 +214,8 @@ export default defineConfig(({ mode }) => {
   void env; // env is kept for potential future VITE_ var access; not used for define block below.
   return {
     server: {
-      port: 3000,
+      // 3000 is taken by a local WhatsApp bridge (127.0.0.1:3000), which shadows localhost:3000
+      port: 3001,
       host: '0.0.0.0',
       proxy: {
         // Forward Netlify function calls to the netlify dev server (port 8888).

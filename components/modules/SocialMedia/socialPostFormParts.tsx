@@ -42,6 +42,36 @@ export function buildReferenceMaterial(contentType: SocialPostContentType, keyIn
   return sections.join('\n\n');
 }
 
+const AutoGrowKeyInfoField: React.FC<{
+  field: string;
+  value: string;
+  onChange: (value: string) => void;
+  onBlur?: () => void;
+}> = ({ field, value, onChange, onBlur }) => {
+  const textareaRef = React.useRef<HTMLTextAreaElement>(null);
+  const resize = () => {
+    const textarea = textareaRef.current;
+    if (!textarea) return;
+    textarea.style.height = '0px';
+    textarea.style.height = `${textarea.scrollHeight}px`;
+  };
+
+  React.useLayoutEffect(resize, [value]);
+
+  return (
+    <textarea
+      ref={textareaRef}
+      rows={1}
+      value={value}
+      onChange={e => { onChange(e.target.value); }}
+      onInput={resize}
+      onBlur={onBlur}
+      placeholder={field}
+      className="social-key-info-input w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-800 focus:border-jci-blue focus:ring-2 focus:ring-jci-blue/20 outline-none"
+    />
+  );
+};
+
 export const KeyInformationFields: React.FC<{
   contentType: SocialPostContentType;
   values: KeyInfoValues;
@@ -52,14 +82,12 @@ export const KeyInformationFields: React.FC<{
     <label className="block text-sm font-medium text-slate-700 mb-2">Key Information *</label>
     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
       {SOCIAL_POST_CONTENT_TYPE_KEY_FIELDS[contentType].map(field => (
-        <input
+        <AutoGrowKeyInfoField
           key={field}
-          type="text"
+          field={field}
           value={values[field] ?? ''}
-          onChange={e => onChange(field, e.target.value)}
+          onChange={value => onChange(field, value)}
           onBlur={onBlur}
-          placeholder={field}
-          className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-800 focus:border-jci-blue focus:ring-2 focus:ring-jci-blue/20 outline-none"
         />
       ))}
     </div>

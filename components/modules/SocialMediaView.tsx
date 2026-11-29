@@ -17,6 +17,7 @@ import { CreatePostModal } from './SocialMedia/CreatePostModal';
 import { ReviewDrawer } from './SocialMedia/ReviewDrawer';
 import type { SocialPost, SocialPostStatus, SocialPostCreateInput } from '../../types/socialPost';
 import { SOCIAL_POST_STATUS_LABELS } from '../../types/socialPost';
+import './SocialMediaView.css';
 
 // ── Status helpers ─────────────────────────────────────────────────────────────
 
@@ -94,18 +95,19 @@ export const SocialMediaView: React.FC = () => {
   }, [posts]);
 
   return (
-    <div className="space-y-4">
+    <div className="social-media-view space-y-4">
       {/* Header */}
-      <div className="flex items-center justify-between gap-3">
-        <div>
-          <h2 className="text-lg font-bold text-slate-900 flex items-center gap-2">
+      <div className="social-media-hero">
+        <div className="social-media-hero-copy">
+          <p className="social-media-eyebrow">JCI KL · Communications desk</p>
+          <h2 className="flex items-center gap-2">
             <Share2 size={20} className="text-jci-blue" /> Social Media
           </h2>
-          <p className="text-xs text-slate-500 mt-0.5">
+          <p>
             {isBod ? 'Review and publish member-submitted content.' : 'Submit content for the JCI KL official social media pages.'}
           </p>
         </div>
-        <div className="flex items-center gap-1.5 shrink-0">
+        <div className="social-media-tools">
           <ViewToggle
             options={[
               { id: 'list', icon: <LayoutList size={14} />, label: 'List' },
@@ -119,7 +121,7 @@ export const SocialMediaView: React.FC = () => {
             <button
               onClick={() => setPersonaDrawerOpen(true)}
               aria-label="AI Personas"
-              className="p-2 rounded-xl text-slate-500 bg-slate-100 hover:bg-slate-200 border border-slate-200 transition-colors"
+              className="social-media-personas"
             >
               <Settings size={16} />
             </button>
@@ -129,12 +131,12 @@ export const SocialMediaView: React.FC = () => {
 
       {/* Status tabs — hidden in kanban/calendar (kanban shows all columns, calendar is date-based) */}
       {viewMode === 'list' && (
-        <div className="flex gap-1 overflow-x-auto pb-1 scrollbar-none">
+        <div className="social-media-tabs">
           {tabs.map(tab => (
             <button
               key={tab.key}
               onClick={() => setActiveTab(tab.key)}
-              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-colors ${
+              className={`social-media-tab ${
                 activeTab === tab.key
                   ? 'bg-jci-blue text-white'
                   : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
@@ -158,7 +160,7 @@ export const SocialMediaView: React.FC = () => {
         </div>
       ) : viewMode === 'list' ? (
         filtered.length === 0 ? (
-          <div className="text-center py-14 border-2 border-dashed border-slate-200 rounded-xl">
+          <div className="social-media-empty">
             <Share2 size={28} className="mx-auto text-slate-300 mb-2" />
             <p className="text-sm text-slate-500">No posts here</p>
             <button onClick={() => setCreateOpen(true)} className="mt-2 text-xs text-jci-blue hover:underline">
@@ -166,15 +168,15 @@ export const SocialMediaView: React.FC = () => {
             </button>
           </div>
         ) : (
-          <div className="space-y-2">
+          <div className="social-media-list">
             <button
               onClick={() => setCreateOpen(true)}
-              className="w-full flex items-center gap-3 bg-white border border-dashed border-jci-blue/40 hover:border-jci-blue hover:bg-jci-blue/5 rounded-xl px-4 py-3 transition-colors group"
+              className="social-media-new-post group"
             >
-              <div className="w-7 h-7 rounded-full bg-jci-blue/10 group-hover:bg-jci-blue/20 flex items-center justify-center flex-shrink-0 transition-colors">
+              <div className="social-media-new-post-icon">
                 <Plus size={15} className="text-jci-blue" />
               </div>
-              <span className="text-sm font-semibold text-jci-blue">New Post</span>
+              <span>New Post</span>
             </button>
             {filtered.map(post => (
               <SocialPostCard

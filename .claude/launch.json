@@ -14,6 +14,13 @@
       "runtimeArgs": ["run", "dev:netlify"],
       "port": 8888,
       "autoPort": true
+    },
+    {
+      "name": "JCI KL Netlify Dev 3001",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": ["netlify", "dev", "--target-port", "3001"],
+      "port": 8888,
+      "autoPort": false
     }
   ]
 }

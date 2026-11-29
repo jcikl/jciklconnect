@@ -205,6 +205,8 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({ isOpen, onClos
       onClose={handleClose}
       title="New Post"
       size="lg"
+      className="social-post-modal"
+      footerClassName="social-post-modal-footer"
       footer={
         <div className="flex gap-3 w-full">
           <Button variant="outline" className="flex-1" onClick={handleClose} disabled={saving}>Cancel</Button>

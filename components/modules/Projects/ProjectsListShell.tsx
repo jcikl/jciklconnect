@@ -202,8 +202,8 @@ export const ProjectsListShell: React.FC<ProjectsListShellProps> = ({
   );
 
   return (
-    <div className="space-y-2">
-      <div className="md:hidden p-1.5 bg-white rounded-xl border border-slate-200 shadow-sm flex items-center gap-2">
+    <div className="projects-list-shell space-y-2">
+      <div className="projects-mobile-tabs md:hidden p-1.5 bg-white rounded-xl border border-slate-200 shadow-sm flex items-center gap-2">
         <Tabs
           fullWidth
           tabs={['Ongoing', 'Past', 'Templates']}
@@ -213,7 +213,7 @@ export const ProjectsListShell: React.FC<ProjectsListShellProps> = ({
         {activeTab !== 'templates' && yearFilter(true)}
       </div>
       {showProjects && (
-        <div className="md:hidden relative">
+        <div className="projects-mobile-search md:hidden relative">
           <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
           <input
             type="text"

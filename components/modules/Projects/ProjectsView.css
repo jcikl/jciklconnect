@@ -1,0 +1,54 @@
+.projects-management-view {
+  --project-ink: #130f2d;
+  --project-navy: #1f4789;
+  --project-blue: #0097d7;
+  container-type: inline-size;
+  color: var(--project-ink);
+  font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+}
+.projects-management-hero {
+  position: relative;
+  isolation: isolate;
+  min-height: 144px;
+  overflow: hidden;
+  padding: 25px 28px;
+  border: 1px solid #284d8c;
+  border-bottom: 3px solid var(--project-blue);
+  border-radius: 18px;
+  background: linear-gradient(118deg, #130f2d 0%, #1f4789 70%, #087eb5 150%);
+  animation: projects-enter .5s ease-out both;
+}
+.projects-management-hero::before,
+.projects-management-hero::after { position: absolute; z-index: -1; content: ''; border-radius: 50%; pointer-events: none; }
+.projects-management-hero::before { right: -112px; bottom: -152px; width: 330px; height: 330px; border: 1px dashed #8cdbf4aa; animation: projects-orbit 110s linear infinite; }
+.projects-management-hero::after { right: 40px; bottom: -112px; width: 228px; height: 228px; border: 1px solid #ffffff3d; }
+.projects-management-hero h2 { color: #fff !important; font-size: clamp(27px, 4cqi, 39px) !important; font-weight: 800 !important; letter-spacing: -.055em; }
+.projects-management-hero p { margin-top: 9px !important; color: #e3f5fc !important; font-size: 14px !important; }
+
+.projects-list-shell { animation: projects-enter .5s ease-out both; animation-delay: .07s; }
+.projects-mobile-tabs { padding: 5px !important; border-color: #cde6f1 !important; border-radius: 14px !important; background: #f7fcff !important; box-shadow: none !important; }
+.projects-mobile-tabs nav { border-color: #cde6f1 !important; background: #e9f4fa !important; }
+.projects-mobile-tabs [role='tab'][aria-selected='true'] { border-color: #005fa8 !important; background: #008fd0 !important; color: #fff !important; box-shadow: 0 0 0 2px #b9edff, 0 5px 13px #0076bc42 !important; }
+.projects-mobile-tabs select { border-color: #cde6f1 !important; border-radius: 9px !important; background: #fff !important; color: #1f4789; font-weight: 800; }
+.projects-mobile-search input { min-height: 46px; border-color: #cde6f1 !important; border-radius: 13px !important; background: #fff !important; box-shadow: none !important; }
+.projects-mobile-search input:focus { border-color: #0097d7 !important; box-shadow: 0 0 0 3px #0097d71c !important; }
+.projects-new-cta { min-height: 80px; border-color: #8cdbf4 !important; border-radius: 14px !important; background: linear-gradient(90deg, #f1faff, #fff); color: #1f4789 !important; }
+.projects-new-cta > div { border-color: #0097d7 !important; background: #dff4fc; color: #0097d7; }
+.projects-mobile-card { border-color: #d5e8f2 !important; border-radius: 14px !important; box-shadow: 0 7px 18px #1f47890b; }
+.projects-mobile-card:hover { border-color: #8cdbf4 !important; }
+.projects-mobile-card > div:first-child { min-height: 66px; padding: 14px !important; background: #f7fcff; }
+.projects-mobile-card > div:nth-child(2) { padding: 12px 14px !important; background: #fff; }
+.projects-mobile-card > div:last-child { padding: 11px 14px !important; border-top-color: #dcecf4 !important; background: #f7fcff; }
+.projects-mobile-card > div:last-child button { min-height: 38px; border-color: #8cdbf4 !important; border-radius: 8px !important; background: #fff; color: #1f4789 !important; }
+.projects-mobile-card > div:last-child button:hover { border-color: #0097d7 !important; background: #eaf8fd; }
+.projects-mobile-card .bg-gradient-to-br { border: 1px solid #b9ddeb; }
+
+@container (max-width: 540px) {
+  .projects-management-hero { min-height: 0; padding: 18px; border-radius: 14px; }
+  .projects-management-hero h2 { font-size: 27px !important; }
+  .projects-management-hero p { font-size: 12px !important; line-height: 1.5; }
+  .projects-mobile-grid { gap: 12px !important; }
+}
+@keyframes projects-enter { from { opacity: 0; translate: 0 12px; } to { opacity: 1; translate: 0; } }
+@keyframes projects-orbit { to { rotate: 1turn; } }
+@media (prefers-reduced-motion: reduce) { .projects-management-view *, .projects-management-view *::before, .projects-management-view *::after { animation: none !important; transition: none !important; } }

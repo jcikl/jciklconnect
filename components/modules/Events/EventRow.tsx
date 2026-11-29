@@ -68,7 +68,7 @@ const EventRowBase: React.FC<{
   if (horizontal) {
     return (
       <div
-        className="flex flex-row rounded-2xl border border-slate-100 overflow-hidden bg-white shadow-sm hover:shadow-md hover:border-blue-200 transition-all cursor-pointer active:scale-[0.99]"
+        className="event-list-card event-list-card-horizontal flex flex-row rounded-2xl border border-slate-100 overflow-hidden bg-white shadow-sm hover:shadow-md hover:border-blue-200 transition-all cursor-pointer active:scale-[0.99]"
         onClick={onClick}
       >
         {/* Left: Poster */}
@@ -131,7 +131,7 @@ const EventRowBase: React.FC<{
 
   return (
     <div
-      className="flex flex-col rounded-2xl border border-slate-100 overflow-hidden bg-white shadow-sm hover:shadow-md hover:border-blue-200 transition-all cursor-pointer active:scale-[0.99]"
+      className="event-list-card flex flex-col rounded-2xl border border-slate-100 overflow-hidden bg-white shadow-sm hover:shadow-md hover:border-blue-200 transition-all cursor-pointer active:scale-[0.99]"
       onClick={onClick}
     >
       {/* Top: Poster */}

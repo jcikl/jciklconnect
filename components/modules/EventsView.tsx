@@ -11,6 +11,7 @@ import { EventDetailModal } from './Events/EventDetailModal';
 import { useEventsListState } from './Events/useEventsListState';
 import { isEventVisibleToExternal, isKlRelevantEvent } from '../../utils/loHosting.mjs';
 import { usePermissions } from '../../hooks/usePermissions';
+import './Events/EventsView.css';
 
 // Same listed statuses as EventsService.getAllEvents (the 'kl' scope returns every non-cancelled status).
 const LISTED_EVENT_STATUSES = ['Active', 'Upcoming', 'Approved'];
@@ -56,7 +57,7 @@ export const EventsView: React.FC<{ searchQuery?: string; initialSelectedEventId
   });
 
   return (
-    <div className="space-y-6">
+    <div className="events-view space-y-6">
       <EventsHeader viewMode={viewMode} onViewModeChange={setViewMode} />
 
       {viewMode === 'calendar' ? (
