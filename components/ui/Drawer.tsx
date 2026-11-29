@@ -10,6 +10,7 @@ interface DrawerProps {
   size?: 'sm' | 'md' | 'lg' | 'xl';
   footer?: React.ReactNode;
   action?: React.ReactNode;
+  className?: string;
 }
 
 // Returns all focusable elements within a container
@@ -30,6 +31,7 @@ export const Drawer: React.FC<DrawerProps> = ({
   size = 'md',
   footer,
   action,
+  className = '',
 }) => {
   const panelRef = useRef<HTMLDivElement>(null);
   const titleId = useId();
@@ -87,7 +89,7 @@ export const Drawer: React.FC<DrawerProps> = ({
           role="dialog"
           aria-modal="true"
           aria-labelledby={titleId}
-          className={`fixed bottom-0 left-0 right-0 z-50 bg-white rounded-t-2xl shadow-2xl flex flex-col ${heightClasses[size]} md:left-1/2 md:-translate-x-1/2 md:w-[560px] md:rounded-t-2xl`}
+          className={`fixed bottom-0 left-0 right-0 z-50 bg-white rounded-t-2xl shadow-2xl flex flex-col ${heightClasses[size]} md:left-1/2 md:-translate-x-1/2 md:w-[560px] md:rounded-t-2xl ${className}`}
         >
           <div className="flex-none pt-3 pb-1 flex justify-center" aria-hidden="true">
             <div className="w-10 h-1 rounded-full bg-slate-300" />
@@ -117,7 +119,7 @@ export const Drawer: React.FC<DrawerProps> = ({
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        className={`fixed top-0 bottom-0 z-[55] w-full ${sizeClasses[size]} bg-white shadow-2xl transition-transform duration-300 ease-in-out ${position === 'right' ? 'right-0' : 'left-0'} ${isOpen ? 'translate-x-0' : (position === 'right' ? 'translate-x-full' : '-translate-x-full')}`}
+        className={`fixed top-0 bottom-0 z-[55] w-full ${sizeClasses[size]} bg-white shadow-2xl transition-transform duration-300 ease-in-out ${position === 'right' ? 'right-0' : 'left-0'} ${isOpen ? 'translate-x-0' : (position === 'right' ? 'translate-x-full' : '-translate-x-full')} ${className}`}
       >
         <div className="h-full flex flex-col">
           <div className="p-4 border-b border-slate-100 flex justify-between items-center bg-slate-50">

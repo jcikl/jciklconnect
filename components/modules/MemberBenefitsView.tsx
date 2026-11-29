@@ -16,6 +16,7 @@ import { getSpecialOfferSummary, SpecialOffer } from '../../types/member';
 import { getMemberOffers, isOfferLive, todayIso } from '../../utils/specialOffers.mjs';
 import { uploadMemberOfferLogoToCloudinary, uploadMemberOfferBannerToCloudinary } from '../../services/cloudinaryService';
 import { RedeemAudienceFields } from '../shared/RedeemAudienceFields';
+import './MemberBenefitsView.css';
 
 const EMPTY_OFFER: SpecialOffer = { description: '', terms: '', expiryDate: '', status: 'Active' };
 
@@ -250,7 +251,7 @@ export const MemberBenefitsView: React.FC<{ searchQuery?: string }> = ({ searchQ
   const isGuest = (member?.role || '') === 'GUEST';
 
   return (
-    <div className={`space-y-6 relative${isGuest ? ' pt-px' : ''}`}>
+    <div className={`member-benefits-view space-y-6 relative${isGuest ? ' pt-px' : ''}`}>
       {/* Guest mask — benefits are visible only to members */}
       {isGuest && (
         <MembersOnlyOverlay
@@ -260,29 +261,32 @@ export const MemberBenefitsView: React.FC<{ searchQuery?: string }> = ({ searchQ
       )}
 
       {/* Header */}
-      <div>
-        <h2 className="text-2xl font-bold text-slate-900">Member Benefits</h2>
-        <p className="text-slate-500 text-sm mt-0.5">Exclusive privileges for JCI KL members.</p>
+      <div className="benefits-heading">
+        <div>
+          <p className="benefits-eyebrow">JCI Kuala Lumpur members</p>
+          <h2>Member Benefits</h2>
+          <p>Exclusive privileges for JCI KL members.</p>
+        </div>
         {isExternal && !canViewCards && (
-          <p className="text-slate-500 text-xs mt-1">Share your card in the international directory to see offers from members.</p>
+          <p className="benefits-external-note">Share your card in the international directory to see offers from members.</p>
         )}
       </div>
 
       {/* Featured Strip — desktop only, top-priority benefits */}
       {featuredBenefits.length > 0 && !searchQuery && (
-        <div className="hidden md:block">
-          <div className="flex items-center gap-2 mb-3">
-            <Star size={14} className="text-amber-500 fill-amber-500" />
-            <span className="text-xs font-black text-slate-500 uppercase tracking-widest">Featured</span>
+        <div className="benefits-featured hidden md:block">
+          <div className="benefits-section-label">
+            <Star size={14} />
+            <span>Featured benefits</span>
           </div>
-          <div className="grid grid-cols-3 gap-4">
+          <div className="benefits-featured-grid">
             {featuredBenefits.map(benefit => {
               const claimed = claimedBenefitIds.has(benefit.id!);
               const days = getDaysRemaining(benefit.endDate);
               return (
                 <div
                   key={benefit.id}
-                  className="relative rounded-2xl overflow-hidden cursor-pointer group shadow-sm hover:shadow-lg transition-shadow"
+                  className="benefits-featured-card"
                   onClick={() => openDetail(benefit)}
                 >
                   <div className="aspect-[16/7] bg-slate-200">
@@ -325,23 +329,23 @@ export const MemberBenefitsView: React.FC<{ searchQuery?: string }> = ({ searchQ
 
       {/* Grid */}
       <LoadingState loading={loading} error={error} empty={displayBenefits.length === 0 && isGuest} emptyMessage="No benefits match this filter">
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 md:gap-4">
+        <div className="benefits-grid">
           {/* Add Special Offer card — visible to non-guests */}
           {!isGuest && !isExternal && (
             <div
               onClick={() => { setOfferEditingIndex(null); setOfferDrawerOpen(true); }}
-              className="relative bg-white rounded-xl border-2 border-dashed border-slate-200 overflow-hidden cursor-pointer hover:border-jci-blue hover:shadow-md transition-all flex flex-col group"
+              className="benefits-new-offer"
             >
-              <div className="relative aspect-[4/3] bg-slate-50 flex items-center justify-center group-hover:bg-blue-50 transition-colors">
+              <div className="benefits-new-offer-art">
                 <div className="flex flex-col items-center gap-2">
                   <div className="w-10 h-10 rounded-full bg-slate-100 group-hover:bg-jci-blue/10 transition-colors flex items-center justify-center">
                     <Plus size={20} className="text-slate-400 group-hover:text-jci-blue transition-colors" />
                   </div>
                 </div>
               </div>
-              <div className="flex flex-col flex-1 p-3">
-                <h3 className="font-bold text-sm text-slate-400 group-hover:text-jci-blue transition-colors leading-snug">New Special Offer</h3>
-                <p className="text-[11px] text-slate-400 mt-0.5">Share an exclusive deal with JCI KL members</p>
+              <div className="benefits-new-offer-copy">
+                <h3>New Special Offer</h3>
+                <p>Share an exclusive deal with JCI KL members</p>
               </div>
             </div>
           )}
@@ -356,11 +360,11 @@ export const MemberBenefitsView: React.FC<{ searchQuery?: string }> = ({ searchQ
             return (
               <div
                 key={b.id}
-                className={`relative bg-white rounded-xl border border-slate-200 overflow-hidden cursor-pointer hover:shadow-md transition-shadow flex flex-col${elig.eligible ? '' : ' opacity-60 grayscale'}`}
+                className={`benefits-card${elig.eligible ? '' : ' opacity-60 grayscale'}`}
                 onClick={() => openDetail(b)}
               >
                 {/* Image */}
-                <div className="relative aspect-[4/3] bg-slate-100 overflow-hidden">
+                <div className="benefits-card-media">
                   {(b.imageUrl || b.logoUrl) ? (
                     <img
                       src={b.imageUrl || b.logoUrl}
@@ -410,7 +414,7 @@ export const MemberBenefitsView: React.FC<{ searchQuery?: string }> = ({ searchQ
                 </div>
 
                 {/* Content */}
-                <div className="flex flex-col flex-1 p-3">
+                <div className="benefits-card-copy">
                   {!b._isMemberOffer && b.provider && (
                     <p className="text-[9px] font-black text-slate-400 uppercase tracking-widest mb-0.5 truncate">{b.provider}</p>
                   )}
@@ -473,64 +477,65 @@ export const MemberBenefitsView: React.FC<{ searchQuery?: string }> = ({ searchQ
         title={offerEditingIndex === null ? 'Add Special Offer' : 'Edit Offer'}
         position="bottom"
         size="xl"
+        className="benefits-offer-drawer"
         footer={
-          <div className="flex gap-3">
-            <button type="button" onClick={() => setOfferDrawerOpen(false)} className="flex-1 h-10 rounded-xl border border-slate-200 text-sm font-semibold text-slate-600 hover:bg-slate-50 transition-colors">Cancel</button>
-            <button type="button" onClick={saveOfferDrawer} disabled={!draftOffer.description.trim() || savingOffer} className="flex-1 h-10 rounded-xl bg-jci-blue text-white text-sm font-bold disabled:opacity-40 hover:bg-blue-600 transition-colors">
+          <div className="benefits-offer-actions">
+            <button type="button" onClick={() => setOfferDrawerOpen(false)} className="benefits-offer-cancel">Cancel</button>
+            <button type="button" onClick={saveOfferDrawer} disabled={!draftOffer.description.trim() || savingOffer} className="benefits-offer-save">
               {savingOffer ? 'Saving…' : 'Save'}
             </button>
           </div>
         }
       >
-        <div className="space-y-4 text-sm p-1">
-          <div>
-            <label className="text-slate-500 block text-xs uppercase font-medium mb-1">Offer Description *</label>
+        <div className="benefits-offer-form">
+          <div className="benefits-offer-field">
+            <label>Offer description <span>*</span></label>
             <input
               type="text"
               placeholder="e.g. 10% off first order for JCI KL members"
               value={draftOffer.description}
               onChange={e => updateDraft({ description: e.target.value })}
-              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-jci-blue focus:outline-none"
+              className="benefits-offer-input"
             />
           </div>
-          <div>
-            <label className="text-slate-500 block text-xs uppercase font-medium mb-1">Terms & Conditions</label>
+          <div className="benefits-offer-field">
+            <label>Terms & conditions</label>
             <textarea
               rows={3}
               placeholder="Terms & conditions (optional)"
               value={draftOffer.terms ?? ''}
               onChange={e => updateDraft({ terms: e.target.value })}
-              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-jci-blue focus:outline-none resize-none"
+              className="benefits-offer-input benefits-offer-textarea"
             />
           </div>
-          <div className="grid grid-cols-2 gap-3">
-            <div className="flex flex-col gap-1.5">
-              <p className="text-xs text-slate-500 font-medium">Company Logo</p>
-              <div className="rounded-lg border border-dashed border-slate-300 bg-slate-50 aspect-square flex items-center justify-center overflow-hidden">
+          <div className="benefits-offer-media-grid">
+            <div className="benefits-offer-upload">
+              <p>Company logo</p>
+              <div className="benefits-offer-upload-preview">
                 {draftOffer.logoUrl ? <img src={draftOffer.logoUrl} alt="Logo" className="w-full h-full object-contain p-1" /> : <Upload size={18} className="text-slate-300" />}
               </div>
-              <div className="flex items-center gap-1.5">
-                <label className={`flex-1 inline-flex items-center justify-center gap-1 px-2 py-1.5 rounded-lg text-xs font-semibold border transition-colors cursor-pointer ${uploadingLogo ? 'bg-slate-100 text-slate-400 border-slate-200 cursor-not-allowed' : 'bg-white text-slate-700 border-slate-300 hover:border-jci-blue hover:text-jci-blue'}`}>
+              <div className="benefits-offer-upload-actions">
+                <label className={`benefits-offer-upload-button ${uploadingLogo ? 'is-disabled' : ''}`}>
                   <Upload size={11} />{uploadingLogo ? 'Uploading…' : 'Upload'}
                   <input type="file" accept="image/*" className="hidden" disabled={uploadingLogo} onChange={handleOfferLogoUpload} />
                 </label>
-                {draftOffer.logoUrl && <button type="button" onClick={() => updateDraft({ logoUrl: '' })} className="text-xs text-slate-400 hover:text-red-500">Remove</button>}
+                {draftOffer.logoUrl && <button type="button" onClick={() => updateDraft({ logoUrl: '' })} className="benefits-offer-remove">Remove</button>}
               </div>
-              <p className="text-xs text-slate-500">Recommended: 512 × 512 px (1:1).</p>
+              <small>Recommended: 512 × 512 px (1:1).</small>
             </div>
-            <div className="flex flex-col gap-1.5">
-              <p className="text-xs text-slate-500 font-medium">Ad Banner</p>
-              <div className="rounded-lg border border-dashed border-slate-300 bg-slate-50 aspect-square flex items-center justify-center overflow-hidden">
+            <div className="benefits-offer-upload">
+              <p>Ad banner</p>
+              <div className="benefits-offer-upload-preview">
                 {draftOffer.imageUrl ? <img src={draftOffer.imageUrl} alt="Banner" className="w-full h-full object-cover" /> : <Upload size={18} className="text-slate-300" />}
               </div>
-              <div className="flex items-center gap-1.5">
-                <label className={`flex-1 inline-flex items-center justify-center gap-1 px-2 py-1.5 rounded-lg text-xs font-semibold border transition-colors cursor-pointer ${uploadingBanner ? 'bg-slate-100 text-slate-400 border-slate-200 cursor-not-allowed' : 'bg-white text-slate-700 border-slate-300 hover:border-jci-blue hover:text-jci-blue'}`}>
+              <div className="benefits-offer-upload-actions">
+                <label className={`benefits-offer-upload-button ${uploadingBanner ? 'is-disabled' : ''}`}>
                   <Upload size={11} />{uploadingBanner ? 'Uploading…' : 'Upload'}
                   <input type="file" accept="image/*" className="hidden" disabled={uploadingBanner} onChange={handleOfferBannerUpload} />
                 </label>
-                {draftOffer.imageUrl && <button type="button" onClick={() => updateDraft({ imageUrl: '' })} className="text-xs text-slate-400 hover:text-red-500">Remove</button>}
+                {draftOffer.imageUrl && <button type="button" onClick={() => updateDraft({ imageUrl: '' })} className="benefits-offer-remove">Remove</button>}
               </div>
-              <p className="text-xs text-slate-500">Recommended: 1200 × 900 px (4:3). Keep key content centred; some views crop the image.</p>
+              <small>Recommended: 1200 × 900 px (4:3). Keep key content centred; some views crop the image.</small>
             </div>
           </div>
           <div className="flex items-center gap-3 pt-1">
