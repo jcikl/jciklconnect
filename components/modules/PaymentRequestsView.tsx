@@ -20,6 +20,8 @@ import { useAuth } from '../../hooks/useAuth';
 import { usePermissions } from '../../hooks/usePermissions';
 import { useMembers } from '../../hooks/useMembers';
 import { DEFAULT_LO_ID } from '../../config/constants';
+import { Plus } from 'lucide-react';
+import './PaymentRequests/PaymentRequests.css';
 
 export const PaymentRequestsView: React.FC<{ searchQuery?: string }> = ({ searchQuery }) => {
   const { showToast } = useToast();
@@ -357,9 +359,19 @@ export const PaymentRequestsView: React.FC<{ searchQuery?: string }> = ({ search
     <>
       <PageScaffold
         title="Payment Requests"
-        description="Submit and track reimbursement claims"
-        className="space-y-2"
-        contentClassName="space-y-2"
+        description="Submit, review and keep every reimbursement claim moving."
+        actions={member ? (
+          <Button
+            size="sm"
+            onClick={() => { setSuccessRef(null); setSubmitModalOpen(true); }}
+            className="payment-request-header-action"
+          >
+            <Plus size={15} className="mr-1.5" /> New request
+          </Button>
+        ) : undefined}
+        className="payment-requests-view space-y-4"
+        headerClassName="payment-requests-header"
+        contentClassName="space-y-4"
       >
       {successRef && (
         <PaymentRequestSuccessBanner
@@ -368,10 +380,18 @@ export const PaymentRequestsView: React.FC<{ searchQuery?: string }> = ({ search
         />
       )}
 
-      <PaymentRequestStatsStrip stats={stats} />
+      <section className="payment-request-command" aria-label="Payment request overview">
+        <div className="payment-request-orbit payment-request-orbit-one" aria-hidden="true" />
+        <div className="payment-request-orbit payment-request-orbit-two" aria-hidden="true" />
+        <div className="payment-request-command-copy">
+          <p className="payment-request-eyebrow">Finance workspace</p>
+          <p className="payment-request-command-title">Clear claims. Confident decisions.</p>
+        </div>
+        <PaymentRequestStatsStrip stats={stats} />
+      </section>
 
       {/* Tabs + List */}
-      <div>
+      <div className="payment-request-workspace">
         <PaymentRequestTabsBar
           activeTab={activeTab}
           canSeeAllTab={canSeeAllTab}
@@ -380,7 +400,7 @@ export const PaymentRequestsView: React.FC<{ searchQuery?: string }> = ({ search
           onStatusFilterChange={setStatusFilter}
         />
 
-        <div>
+        <div className="payment-request-list-panel">
           {activeTab === 'my' ? (
             <MyPaymentRequestsPanel
               loading={loading}
