@@ -2,6 +2,7 @@ import React from 'react';
 import { Gift, Globe, Send } from 'lucide-react';
 import type { BusinessProfile, Member, SpecialOffer } from '../../../types';
 import { Button, Modal } from '../../ui/Common';
+import { useSheetGestures } from '../../../hooks/useSheetGestures';
 import { getInitialsSvg } from './businessDirectoryUtils';
 import { normalizeIdealReferrals } from '../../../utils/idealReferrals.mjs';
 
@@ -20,6 +21,14 @@ export const BusinessDetailModal: React.FC<BusinessDetailModalProps> = ({
   onClose,
   onContact,
 }) => {
+  const gestures = useSheetGestures({
+    onSwipe: () => undefined,
+    onClose,
+    initialExpanded: false,
+    collapsedRatio: 0.72,
+    isOpen,
+  });
+
   if (!business) return null;
 
   const ownerMember = members.find(m => m.id === business.memberId);
@@ -60,6 +69,8 @@ export const BusinessDetailModal: React.FC<BusinessDetailModalProps> = ({
       title={business.companyName}
       drawerOnMobile
       size="lg"
+      className="directory-business-modal"
+      panelProps={{ ...gestures.bindings, style: gestures.style }}
       footer={
         <div className="flex gap-3 w-full">
           {business.website && (
@@ -84,9 +95,9 @@ export const BusinessDetailModal: React.FC<BusinessDetailModalProps> = ({
       <div className="space-y-4">
 
         {/* Hero */}
-        <div className="flex items-center gap-4">
-          <img src={avatarUrl} alt={business.ownerName} className="w-14 h-14 rounded-full object-cover border border-slate-200 flex-shrink-0 shadow-sm" />
-          <div className="min-w-0">
+        <div className="directory-detail-hero">
+          <img src={avatarUrl} alt={business.ownerName} className="directory-detail-avatar" />
+          <div className="directory-detail-hero-copy">
             <h3 className="text-base font-bold text-slate-900 leading-tight">
               {business.ownerName}
               {chineseName && <span className="text-sm text-slate-400 font-normal ml-1.5">({chineseName})</span>}
@@ -97,7 +108,7 @@ export const BusinessDetailModal: React.FC<BusinessDetailModalProps> = ({
         </div>
 
         {/* Identity badges */}
-        <div className="flex flex-wrap gap-1.5">
+        <div className="directory-detail-tags flex flex-wrap gap-1.5">
           {business.industry && (
             <span className="inline-flex items-center px-2 py-1 rounded-full text-[11px] font-semibold bg-blue-50 text-blue-700 border border-blue-100">{business.industry}</span>
           )}
@@ -114,7 +125,7 @@ export const BusinessDetailModal: React.FC<BusinessDetailModalProps> = ({
 
         {/* About */}
         {description ? (
-          <div>
+          <div className="directory-detail-section">
             <p className="text-[10px] font-black text-slate-400 uppercase tracking-wider mb-1">About</p>
             <p className="text-sm text-slate-600 leading-relaxed">{description}</p>
           </div>
@@ -124,8 +135,7 @@ export const BusinessDetailModal: React.FC<BusinessDetailModalProps> = ({
 
         {/* Categories + Products */}
         {hasCategoriesSection && (
-          <>
-            <hr className="border-slate-100" />
+          <div className="directory-detail-section space-y-4">
             {businessCategories.length > 0 && (
               <div>
                 <p className="text-[10px] font-black text-slate-400 uppercase tracking-wider mb-1.5">Business categories</p>
@@ -146,13 +156,12 @@ export const BusinessDetailModal: React.FC<BusinessDetailModalProps> = ({
                 </div>
               </div>
             )}
-          </>
+          </div>
         )}
 
         {/* Ideal referrals */}
         {hasReferralSection && (
-          <>
-            <hr className="border-slate-100" />
+          <div className="directory-detail-section">
             <div>
               <p className="text-[10px] font-black text-slate-400 uppercase tracking-wider mb-2">Looking for referrals in</p>
               {idealReferralIndustries.length > 0 && (
@@ -176,7 +185,7 @@ export const BusinessDetailModal: React.FC<BusinessDetailModalProps> = ({
                 </div>
               )}
             </div>
-          </>
+          </div>
         )}
 
         {/* Offers */}

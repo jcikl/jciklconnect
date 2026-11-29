@@ -29,6 +29,7 @@ import { usePoints } from './hooks/usePoints';
 
 import { useInstallPrompt } from './hooks/useInstallPrompt';
 import { useAppNavigation } from './hooks/useAppNavigation';
+import { useSheetGestures } from './hooks/useSheetGestures';
 
 // Error Boundary Components
 import { ErrorBoundary } from './components/ui/ErrorBoundary';
@@ -128,22 +129,13 @@ export const JCIKLApp: React.FC = () => {
 
   const [isUpgradeModalOpen, setUpgradeModalOpen] = useState(false);
   const [showMobileMenu, setShowMobileMenu] = useState(false);
-  const [drawerDragY, setDrawerDragY] = useState(0);
-  const drawerDragStartY = useRef(0);
-  const drawerScrollRef = useRef<HTMLDivElement>(null);
-
-  const handleDrawerTouchStart = (e: React.TouchEvent) => {
-    drawerDragStartY.current = e.touches[0].clientY;
-  };
-  const handleDrawerTouchMove = (e: React.TouchEvent) => {
-    const scrollTop = drawerScrollRef.current?.scrollTop ?? 0;
-    const delta = e.touches[0].clientY - drawerDragStartY.current;
-    if (delta > 0 && scrollTop === 0) setDrawerDragY(delta);
-  };
-  const handleDrawerTouchEnd = () => {
-    if (drawerDragY > 100) setShowMobileMenu(false);
-    setDrawerDragY(0);
-  };
+  const mobileMenuGestures = useSheetGestures({
+    isOpen: showMobileMenu,
+    onClose: () => setShowMobileMenu(false),
+    onSwipe: () => undefined,
+    initialExpanded: false,
+    collapsedRatio: 0.72,
+  });
   const [isSimulateDropdownOpen, setIsSimulateDropdownOpen] = useState(false);
   const [showBoardDashboard, setShowBoardDashboard] = useState(false);
   const [memberPickerOpen, setMemberPickerOpen] = useState(false);
@@ -850,15 +842,13 @@ export const JCIKLApp: React.FC = () => {
               <div className="md:hidden fixed inset-0 z-[60]" onClick={() => setShowMobileMenu(false)}>
                 <div className="absolute inset-0 bg-black/40 backdrop-blur-sm" />
                 <div
-                  ref={drawerScrollRef}
-                  className={`connect-mobile-menu absolute bottom-0 left-0 right-0 ${'bg-slate-900 border-slate-700'} border-t rounded-t-3xl px-6 pb-6 pt-4 shadow-2xl max-h-[94vh] overflow-y-auto`}
-                  style={{ transform: `translateY(${drawerDragY}px)`, transition: drawerDragY === 0 ? 'transform 0.3s ease' : 'none' }}
+                  {...mobileMenuGestures.bindings}
+                  className={`connect-mobile-menu absolute bottom-0 left-0 right-0 ${'bg-slate-900 border-slate-700'} border-t rounded-t-3xl px-6 pt-4 shadow-2xl max-h-[94vh] overflow-hidden flex flex-col`}
+                  style={mobileMenuGestures.style}
                   onClick={e => e.stopPropagation()}
-                  onTouchStart={handleDrawerTouchStart}
-                  onTouchMove={handleDrawerTouchMove}
-                  onTouchEnd={handleDrawerTouchEnd}
                 >
                   <div className={`w-10 h-1 rounded-full mx-auto mb-4 ${'bg-slate-600'}`} />
+                  <div data-sheet-scroll="" className="flex-1 min-h-0 overflow-y-auto overscroll-contain pr-1">
 
                   {/* Profile Card */}
                   <div
@@ -1058,8 +1048,10 @@ export const JCIKLApp: React.FC = () => {
                     </div>
                   )}
 
+                  </div>
+
                   {/* Logout */}
-                  <div className="mt-4 pt-4">
+                  <div className="flex-shrink-0 mt-4 pt-4 border-t border-slate-700/60">
                     <button
                       onClick={() => { setShowMobileMenu(false); setSignOutConfirmOpen(true); }}
                       className={`w-full flex items-center justify-center gap-2 py-3 rounded-2xl font-bold text-sm transition-all active:scale-[0.98] ${'bg-red-950/30 text-red-400 border border-red-900/40 hover:bg-red-950/50'}`}

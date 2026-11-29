@@ -9,6 +9,11 @@ import type { DirectoryItem } from './directoryFacets';
 export type DirectoryScore = 0 | 1 | 2;
 type DirectoryQuickFilter = 'all' | 'bookmarked' | 'ideal' | 'global';
 
+interface IndustryGroup {
+  industry: string;
+  items: DirectoryItem[];
+}
+
 interface DirectoryListProps {
   /** Filtered and sorted items (local businesses and sister-chapter member cards). */
   items: DirectoryItem[];
@@ -38,6 +43,26 @@ interface DirectoryListProps {
 }
 
 const chip = 'text-[10px] font-semibold border rounded-full';
+
+/** Matches the public handbook: show the active result set under alphabetic industry headings. */
+const groupByIndustry = (items: DirectoryItem[]): IndustryGroup[] => {
+  const groups = new Map<string, DirectoryItem[]>();
+
+  items.forEach((item) => {
+    const industry = item.industry?.trim() || 'Other / Unclassified';
+    const group = groups.get(industry) ?? [];
+    group.push(item);
+    groups.set(industry, group);
+  });
+
+  return [...groups.entries()]
+    .sort(([left], [right]) => {
+      if (left === 'Other / Unclassified') return 1;
+      if (right === 'Other / Unclassified') return -1;
+      return left.localeCompare(right);
+    })
+    .map(([industry, groupItems]) => ({ industry, items: groupItems }));
+};
 
 /** Tags shared by the mobile row and the desktop card; the same for every source. */
 const ItemTags: React.FC<{ item: DirectoryItem; size: 'row' | 'card'; homeChapter?: string }> = ({ item, size, homeChapter }) => {
@@ -167,6 +192,8 @@ export const DirectoryList: React.FC<DirectoryListProps> = ({
       : quickFilter === 'global'
         ? items.filter(i => i.source === 'sister')
         : items.filter(i => getScore(i) === 2);
+  const mobileIndustryGroups = groupByIndustry(mobileItems);
+  const desktopIndustryGroups = groupByIndustry(items);
 
   const bookmarkButton = (item: DirectoryItem, size: number, extraCls: string) => (
     <button
@@ -227,7 +254,6 @@ export const DirectoryList: React.FC<DirectoryListProps> = ({
             ideal: items.filter(i => getScore(i) === 1).length,
             global: items.filter(i => i.source === 'sister').length,
           };
-          const activeLabel = TAB_CONFIG.find(t => t.id === quickFilter)?.label ?? 'All';
           return (
             <div className="directory-browser flex rounded-xl border border-slate-200 overflow-hidden shadow-sm">
               {!isGuest && (
@@ -245,43 +271,37 @@ export const DirectoryList: React.FC<DirectoryListProps> = ({
                         {isActive && <span className="directory-tab-indicator" />}
                         <tab.Icon size={15} className="shrink-0" />
                         <span>{tab.label}</span>
+                        <span className="directory-quick-tab-count">{counts[tab.id]}</span>
                       </button>
                     );
                   })}
                 </div>
               )}
               <div className="flex-1 min-w-0">
-                {!isGuest && (
-                  <div className="px-4 py-2.5 border-b border-slate-100 bg-white flex items-center justify-between">
-                    <span className="text-sm font-bold text-slate-700">{activeLabel}</span>
-                    <span className="text-xs font-black text-slate-400 bg-slate-100 px-2 py-0.5 rounded-full">{counts[quickFilter]}</span>
-                  </div>
-                )}
                 <LoadingState loading={loading} error={error} empty={mobileItems.length === 0} emptyMessage="No results found matching this category">
                   <div className="directory-mobile-cards">
-                    {mobileItems.map((item, idx) => {
-                      const prevScore = idx > 0 ? getScore(mobileItems[idx - 1]) : -1;
-                      const thisScore = getScore(item);
-                      const showDivider = !isGuest && idx > 0 && thisScore > prevScore;
-                      return (
-                        <React.Fragment key={item.key}>
-                          {showDivider && (
-                            <div className="flex items-center gap-2 px-4 py-2 bg-slate-50 border-t border-slate-100">
-                              <span className={`text-[10px] font-black uppercase tracking-widest ${thisScore === 1 ? 'text-sky-500' : 'text-slate-400'}`}>{thisScore === 1 ? 'Suggested for You' : 'All Results'}</span>
-                            </div>
-                          )}
-                          <DirectoryProfileCard
-                            item={item}
-                            score={thisScore}
-                            isGuest={isGuest}
-                            homeChapter={homeChapter}
-                            bookmark={bookmarkButton(item, 16, '')}
-                            onOpen={() => onItemOpen(item)}
-                            onGuestCta={onGuestCta}
-                          />
-                        </React.Fragment>
-                      );
-                    })}
+                    {mobileIndustryGroups.map((group) => (
+                      <section className="directory-industry-group" key={group.industry} aria-label={`${group.industry}, ${group.items.length} members`}>
+                        <header className="directory-industry-heading">
+                          <span>{group.industry}</span>
+                          <strong>{group.items.length} {group.items.length === 1 ? 'member' : 'members'}</strong>
+                        </header>
+                        <div className="directory-industry-members">
+                          {group.items.map((item) => (
+                            <DirectoryProfileCard
+                              key={item.key}
+                              item={item}
+                              score={getScore(item)}
+                              isGuest={isGuest}
+                              homeChapter={homeChapter}
+                              bookmark={bookmarkButton(item, 16, '')}
+                              onOpen={() => onItemOpen(item)}
+                              onGuestCta={onGuestCta}
+                            />
+                          ))}
+                        </div>
+                      </section>
+                    ))}
                   </div>
                 </LoadingState>
               </div>
@@ -327,38 +347,29 @@ export const DirectoryList: React.FC<DirectoryListProps> = ({
           {shareBanner}
 
           <LoadingState loading={loading} error={error} empty={items.length === 0} emptyMessage="No results found matching this filter">
-            {!isGuest && items.length > 0 && (() => {
-              const firstScore = getScore(items[0]);
-              if (firstScore === 0) return <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1 flex items-center gap-1.5"><Bookmark size={10} className="fill-slate-400 text-slate-400" /> Bookmarked</p>;
-              if (firstScore === 1) return <p className="text-[10px] font-black text-sky-500 uppercase tracking-widest mb-1 flex items-center gap-1.5">✦ Suggested for You</p>;
-              return null;
-            })()}
-            <div className="directory-cards grid grid-cols-2 lg:grid-cols-3 gap-4">
-              {items.map((item, idx) => {
-                const prevScore = idx > 0 ? getScore(items[idx - 1]) : -1;
-                const thisScore = getScore(item);
-                const showDivider = !isGuest && idx > 0 && thisScore > prevScore;
-                return (
-                  <React.Fragment key={item.key}>
-                    {showDivider && (
-                      <div className="col-span-full flex items-center gap-3 pt-2">
-                        <div className="flex-1 h-px bg-slate-200" />
-                        <span className={`text-[10px] font-black uppercase tracking-widest ${thisScore === 1 ? 'text-sky-500' : 'text-slate-400'}`}>{thisScore === 1 ? 'Suggested for You' : 'All Results'}</span>
-                        <div className="flex-1 h-px bg-slate-200" />
-                      </div>
-                    )}
-                    <DirectoryProfileCard
-                      item={item}
-                      score={thisScore}
-                      isGuest={isGuest}
-                      homeChapter={homeChapter}
-                      bookmark={bookmarkButton(item, 15, '')}
-                      onOpen={() => onItemOpen(item)}
-                      onGuestCta={onGuestCta}
-                    />
-                  </React.Fragment>
-                );
-              })}
+            <div className="directory-industry-groups">
+              {desktopIndustryGroups.map((group) => (
+                <section className="directory-industry-group" key={group.industry} aria-label={`${group.industry}, ${group.items.length} members`}>
+                  <header className="directory-industry-heading">
+                    <span>{group.industry}</span>
+                    <strong>{group.items.length} {group.items.length === 1 ? 'member' : 'members'}</strong>
+                  </header>
+                  <div className="directory-industry-members directory-cards grid grid-cols-2 lg:grid-cols-3 gap-4">
+                    {group.items.map((item) => (
+                      <DirectoryProfileCard
+                        key={item.key}
+                        item={item}
+                        score={getScore(item)}
+                        isGuest={isGuest}
+                        homeChapter={homeChapter}
+                        bookmark={bookmarkButton(item, 15, '')}
+                        onOpen={() => onItemOpen(item)}
+                        onGuestCta={onGuestCta}
+                      />
+                    ))}
+                  </div>
+                </section>
+              ))}
             </div>
           </LoadingState>
         </div>
