@@ -574,10 +574,10 @@
 
 | 字段路径 | 类型 | 必填 | 枚举值 / 说明 | 来 | 往 |
 |--------|------|:----:|------------|----|----|
-| id | string | ✓ | Firestore doc ID | 系统: Firestore doc id | 预约查询与更新 |
-| memberId | string | ✓ | | 系统: 当前 `members.id` | 关联 `members/{memberId}`；个人预约查询 |
-| memberName | string | ✓ | | 系统: 从当前会员资料 `members.general.name` 传入 | 预约列表展示 |
-| memberEmail | string | ✓ | | 系统: 从当前会员资料 `members.contact.email` 传入 | Zoom 通知/预约展示 |
+| id | string | ✓ | Firestore doc ID；新建、同步和 webhook 记录使用 Zoom meeting ID | 系统: Firestore doc id；Zoom meeting ID | 预约查询、更新与 webhook 去重 |
+| memberId | string | ✓ | `zoom-host:{hostId}` 表示 Zoom 外部创建且未匹配会员 | 系统: 当前 `members.id`；Zoom webhook 以 `host_email` 查会员，未匹配时生成系统归属 | 关联 `members/{memberId}`（匹配时）；个人预约查询与 Board 管理 |
+| memberName | string | ✓ | 未匹配时为 `Zoom external host` | 系统: 从当前会员资料 `members.general.name` 传入；Zoom webhook 匹配会员或系统回退 | 预约列表展示 |
+| memberEmail | string | ✓ | 未匹配时为 Zoom host email（可为空） | 系统: 从当前会员资料 `members.contact.email` 传入；Zoom webhook `host_email` | Zoom 通知/预约展示 |
 | topic | string | ✓ | | 角色: 会员；系统: 预约表单 | Zoom 会议主题 |
 | startTime | string | ✓ | ISO 8601 | 角色: 会员；系统: 预约表单 | Zoom 会议开始时间 |
 | duration | number | ✓ | 分钟数 | 角色: 会员；系统: 预约表单 | Zoom 会议时长 |
@@ -585,7 +585,11 @@
 | zoomJoinUrl | string | ✓ | | 系统: Zoom API 创建会议返回 | 会议加入链接 |
 | zoomPassword | string | ✓ | | 系统: Zoom API 创建会议返回 | 会议加入凭证 |
 | status | enum | ✓ | `confirmed` \| `cancelled` | 系统: 创建成功为 `confirmed`；取消预约更新为 `cancelled` | 预约状态展示与可用性判断 |
-| createdAt | string | ✓ | | 系统: 创建预约时生成 | 预约历史排序与审计 |
+| createdAt | string | ✓ | 改期会保留旧记录为 `cancelled` 并为新 Zoom meeting 建立新记录 | 系统: 创建预约时生成 | 预约历史排序与审计 |
+| source | enum | — | `zoom-webhook`（实时事件）\| `zoom-sync`（历史同步）；缺省为系统内既有创建 | 系统: 已验签 Zoom `meeting.created` webhook；Board 手动同步 | 列表来源标记与审计 |
+| zoomHostId | string | — | Zoom host user ID | 系统: 已验签 Zoom `meeting.created` webhook | 未匹配主持人的可追溯系统归属 |
+| zoomHostEmail | string | — | 规范化的 Zoom host email；可能为空 | 系统: 已验签 Zoom `meeting.created` webhook | 会员匹配审计与问题排查 |
+| lastSyncedAt | string | — | ISO 8601 | 系统: Board 发起的 Zoom 历史同步 | 同步审计与故障排查 |
 
 ---
 

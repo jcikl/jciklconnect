@@ -28,7 +28,7 @@
 
 ## 进行中
 
-<!-- 当前无进行中任务；从批次一开始 -->
+- [ ] Zoom 历史会议同步与 `meeting.created` 自动建档（2026-11-29，用户确认）：Board 可执行一次 Zoom 历史同步，新增或更新仍在 Zoom 的排程会议；后续 webhook 自动建档。待用户部署 Netlify functions，并在 Zoom 应用订阅 `meeting.created` 后，用非生产会议验收成员匹配、未匹配回退、重复 webhook 去重与历史同步。不会自动将 Zoom 不存在的旧系统记录标记取消，避免误删历史。
 
 ---
 
@@ -62,6 +62,8 @@
 ---
 
 ## 后续任务
+
+- [x] 2026-11-29：Zoom Booking 参考首页视觉更新。保留 `useZoomBookings` 与创建、编辑、取消的既有写入路径；新增真实预约驱动的下一场会议、预约数量与总时长概览，重做列表卡片、日历头部及预约弹窗的深蓝／青蓝视觉，并在窄屏改为紧凑日期卡片。局部 CSS 含克制入场／圆环动效与 `prefers-reduced-motion` 回退。`npm run typecheck`、`npm run build` 与 `git diff --check` 通过；当前浏览器会话的 Zoom Booking 侧栏点击未切换页面，未进行真实创建、编辑或取消操作，待下次已可导航会话作视觉联调。未提交、未部署。
 
 - [x] Business Connect 补充电话与电邮（2026-11-25，用户要求）：会员卡底部按可视范围加载当前 `members.contact.phone` / `contact.email`，提供安全的 `tel:` / `mailto:` 链接；缺失项隐藏、无效电话仅显示文字。复用 `public-directory-photo` 的 `mode=contact`，沿用名片分享、角色、分会、删除状态及有效名片守卫，响应 no-store，不回写公开集合或会员资料。字段读取流向已同步 `SCHEMA.md`；16 项相关测试、typecheck、build、diff 校验通过（既有构建分块警告仍在）。本次尚未提交、推送或部署，也未完成真实浏览器联调；上线需页面与函数同时更新，不能只发布 HTML。
 

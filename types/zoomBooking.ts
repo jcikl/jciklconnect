@@ -13,6 +13,11 @@ export interface ZoomBooking {
   zoomPassword: string;
   status: ZoomBookingStatus;
   createdAt: string;
+  /** Present when Zoom created the record through its signed webhook. */
+  source?: 'zoom-webhook' | 'zoom-sync';
+  zoomHostId?: string;
+  zoomHostEmail?: string;
+  lastSyncedAt?: string;
 }
 
 export interface ZoomBookingCreateInput {

@@ -36,7 +36,10 @@ export function useZoomBookings(memberId: string) {
     member: { id: string; name: string; email: string }
   ): Promise<ZoomBooking> => {
     const updated = await ZoomBookingService.updateBooking(existing, input, member);
-    setBookings(prev => prev.map(b => b.id === existing.id ? updated : b));
+    setBookings(prev => [
+      updated,
+      ...prev.map(b => b.id === existing.id ? { ...b, status: 'cancelled' as const } : b),
+    ]);
     return updated;
   };
 
@@ -47,5 +50,11 @@ export function useZoomBookings(memberId: string) {
     );
   };
 
-  return { bookings, loading, error, createBooking, updateBooking, cancelBooking, reload: load };
+  const syncExistingMeetings = async () => {
+    const result = await ZoomBookingService.syncExistingMeetings();
+    await load();
+    return result;
+  };
+
+  return { bookings, loading, error, createBooking, updateBooking, cancelBooking, syncExistingMeetings, reload: load };
 }

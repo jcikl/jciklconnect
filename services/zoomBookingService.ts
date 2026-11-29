@@ -1,4 +1,4 @@
-import { collection, addDoc, updateDoc, doc, query, where, getDocs, orderBy } from 'firebase/firestore';
+import { collection, updateDoc, doc, query, where, getDocs, orderBy, setDoc, writeBatch } from 'firebase/firestore';
 import { getAuth } from 'firebase/auth';
 import { db } from '../config/firebase';
 import { COLLECTIONS } from '../config/constants';
@@ -84,7 +84,10 @@ export class ZoomBookingService {
       createdAt: new Date().toISOString(),
     };
 
-    const ref = await addDoc(collection(db, COL), docData);
+    // The Zoom webhook uses this same deterministic ID. It makes the app
+    // write and a near-simultaneous meeting.created event converge on one record.
+    const ref = doc(db, COL, String(zoom.meetingId));
+    await setDoc(ref, docData, { merge: true });
     return { id: ref.id, ...docData };
   }
 
@@ -120,17 +123,29 @@ export class ZoomBookingService {
 
     const zoom = await res.json();
 
-    const updates = {
+    const replacement: ZoomBooking = {
+      id: String(zoom.meetingId),
+      memberId: member.id,
+      memberName: member.name,
+      memberEmail: member.email,
       topic: input.topic,
       startTime: input.startTime,
       duration: input.duration,
       zoomMeetingId: zoom.meetingId,
       zoomJoinUrl: zoom.joinUrl,
       zoomPassword: zoom.password,
+      status: 'confirmed',
+      createdAt: new Date().toISOString(),
     };
 
-    await updateDoc(doc(db, COL, existing.id), updates);
-    return { ...existing, ...updates };
+    // A reschedule has a different Zoom meeting ID. Keep the prior record for
+    // audit/history and add the replacement atomically, so its webhook cannot
+    // create a duplicate booking while this write is in flight.
+    const batch = writeBatch(db);
+    batch.update(doc(db, COL, existing.id), { status: 'cancelled' });
+    batch.set(doc(db, COL, replacement.id), replacement, { merge: true });
+    await batch.commit();
+    return replacement;
   }
 
   static async cancelBooking(booking: ZoomBooking): Promise<void> {
@@ -163,5 +178,15 @@ export class ZoomBookingService {
     const q = query(collection(db, COL), orderBy('startTime', 'desc'));
     const snap = await getDocs(q);
     return snap.docs.map(d => ({ id: d.id, ...d.data() } as ZoomBooking));
+  }
+
+  static async syncExistingMeetings(): Promise<{ created: number; updated: number; skipped: number; total: number }> {
+    if (isDevMode()) return { created: 0, updated: 1, skipped: 0, total: 1 };
+    const token = await getIdToken();
+    const res = await fetch('/.netlify/functions/zoom-sync-meetings', {
+      method: 'POST', headers: { Authorization: `Bearer ${token}` },
+    });
+    if (!res.ok) throw new Error('Failed to synchronize Zoom meetings');
+    return res.json();
   }
 }

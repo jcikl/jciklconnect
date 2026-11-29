@@ -1,11 +1,12 @@
 import React, { useState, useMemo } from 'react';
-import { Video, Plus, X, ExternalLink, Clock, Calendar, Copy, Check, List, ChevronLeft, ChevronRight, Pencil } from 'lucide-react';
-import { Button, Modal, Tabs, PageScaffold, useToast } from '../ui/Common';
+import { Video, Plus, X, ExternalLink, Clock, Calendar, Copy, Check, List, ChevronLeft, ChevronRight, Pencil, RefreshCw } from 'lucide-react';
+import { Button, Modal, Tabs, useToast } from '../ui/Common';
 import { ViewToggle } from '../ui/ViewToggle';
 import { Input } from '../ui/Form';
 import { useAuth } from '../../hooks/useAuth';
 import { useZoomBookings } from '../../hooks/useZoomBookings';
 import type { ZoomBooking } from '../../types/zoomBooking';
+import './ZoomBooking.css';
 
 function minutesToTimeStr(m: number) {
   return `${Math.floor(m / 60).toString().padStart(2, '0')}:${(m % 60).toString().padStart(2, '0')}`;
@@ -106,7 +107,7 @@ const CopyButton: React.FC<{ text: string }> = ({ text }) => {
 
 export const ZoomBookingView: React.FC = () => {
   const { member, user } = useAuth();
-  const { bookings, loading, createBooking, cancelBooking, updateBooking } = useZoomBookings(member?.id ?? '');
+  const { bookings, loading, createBooking, cancelBooking, updateBooking, syncExistingMeetings } = useZoomBookings(member?.id ?? '');
   const { showToast } = useToast();
 
   const [viewMode, setViewMode] = useState<'list' | 'calendar'>('list');
@@ -119,6 +120,7 @@ export const ZoomBookingView: React.FC = () => {
   const [saving, setSaving] = useState(false);
   const [newBooking, setNewBooking] = useState<ZoomBooking | null>(null);
   const [editingBooking, setEditingBooking] = useState<ZoomBooking | null>(null);
+  const [syncingZoom, setSyncingZoom] = useState(false);
 
   const minDate = new Date().toISOString().split('T')[0];
 
@@ -208,6 +210,18 @@ export const ZoomBookingView: React.FC = () => {
     }
   };
 
+  const handleZoomSync = async () => {
+    setSyncingZoom(true);
+    try {
+      const result = await syncExistingMeetings();
+      showToast(`Zoom synchronized: ${result.created} added, ${result.updated} updated`, 'success');
+    } catch {
+      showToast('Failed to synchronize Zoom meetings', 'error');
+    } finally {
+      setSyncingZoom(false);
+    }
+  };
+
   const occupiedSlots = useMemo(() => {
     if (!date) return [];
     return bookings
@@ -222,25 +236,63 @@ export const ZoomBookingView: React.FC = () => {
   }, [date, bookings, editingBooking]);
 
   const confirmed = bookings.filter(b => b.status === 'confirmed');
+  const upcoming = confirmed.filter(b => isFuture(b.startTime));
   const past = bookings.filter(b => b.status === 'cancelled' || !isFuture(b.startTime));
+  const nextBooking = upcoming.slice().sort((a, b) => new Date(a.startTime).getTime() - new Date(b.startTime).getTime())[0];
+  const upcomingMinutes = upcoming.reduce((total, booking) => total + booking.duration, 0);
+  const canManageAllBookings = ['BOARD', 'ADMIN', 'SUPER_ADMIN'].includes(member?.role ?? '');
 
   return (
     <>
-      <PageScaffold
-        title="Zoom Booking"
-        actions={
-          <ViewToggle
-            options={[
-              { id: 'list', icon: <List size={14} />, label: 'List' },
-              { id: 'calendar', icon: <Calendar size={14} />, label: 'Calendar' },
-            ]}
-            value={viewMode}
-            onChange={v => setViewMode(v as 'list' | 'calendar')}
-          />
-        }
-        className="max-w-2xl mx-auto"
-        contentClassName="space-y-6"
-      >
+      <section className="zoom-booking-view max-w-4xl mx-auto space-y-6" aria-label="Zoom Booking">
+        <section className="zoom-booking-overview" aria-label="Zoom booking overview">
+          <div className="zoom-booking-orbit" aria-hidden="true" />
+          <div className="zoom-booking-overview-top">
+            <div className="zoom-booking-overview-copy">
+              <p className="zoom-booking-eyebrow">Your meeting room</p>
+              {nextBooking ? (
+                <>
+                  <h2>{nextBooking.topic}</h2>
+                  <p>Next meeting · {formatDateTime(nextBooking.startTime)} · {formatDuration(nextBooking.duration)}</p>
+                </>
+              ) : (
+                <>
+                  <h2>Make space for the next conversation.</h2>
+                  <p>Create a secure Zoom room for your next chapter meeting.</p>
+                </>
+              )}
+            </div>
+            <ViewToggle
+              className="zoom-booking-view-toggle"
+              options={[
+                { id: 'list', icon: <List size={14} />, label: 'List' },
+                { id: 'calendar', icon: <Calendar size={14} />, label: 'Calendar' },
+              ]}
+              value={viewMode}
+              onChange={v => setViewMode(v as 'list' | 'calendar')}
+            />
+          </div>
+          <div className="zoom-booking-overview-meta">
+            <div><strong>{upcoming.length}</strong><span>upcoming</span></div>
+            <div><strong>{formatDuration(upcomingMinutes)}</strong><span>scheduled</span></div>
+            <Button variant="primary" onClick={() => openModal()} className="zoom-booking-create"><Plus size={16} /> New booking</Button>
+            {canManageAllBookings && <button type="button" className="zoom-booking-sync" onClick={handleZoomSync} disabled={syncingZoom}><RefreshCw size={14} className={syncingZoom ? 'animate-spin' : ''} /> {syncingZoom ? 'Syncing…' : 'Sync Zoom'}</button>}
+          </div>
+          {viewMode === 'list' && (
+            <Tabs
+              className="zoom-booking-tabs"
+              fullWidth
+              mobileFallback="pill"
+              tabs={[
+                { id: 'upcoming', label: 'Upcoming', badge: upcoming.length > 0 ? <span className="zoom-booking-tab-badge">{upcoming.length}</span> : undefined },
+                { id: 'past', label: 'Past & Cancelled', badge: past.length > 0 ? <span className="zoom-booking-tab-badge">{past.length}</span> : undefined },
+              ]}
+              activeTab={listTab}
+              onTabChange={t => setListTab(t as 'upcoming' | 'past')}
+            />
+          )}
+        </section>
+
         {/* Calendar view */}
         {viewMode === 'calendar' && (
           <ZoomBookingCalendar
@@ -253,38 +305,18 @@ export const ZoomBookingView: React.FC = () => {
         {/* List view */}
         {viewMode === 'list' && (
           <>
-          <Tabs
-            tabs={[
-              { id: 'upcoming', label: 'Upcoming', badge: confirmed.filter(b => isFuture(b.startTime)).length > 0 ? <span className="bg-white/30 text-xs rounded-full px-1.5 py-0.5 font-bold">{confirmed.filter(b => isFuture(b.startTime)).length}</span> : undefined },
-              { id: 'past', label: 'Past & Cancelled', badge: past.length > 0 ? <span className="bg-white/30 text-xs rounded-full px-1.5 py-0.5 font-bold">{past.length}</span> : undefined },
-            ]}
-            activeTab={listTab}
-            onTabChange={t => setListTab(t as 'upcoming' | 'past')}
-            fullWidth
-          />
-
           {loading ? (
             <p className="text-sm text-slate-400 text-center py-8">Loading…</p>
           ) : listTab === 'upcoming' ? (
             <div className="space-y-3">
-              {/* New Booking Row */}
-              <button
-                onClick={() => openModal()}
-                className="w-full flex items-center gap-3 rounded-xl border-2 border-dashed border-slate-200 px-4 py-3 text-slate-400 hover:border-jci-blue hover:text-jci-blue transition-colors group"
-              >
-                <div className="w-8 h-8 rounded-full border-2 border-dashed border-current flex items-center justify-center group-hover:bg-jci-blue/5 transition-colors">
-                  <Plus size={14} />
-                </div>
-                <span className="text-sm font-medium">New Booking</span>
-              </button>
-              {confirmed.filter(b => isFuture(b.startTime)).length === 0 ? (
-                <div className="text-center py-10 text-slate-400">
+              {upcoming.length === 0 ? (
+                <div className="zoom-booking-empty">
                   <Video size={28} className="mx-auto text-slate-300 mb-2" />
                   <p className="text-sm">No upcoming bookings</p>
                 </div>
               ) : (
-                confirmed.filter(b => isFuture(b.startTime)).map(b => (
-                  <BookingCard key={b.id} booking={b} onCancel={b.memberId === member?.id ? () => handleCancel(b) : undefined} onEdit={b.memberId === member?.id ? () => openEditModal(b) : undefined} />
+                upcoming.map(b => (
+                  <BookingCard key={b.id} booking={b} onCancel={b.memberId === member?.id || canManageAllBookings ? () => handleCancel(b) : undefined} onEdit={b.memberId === member?.id || canManageAllBookings ? () => openEditModal(b) : undefined} />
                 ))
               )}
             </div>
@@ -304,14 +336,17 @@ export const ZoomBookingView: React.FC = () => {
           )}
           </>
         )}
-      </PageScaffold>
+      </section>
 
       {/* Create Modal */}
       <Modal
         isOpen={modalOpen}
         onClose={() => !saving && setModalOpen(false)}
-        title={editingBooking ? 'Edit Zoom Booking' : 'New Zoom Booking'}
+        title={<div className="zoom-booking-modal-title"><span>Zoom room</span><h3>{editingBooking ? 'Edit booking' : 'New booking'}</h3></div>}
         size="sm"
+        drawerOnMobile
+        dragHandleInHeader
+        panelProps={{ className: 'zoom-booking-modal' }}
         footer={
           newBooking ? (
             <Button variant="primary" className="w-full" onClick={() => setModalOpen(false)}>Done</Button>
@@ -326,7 +361,7 @@ export const ZoomBookingView: React.FC = () => {
         }
       >
         {newBooking ? (
-          <div className="space-y-4">
+          <div className="zoom-booking-success space-y-4">
             <div className="bg-green-50 border border-green-200 rounded-xl p-4 text-center">
               <Check size={28} className="mx-auto text-green-500 mb-1" />
               <p className="text-sm font-semibold text-green-800">Meeting Created!</p>
@@ -350,7 +385,7 @@ export const ZoomBookingView: React.FC = () => {
             </div>
           </div>
         ) : (
-          <div className="space-y-4">
+          <div className="zoom-booking-form space-y-4">
             <Input
               label="Meeting Topic *"
               value={topic}
@@ -391,8 +426,15 @@ export const ZoomBookingView: React.FC = () => {
   );
 };
 
-const BookingCard: React.FC<{ booking: ZoomBooking; onCancel?: () => void; onEdit?: () => void; past?: boolean }> = ({ booking, onCancel, onEdit, past }) => (
-  <div className={`rounded-xl border p-4 space-y-3 ${past ? 'bg-slate-50 border-slate-100 opacity-60' : 'bg-white border-slate-200'}`}>
+const BookingCard: React.FC<{ booking: ZoomBooking; onCancel?: () => void; onEdit?: () => void; past?: boolean }> = ({ booking, onCancel, onEdit, past }) => {
+  const bookingDate = new Date(booking.startTime);
+  return (
+  <article className={`zoom-booking-card ${past ? 'is-past' : ''}`}>
+    <div className="zoom-booking-date-block" aria-hidden="true">
+      <span>{bookingDate.toLocaleDateString('en-MY', { month: 'short', timeZone: 'Asia/Kuala_Lumpur' })}</span>
+      <strong>{bookingDate.toLocaleDateString('en-MY', { day: '2-digit', timeZone: 'Asia/Kuala_Lumpur' })}</strong>
+    </div>
+    <div className="zoom-booking-card-main">
     <div className="flex items-start justify-between gap-2">
       <div>
         <p className="text-sm font-semibold text-slate-900">{booking.topic}</p>
@@ -401,6 +443,7 @@ const BookingCard: React.FC<{ booking: ZoomBooking; onCancel?: () => void; onEdi
           <span className="mx-1">·</span>
           <Clock size={11} /> {booking.duration} min
         </p>
+        {booking.source && <span className="mt-2 inline-flex rounded-full bg-sky-50 px-2 py-0.5 text-[10px] font-semibold text-sky-700">{booking.source === 'zoom-sync' ? 'Synced from Zoom' : 'Created in Zoom'}</span>}
       </div>
       {!past && (
         <div className="flex items-center gap-1 shrink-0">
@@ -420,8 +463,8 @@ const BookingCard: React.FC<{ booking: ZoomBooking; onCancel?: () => void; onEdi
         <span className="text-[10px] font-semibold text-red-400 bg-red-50 px-2 py-0.5 rounded-full shrink-0">Cancelled</span>
       )}
     </div>
-    {booking.status === 'confirmed' && (
-      <div className="flex items-center gap-2 bg-slate-50 rounded-lg px-3 py-2">
+    {booking.status === 'confirmed' && booking.zoomJoinUrl && (
+      <div className="zoom-booking-join-link">
         <span className="text-xs text-slate-500 flex-1 truncate">{booking.zoomJoinUrl}</span>
         <CopyButton text={(() => {
           const start = new Date(booking.startTime);
@@ -435,8 +478,10 @@ const BookingCard: React.FC<{ booking: ZoomBooking; onCancel?: () => void; onEdi
         </a>
       </div>
     )}
-  </div>
-);
+    </div>
+  </article>
+  );
+};
 
 const ZoomBookingCalendar: React.FC<{
   bookings: ZoomBooking[];
@@ -461,14 +506,14 @@ const ZoomBookingCalendar: React.FC<{
   const selectedDateBookings = selectedDate ? getBookingsForDate(selectedDate) : [];
 
   return (
-    <div className="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+    <div className="zoom-booking-calendar">
       {/* Header */}
-      <div className="flex items-center px-2 py-3 gap-0.5">
+      <div className="zoom-booking-calendar-header">
         <button onClick={() => navigateMonth('prev')} className="p-2 hover:bg-slate-100 rounded-full transition-colors text-slate-500">
           <ChevronLeft size={18} />
         </button>
         <div className="flex-1 text-center select-none">
-          <span className="text-xl font-black tracking-widest text-slate-900">{MONTH_ABBR[currentDate.getMonth()]}</span>
+          <span className="zoom-booking-calendar-month">{MONTH_ABBR[currentDate.getMonth()]}</span>
           <span className="ml-2 text-sm font-medium text-slate-400">{currentDate.getFullYear()}</span>
         </div>
         <button onClick={() => navigateMonth('next')} className="p-2 hover:bg-slate-100 rounded-full transition-colors text-slate-500">

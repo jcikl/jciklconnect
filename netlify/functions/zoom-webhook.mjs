@@ -1,6 +1,7 @@
 import { createHmac } from 'node:crypto';
 import { initializeApp, getApps, cert } from 'firebase-admin/app';
 import { getFirestore } from 'firebase-admin/firestore';
+import { buildZoomWebhookBooking, normalizeZoomEmail } from '../lib/zoomWebhook.mjs';
 
 if (!getApps().length) {
   initializeApp({
@@ -14,6 +15,43 @@ if (!getApps().length) {
 
 const db = getFirestore();
 const ZOOM_BOOKINGS = 'zoomBookings';
+
+async function findMemberByZoomHostEmail(hostEmail) {
+  if (!hostEmail) return null;
+  const members = db.collection('members');
+  const contactMatch = await members.where('contact.email', '==', hostEmail).limit(2).get();
+  if (contactMatch.size === 1) return { id: contactMatch.docs[0].id, ...contactMatch.docs[0].data() };
+  if (contactMatch.size > 1) return null;
+
+  const legacyMatch = await members.where('email', '==', hostEmail).limit(2).get();
+  return legacyMatch.size === 1 ? { id: legacyMatch.docs[0].id, ...legacyMatch.docs[0].data() } : null;
+}
+
+async function createBookingForZoomMeeting(meeting) {
+  const zoomMeetingId = Number(meeting?.id);
+  if (!Number.isSafeInteger(zoomMeetingId) || zoomMeetingId <= 0) return;
+
+  // New webhook records use the Zoom meeting ID as a deterministic key. The
+  // legacy lookup prevents duplicate records for meetings created before this rule.
+  const bookingRef = db.collection(ZOOM_BOOKINGS).doc(String(zoomMeetingId));
+  if ((await bookingRef.get()).exists) return;
+  const legacy = await db.collection(ZOOM_BOOKINGS).where('zoomMeetingId', '==', zoomMeetingId).limit(1).get();
+  if (!legacy.empty) return;
+
+  const member = await findMemberByZoomHostEmail(normalizeZoomEmail(meeting?.host_email));
+  const booking = buildZoomWebhookBooking(meeting, member);
+  if (!booking) {
+    console.warn('[zoom-webhook] Ignoring meeting.created without a usable schedule', { zoomMeetingId });
+    return;
+  }
+
+  try {
+    await bookingRef.create(booking);
+  } catch (error) {
+    // Zoom retries deliveries. A concurrent successful request is equivalent to success.
+    if (error?.code !== 6 && error?.code !== 'already-exists') throw error;
+  }
+}
 
 function verifySignature(secret, timestamp, body, signature) {
   const message = `v0:${timestamp}:${body}`;
@@ -69,6 +107,10 @@ export default async (req, context) => {
   const obj = eventPayload?.object;
   const meetingId = obj?.id;
   if (!meetingId) return new Response('OK');
+
+  if (event === 'meeting.created') {
+    await createBookingForZoomMeeting(obj);
+  }
 
   if (event === 'meeting.deleted' || event === 'meeting.ended') {
     const snap = await db.collection(ZOOM_BOOKINGS)
