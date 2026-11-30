@@ -133,6 +133,7 @@ export const AdvertisementsView: React.FC<{ searchQuery?: string }> = ({ searchQ
         endDate: (formData.get('endDate') as string) || undefined,
         status: (formData.get('status') as any) || 'Active',
         priority: parseInt(formData.get('priority') as string) || 0,
+        businessConnectTier: (formData.get('businessConnectTier') as Advertisement['businessConnectTier']) || null,
         budget: formData.get('budget') ? parseFloat(formData.get('budget') as string) : undefined,
         termsAndConditions: formData.get('termsAndConditions') as string || undefined,
       };

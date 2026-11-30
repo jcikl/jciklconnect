@@ -90,6 +90,7 @@ import { useSisterChapters } from '../../hooks/useSisterChapters';
 import { DEFAULT_LO_ID } from '../../config/constants';
 import { BatchFieldUpdateModal } from './Members/BatchFieldUpdateModal';
 import { useMemberSearch } from '../../hooks/useMemberSearch';
+import './Members/MembersWorkspace.css';
 const HOBBY_OPTIONS = [
   "Art & Design", "Badminton", "Baking", "Basketball", "Car Enthusiast",
   "Cigar", "Cooking", "Cycling", "Dancing", "Diving",
@@ -454,11 +455,14 @@ export const MembersView: React.FC<{ searchQuery?: string; initialSelectedMember
   });
 
   return (
-    <div className="space-y-0 pb-24 md:pb-0">
+    <div className="members-workspace space-y-0 pb-24 md:pb-0">
       {!selectedMember ? (
         <PageScaffold
           title="Member Directory"
           description="Manage membership, tiers, and engagement."
+          className="members-directory-workspace"
+          headerClassName="members-directory-header"
+          contentClassName="members-directory-content"
           actions={
             <div className="flex items-center gap-2">
               {canManageMembers && (
@@ -486,12 +490,12 @@ export const MembersView: React.FC<{ searchQuery?: string; initialSelectedMember
               tabs={memberTabItems}
               activeTab={activeTab}
               onTabChange={(id) => setActiveTab(id as typeof activeTab)}
-              className="flex-1 min-w-0"
+              className="members-directory-tabs flex-1 min-w-0"
             />
           </div>
 
           {/* Member-profile-style layout: icon sidebar on mobile, plain on desktop */}
-          <div className="flex md:block rounded-xl md:rounded-none border border-slate-200 md:border-0 overflow-hidden md:overflow-visible shadow-sm md:shadow-none">
+          <div className="members-directory-panel flex md:block rounded-xl md:rounded-none border border-slate-200 md:border-0 overflow-hidden md:overflow-visible shadow-sm md:shadow-none">
 
             {/* Left icon-only tab column (mobile only) */}
             <div className="md:hidden flex flex-col border-r border-slate-200 bg-slate-50 w-12 shrink-0">
@@ -544,7 +548,7 @@ export const MembersView: React.FC<{ searchQuery?: string; initialSelectedMember
                   roleCounts={roleCounts}
                   onAddNew={canManageMembers ? () => setAddModalOpen(true) : undefined}
                   onImport={isAdmin ? () => setIsImportModalOpen(true) : undefined /* import creates login accounts: ADMIN+ only */}
-                  cardClassName="max-md:rounded-none max-md:border-0 max-md:shadow-none"
+                  cardClassName="members-directory-table max-md:rounded-none max-md:border-0 max-md:shadow-none"
                 />
                 {sortedMembers.length === 0 && (roleFilters.length > 0 || membershipTypeFilters.length > 0 || searchQuery) && (
                   <div className="flex flex-col items-center gap-3 py-12 text-center text-slate-400 text-sm">

@@ -34,7 +34,7 @@
 | `formatCurrency` | `utils/formatUtils.ts` | `components/modules/SponsorshipView.tsx:10`<br>`components/modules/ProjectManagement/ProjectReportGenerator.tsx:181` |
 | `formatDate` | `utils/dateUtils.ts` | `components/modules/Finance/BankMatchingModal.tsx:27`<br>`components/modules/MemberManagement/BoardTransitionTools.tsx:161` |
 | `formatDateTime` | `utils/dateUtils.ts` | `components/modules/ZoomBookingView.tsx:60` |
-| `getInitialsSvg` | `utils/avatarUtils.ts` | `components/layout/SearchDropdown.tsx:5`<br>`components/modules/CommunicationView.tsx:16`<br>`components/modules/HobbyClubsView.tsx:4`<br>`components/modules/BusinessDirectory/businessDirectoryUtils.ts:2`<br>`components/modules/Members/MemberCreateModal.tsx:4`<br>`components/modules/Members/MemberDetail.tsx:50`<br>`components/modules/Members/MemberDetailCareerTab.tsx:8`<br>`components/modules/Members/MemberTable.tsx:10` |
+| `getInitialsSvg` | `utils/avatarUtils.ts` | `components/layout/SearchDropdown.tsx:5`<br>`components/modules/CommunicationView.tsx:16`<br>`components/modules/HobbyClubsView.tsx:4`<br>`components/modules/BusinessDirectory/businessDirectoryUtils.ts:2`<br>`components/modules/Members/MemberCreateModal.tsx:4`<br>`components/modules/Members/MemberDetail.tsx:51`<br>`components/modules/Members/MemberDetailCareerTab.tsx:8`<br>`components/modules/Members/MemberTable.tsx:10` |
 | `isFuture` | `utils/dateUtils.ts` | `components/modules/ZoomBookingView.tsx:66` |
 
 ### 1.2 同一函數在多個元件各寫一份（應抽出到 utils）
@@ -900,7 +900,7 @@
 
 | Service | 行數 | 引用 | 用途 | 集合 |
 |---|---|---|---|---|
-| `advertisementService.ts` | 422 | 11 | Advertisement & Promotions Service | ADVERTISEMENTS, BENEFIT_USAGE, PROMOTION_PACKAGES |
+| `advertisementService.ts` | 426 | 11 | Advertisement & Promotions Service | ADVERTISEMENTS, BENEFIT_USAGE, PROMOTION_PACKAGES |
 | `businessDirectoryService.ts` | 242 | 1 | Business Directory Service - CRUD Operations | MEMBERS, PUBLIC_BUSINESS_LISTINGS |
 | `communicationService.ts` | 651 | 8 | Communication Service - CRUD Operations | COMMUNICATION, NOTIFICATIONS, SYSTEM_CONFIG |
 | `emailService.ts` | 442 | 2 | Email Service - Email Integration Service | EMAIL_LOGS |
@@ -921,17 +921,17 @@
 
 | 方法 | 行 | 說明 |
 |---|---|---|
-| `invalidateAdsCache` | 131 | ── Cache helpers ────────────────────────────────────────────────────────── |
-| `invalidatePackagesCache` | 135 |  |
-| `getAllAdvertisements` | 140 | ── Get all advertisements ───────────────────────────────────────────────── |
-| `getActiveAdvertisements` | 168 | ── Get active advertisements for a placement ────────────────────────────── |
-| `recordImpression` | 221 | ── Record impression (fire-and-forget, no cache clear needed) ───────────── |
-| `recordClick` | 237 | ── Record click (fire-and-forget, no cache clear needed) ────────────────── |
-| `createAdvertisement` | 254 | ── Create advertisement ─────────────────────────────────────────────────── FIX P1: all Advertisement fields a… |
-| `updateAdvertisement` | 300 | ── Update advertisement ─────────────────────────────────────────────────── |
-| `deleteAdvertisement` | 339 | ── Delete advertisement ─────────────────────────────────────────────────── |
-| `getPromotionPackages` | 355 | ── Get promotion packages ───────────────────────────────────────────────── |
-| `getBenefitUsageHistory` | 387 | ── Get benefit usage history ────────────────────────────────────────────── |
+| `invalidateAdsCache` | 133 | ── Cache helpers ────────────────────────────────────────────────────────── |
+| `invalidatePackagesCache` | 137 |  |
+| `getAllAdvertisements` | 142 | ── Get all advertisements ───────────────────────────────────────────────── |
+| `getActiveAdvertisements` | 170 | ── Get active advertisements for a placement ────────────────────────────── |
+| `recordImpression` | 223 | ── Record impression (fire-and-forget, no cache clear needed) ───────────── |
+| `recordClick` | 239 | ── Record click (fire-and-forget, no cache clear needed) ────────────────── |
+| `createAdvertisement` | 256 | ── Create advertisement ─────────────────────────────────────────────────── FIX P1: all Advertisement fields a… |
+| `updateAdvertisement` | 303 | ── Update advertisement ─────────────────────────────────────────────────── |
+| `deleteAdvertisement` | 343 | ── Delete advertisement ─────────────────────────────────────────────────── |
+| `getPromotionPackages` | 359 | ── Get promotion packages ───────────────────────────────────────────────── |
+| `getBenefitUsageHistory` | 391 | ── Get benefit usage history ────────────────────────────────────────────── |
 
 </details>
 

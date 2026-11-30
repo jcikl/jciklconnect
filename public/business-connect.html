@@ -114,6 +114,12 @@ button,select{cursor:pointer}:focus-visible{outline:3px solid var(--blue);outlin
 @media(max-width:540px){.header-filter-dock.connect-console{padding:10px 18px}.header-filter-dock.connect-console .filter-check{font-size:11px;max-width:155px}.header-filter-dock.connect-console .filter-wrap select{font-size:12px}.header-filter-dock.connect-console .reset{min-height:24px}}
 @media print{.connect-console{display:none!important}}
 </style>
+<style>
+.partner-tier{margin:38px 0}.partner-tier-heading{display:flex;align-items:end;justify-content:space-between;gap:24px;margin-bottom:16px}.partner-tier-heading h2{margin:0;font-size:24px;line-height:1.2;letter-spacing:-.5px}.partner-tier-heading p{margin:5px 0 0;color:var(--muted);font-size:13px}.partner-tier-count{font-size:12px;color:var(--muted);white-space:nowrap}.partner-offer-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}.partner-offer-card{display:flex;flex-direction:column;min-width:0;background:#fff;border:1px solid #d9e6ee;border-radius:8px;overflow:hidden;transition:transform .2s ease,border-color .2s ease}.partner-offer-card:hover{transform:translateY(-3px);border-color:#75c9e9}.partner-offer-media{position:relative;height:124px;background:#edf8fd;display:flex;align-items:center;justify-content:center;overflow:hidden}.partner-offer-media>img{width:100%;height:100%;object-fit:cover}.partner-offer-logo{position:absolute;left:12px;bottom:10px;width:44px;height:44px;padding:5px;background:#fff;border:1px solid #d9e6ee;border-radius:6px;object-fit:contain}.partner-offer-fallback{font-size:19px;font-weight:800;color:var(--navy)}.partner-offer-body{display:flex;flex:1;flex-direction:column;align-items:flex-start;padding:14px}.partner-offer-tier{margin:0 0 8px;font-size:11px;font-weight:700;color:var(--navy)}.partner-offer-title{margin:0;font-size:15px;line-height:1.4;font-weight:800;color:var(--ink)}.partner-offer-description{display:-webkit-box;-webkit-box-orient:vertical;overflow:hidden;margin:7px 0 12px;color:var(--muted);font-size:12px;line-height:1.55;-webkit-line-clamp:3}.partner-offer-meta{margin:0 0 14px;color:#596579;font-size:11px}.partner-offer-open,.partner-tier-expand,.partner-offer-visit{margin-top:auto;border:0;border-radius:5px;background:var(--navy);color:#fff;font-size:12px;font-weight:700;padding:9px 12px;text-decoration:none}.partner-offer-open:hover,.partner-tier-expand:hover,.partner-offer-visit:hover{background:var(--blue);text-decoration:none}.partner-tier--gold{margin:0 0 26px;padding-top:2px}.partner-tier--gold .partner-tier-heading h2,.partner-tier--gold .partner-tier-heading p,.partner-tier--gold .partner-tier-count{color:#f5faff}.partner-tier--gold .partner-offer-grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}.partner-tier--gold .partner-offer-card{border-color:#365b79;background:#142e49}.partner-tier--gold .partner-offer-card:hover{border-color:#8cddf6}.partner-tier--gold .partner-offer-media{height:104px;background:#0e253c}.partner-tier--gold .partner-offer-logo{left:10px;bottom:8px;width:38px;height:38px;border-color:#4f708b}.partner-tier--gold .partner-offer-tier{color:#8cddf6}.partner-tier--gold .partner-offer-title{color:#fff;font-size:14px}.partner-tier--gold .partner-offer-description{color:#c3d5e5;font-size:11px;-webkit-line-clamp:2}.partner-tier--gold .partner-offer-meta{color:#9ec2da}.partner-tier--gold .partner-offer-open{background:#0097d7}.partner-tier--silver .partner-offer-grid{grid-template-columns:repeat(4,minmax(0,1fr))}.partner-tier--bronze{padding:22px;border-radius:10px;background:#f7fafc}.partner-tier--bronze .partner-offer-grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}.partner-tier--bronze .partner-offer-media{height:76px}.partner-tier--bronze .partner-offer-logo{width:36px;height:36px}.partner-tier--bronze .partner-offer-body{padding:12px}.partner-tier--bronze .partner-offer-tier{margin-bottom:5px;color:#936522}.partner-tier--bronze .partner-offer-title{font-size:13px}.partner-tier--bronze .partner-offer-description,.partner-tier--bronze .partner-offer-meta{display:none}.partner-tier--bronze .partner-offer-open{font-size:11px;padding:7px 9px}.partner-tier-expand{display:none}.partner-offer-dialog{width:min(560px,calc(100vw - 32px));max-height:min(680px,calc(100dvh - 32px));padding:0;border:0;border-radius:14px;color:var(--ink);box-shadow:0 24px 64px #0d1b2a66}.partner-offer-dialog::backdrop{background:#08142699}.partner-offer-dialog-inner{display:flex;flex-direction:column;min-height:0}.partner-offer-dialog-media{height:190px;background:#edf8fd}.partner-offer-dialog-media img{width:100%;height:100%;object-fit:cover}.partner-offer-dialog-content{overflow:auto;padding:24px}.partner-offer-dialog-close{position:absolute;top:12px;right:12px;width:34px;height:34px;border:0;border-radius:50%;background:#fff;color:var(--ink);font-size:20px;line-height:1}.partner-offer-dialog-tier{margin:0 0 8px;color:var(--navy);font-size:12px;font-weight:700}.partner-offer-dialog h2{margin:0;font-size:26px;line-height:1.2}.partner-offer-dialog-description{margin:12px 0;color:#505464;white-space:pre-line}.partner-offer-dialog-terms{margin:16px 0;padding:14px;background:#f2fafd;color:#505464;font-size:13px;white-space:pre-line}.partner-offer-dialog-actions{display:flex;gap:10px;align-items:center}.partner-offer-dialog-actions .partner-offer-visit{margin:0}.partner-offer-dialog-expiry{color:var(--muted);font-size:12px}
+@media(max-width:760px){.partner-tier{margin:28px 0}.partner-tier-heading{align-items:start;margin-bottom:12px}.partner-tier-heading h2{font-size:21px}.partner-tier-heading p{font-size:12px;line-height:1.55}.partner-tier-count{padding-top:3px;font-size:11px}.partner-tier--gold{margin-bottom:22px}.partner-tier--gold .partner-offer-grid,.partner-tier--bronze .partner-offer-grid{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;padding:0 0 10px;scrollbar-width:none}.partner-tier--gold .partner-offer-grid::-webkit-scrollbar,.partner-tier--bronze .partner-offer-grid::-webkit-scrollbar{display:none}.partner-tier--gold .partner-offer-card{flex:0 0 min(82vw,315px);scroll-snap-align:start}.partner-tier--bronze{margin-inline:-4px;padding:18px;border-radius:8px}.partner-tier--bronze .partner-offer-card{flex:0 0 190px;scroll-snap-align:start}.partner-tier--silver .partner-offer-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.partner-tier--silver[data-expanded='false'] .partner-offer-card:nth-child(n+3){display:none}.partner-tier--silver .partner-offer-media{height:100px}.partner-tier--silver .partner-offer-body{padding:12px}.partner-tier--silver .partner-offer-title{font-size:14px}.partner-tier--silver .partner-offer-description{-webkit-line-clamp:2;font-size:11px}.partner-tier--silver .partner-offer-meta{font-size:10px}.partner-tier--silver .partner-offer-open{padding:8px 10px;font-size:11px}.partner-tier-expand{display:block;width:100%;margin-top:12px}.partner-tier--silver[data-expanded='true'] .partner-tier-expand{display:none}.partner-offer-dialog{width:100%;max-width:none;max-height:82dvh;margin:0;border-radius:18px 18px 0 0;align-self:end}.partner-offer-dialog[open]{display:block;position:fixed;bottom:0}.partner-offer-dialog-media{height:156px}.partner-offer-dialog-content{padding:20px}.partner-offer-dialog h2{font-size:23px}}
+@media(prefers-reduced-motion:reduce){.partner-offer-card{transition:none}}
+@media print{.partner-tier,.partner-offer-dialog{display:none!important}}
+</style>
 </head>
 <body>
 
@@ -142,6 +148,7 @@ button,select{cursor:pointer}:focus-visible{outline:3px solid var(--blue);outlin
     <div class="dial-core"><strong>JCI KL</strong><span>Connect</span></div>
   </div>
   </div>
+  <section class="partner-tier partner-tier--gold" id="business-connect-gold-offers" aria-labelledby="gold-offers-title" hidden></section>
    <div id="filter-slot">
     <aside class="filters" aria-label="Directory filters">
   <div class="search-strip">
@@ -163,6 +170,7 @@ button,select{cursor:pointer}:focus-visible{outline:3px solid var(--blue);outlin
       <div class="results-toolbar"><p id="results-count" role="status">Loading profiles...</p></div>
     </div>
  </section>
+ <section class="partner-tier partner-tier--silver" id="business-connect-silver-offers" aria-labelledby="silver-offers-title" hidden></section>
   <div class="directory-layout">
     <section aria-label="Member businesses">
       <div id="pages" aria-busy="true">
@@ -171,11 +179,15 @@ button,select{cursor:pointer}:focus-visible{outline:3px solid var(--blue);outlin
       </div>
     </section>
   </div>
+  <section class="partner-tier partner-tier--bronze" id="business-connect-bronze-offers" aria-labelledby="bronze-offers-title" hidden></section>
   <footer class="page-footer"><span>JCI Kuala Lumpur &middot; Est. 1954</span><a href="https://jcikl.cc">Part of a global network. Rooted in Kuala Lumpur. &#8599;</a></footer>
 </main>
 <button id="back-to-top" class="back-to-top" type="button" aria-label="Back to top" title="Back to top" hidden>
   <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5m-7 7 7-7 7 7"/></svg>
 </button>
+<dialog class="partner-offer-dialog" id="partner-offer-dialog" aria-labelledby="partner-offer-dialog-title">
+  <div class="partner-offer-dialog-inner" id="partner-offer-dialog-content"></div>
+</dialog>
 
 <script>
 const FIREBASE_PROJECT = 'jci-lo-management-app';
@@ -186,6 +198,8 @@ function fv(field) {
   if ('stringValue'  in field) return field.stringValue;
   if ('booleanValue' in field) return field.booleanValue;
   if ('integerValue' in field) return parseInt(field.integerValue, 10);
+  if ('doubleValue'   in field) return Number(field.doubleValue);
+  if ('timestampValue' in field) return field.timestampValue;
   if ('arrayValue'   in field) return (field.arrayValue.values || []).map(fv);
   return null;
 }
@@ -253,6 +267,176 @@ function getAvatarUrl(value) {
     return IMG_EXT.test(url.pathname) || IMG_CDN.test(url.hostname) ? url.href : null;
   } catch {
     return null;
+  }
+}
+
+function getSafeHttpUrl(value) {
+  if (typeof value !== 'string' || !value.trim()) return '';
+  try {
+    const url = new URL(value, document.baseURI);
+    if (!['https:', 'http:'].includes(url.protocol) || url.username || url.password) return '';
+    return url.href;
+  } catch {
+    return '';
+  }
+}
+
+function toOfferDate(value) {
+  const date = value ? new Date(value) : null;
+  return date && !Number.isNaN(date.getTime()) ? date : null;
+}
+
+function formatOfferDate(value) {
+  const date = toOfferDate(value);
+  return date ? new Intl.DateTimeFormat('en-MY', { day: 'numeric', month: 'short', year: 'numeric' }).format(date) : '';
+}
+
+function mapAdvertisement(doc) {
+  const fields = doc.fields || {};
+  const tier = fv(fields.businessConnectTier);
+  return {
+    id: (doc.name || '').split('/').at(-1) || '',
+    title: fv(fields.title) || '',
+    description: fv(fields.description) || '',
+    imageUrl: getSafeHttpUrl(fv(fields.imageUrl)),
+    logoUrl: getSafeHttpUrl(fv(fields.logoUrl)),
+    linkUrl: getSafeHttpUrl(fv(fields.linkUrl)),
+    termsAndConditions: fv(fields.termsAndConditions) || '',
+    startDate: fv(fields.startDate),
+    endDate: fv(fields.endDate),
+    status: fv(fields.status) || '',
+    priority: Number(fv(fields.priority)) || 0,
+    businessConnectTier: ['Gold', 'Silver', 'Bronze'].includes(tier) ? tier : '',
+  };
+}
+
+function isPublicBusinessOffer(ad) {
+  if (ad.status !== 'Active' || !ad.businessConnectTier) return false;
+  const now = new Date();
+  const starts = toOfferDate(ad.startDate);
+  const ends = toOfferDate(ad.endDate);
+  return (!starts || starts <= now) && (!ends || ends >= now);
+}
+
+function renderPartnerOfferCard(ad, tier) {
+  const image = ad.imageUrl ? `<img src="${esc(ad.imageUrl)}" alt="" loading="lazy">` : `<span class="partner-offer-fallback" aria-hidden="true">${esc(ad.title.slice(0, 1).toUpperCase() || '?')}</span>`;
+  const logo = ad.logoUrl ? `<img class="partner-offer-logo" src="${esc(ad.logoUrl)}" alt="${esc(ad.title)} logo" loading="lazy">` : '';
+  const expiry = formatOfferDate(ad.endDate);
+  return `<article class="partner-offer-card">
+    <div class="partner-offer-media">${image}${logo}</div>
+    <div class="partner-offer-body">
+      <p class="partner-offer-tier">${tier} partner offer</p>
+      <h3 class="partner-offer-title">${esc(ad.title)}</h3>
+      <p class="partner-offer-description">${esc(ad.description)}</p>
+      ${expiry ? `<p class="partner-offer-meta">Valid until ${esc(expiry)}</p>` : '<p class="partner-offer-meta">Ongoing offer</p>'}
+      <button class="partner-offer-open" type="button" data-partner-offer-id="${esc(ad.id)}">View offer</button>
+    </div>
+  </article>`;
+}
+
+function renderPartnerTier(element, tier, ads) {
+  const titleId = `${tier.toLowerCase()}-offers-title`;
+  const descriptions = {
+    Gold: 'Featured partner offers for every Business Connect visitor.',
+    Silver: 'More ways to discover value from our business community.',
+    Bronze: 'Community offers from our supporting partners.',
+  };
+  element.hidden = ads.length === 0;
+  if (!ads.length) return;
+  element.dataset.expanded = 'false';
+  element.innerHTML = `<header class="partner-tier-heading">
+      <div><h2 id="${titleId}">${tier} partner offers</h2><p>${descriptions[tier]}</p></div>
+      <span class="partner-tier-count">${ads.length} ${ads.length === 1 ? 'offer' : 'offers'}</span>
+    </header>
+    <div class="partner-offer-grid">${ads.map(ad => renderPartnerOfferCard(ad, tier)).join('')}</div>
+    ${tier === 'Silver' && ads.length > 2 ? `<button class="partner-tier-expand" type="button" data-partner-action="expand-silver">View all ${ads.length} offers</button>` : ''}`;
+}
+
+let _partnerOffers = [];
+
+function metricKey(metric, adId) {
+  return `jcikl-business-connect-${metric}-${adId}-${new Date().toISOString().slice(0, 10)}`;
+}
+
+function hasTrackedMetric(metric, adId) {
+  try { return localStorage.getItem(metricKey(metric, adId)) === '1'; } catch { return false; }
+}
+
+function markTrackedMetric(metric, adId) {
+  try { localStorage.setItem(metricKey(metric, adId), '1'); } catch { /* Storage can be unavailable in private contexts. */ }
+}
+
+function trackPartnerOffer(metric, adId) {
+  if (!adId || hasTrackedMetric(metric, adId)) return;
+  markTrackedMetric(metric, adId);
+  fetch('/.netlify/functions/business-connect-ad-analytics', {
+    method: 'POST',
+    keepalive: true,
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ metric, adId }),
+  }).catch(() => {
+    // Public metrics are best-effort; the offer experience must remain available.
+  });
+}
+
+function observePartnerOfferImpressions() {
+  if (!('IntersectionObserver' in window)) {
+    document.querySelectorAll('.partner-offer-card').forEach(card => {
+      if (card.offsetParent !== null) {
+        const id = card.querySelector('[data-partner-offer-id]')?.getAttribute('data-partner-offer-id');
+        if (id) trackPartnerOffer('impression', id);
+      }
+    });
+    return;
+  }
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (!entry.isIntersecting || entry.intersectionRatio < 0.5) return;
+      const id = entry.target.querySelector('[data-partner-offer-id]')?.getAttribute('data-partner-offer-id');
+      if (id) trackPartnerOffer('impression', id);
+      observer.unobserve(entry.target);
+    });
+  }, { threshold: 0.5 });
+  document.querySelectorAll('.partner-offer-card').forEach(card => observer.observe(card));
+}
+
+function openPartnerOffer(id) {
+  const offer = _partnerOffers.find(item => item.id === id);
+  if (!offer) return;
+  const dialog = document.getElementById('partner-offer-dialog');
+  const content = document.getElementById('partner-offer-dialog-content');
+  const expiry = formatOfferDate(offer.endDate);
+  content.innerHTML = `${offer.imageUrl ? `<div class="partner-offer-dialog-media"><img src="${esc(offer.imageUrl)}" alt=""></div>` : ''}
+    <button class="partner-offer-dialog-close" type="button" data-partner-action="close-offer" aria-label="Close offer">×</button>
+    <div class="partner-offer-dialog-content">
+      <p class="partner-offer-dialog-tier">${esc(offer.businessConnectTier)} partner offer · Open to all Business Connect visitors</p>
+      <h2 id="partner-offer-dialog-title">${esc(offer.title)}</h2>
+      <p class="partner-offer-dialog-description">${esc(offer.description)}</p>
+      ${offer.termsAndConditions ? `<div class="partner-offer-dialog-terms"><strong>Terms &amp; conditions</strong><br>${esc(offer.termsAndConditions)}</div>` : ''}
+      <div class="partner-offer-dialog-actions">
+        ${offer.linkUrl ? `<a class="partner-offer-visit" href="${esc(offer.linkUrl)}" target="_blank" rel="noopener noreferrer">Visit partner</a>` : ''}
+        <span class="partner-offer-dialog-expiry">${expiry ? `Valid until ${esc(expiry)}` : 'Ongoing offer'}</span>
+      </div>
+    </div>`;
+  if (typeof dialog.showModal === 'function') dialog.showModal();
+  else dialog.setAttribute('open', '');
+}
+
+async function loadPartnerOffers() {
+  try {
+    const url = `https://firestore.googleapis.com/v1/projects/${FIREBASE_PROJECT}/databases/(default)/documents/advertisements?pageSize=100&key=${FIREBASE_API_KEY}`;
+    const response = await fetch(url, { signal: AbortSignal.timeout(15000) });
+    if (!response.ok) throw new Error(`Advertisements ${response.status}`);
+    _partnerOffers = (await response.json()).documents
+      ?.map(mapAdvertisement)
+      .filter(isPublicBusinessOffer)
+      .sort((a, b) => b.priority - a.priority || a.title.localeCompare(b.title)) || [];
+    for (const tier of ['Gold', 'Silver', 'Bronze']) {
+      renderPartnerTier(document.getElementById(`business-connect-${tier.toLowerCase()}-offers`), tier, _partnerOffers.filter(ad => ad.businessConnectTier === tier));
+    }
+    observePartnerOfferImpressions();
+  } catch {
+    // Partner offers are supplementary. Keep the directory available if this source is unavailable.
   }
 }
 
@@ -562,7 +746,35 @@ function syncFilterDock() {
 }
 window.addEventListener('scroll', syncFilterDock, { passive: true });
 window.addEventListener('resize', syncFilterDock);
+document.addEventListener('click', event => {
+  const action = event.target.closest('[data-partner-action]')?.getAttribute('data-partner-action');
+  if (action === 'expand-silver') {
+    document.getElementById('business-connect-silver-offers').dataset.expanded = 'true';
+    return;
+  }
+  if (action === 'close-offer') {
+    const dialog = document.getElementById('partner-offer-dialog');
+    if (typeof dialog.close === 'function') dialog.close();
+    else dialog.removeAttribute('open');
+    return;
+  }
+  const trigger = event.target.closest('[data-partner-offer-id]');
+  if (trigger) {
+    const adId = trigger.getAttribute('data-partner-offer-id');
+    trackPartnerOffer('click', adId);
+    openPartnerOffer(adId);
+  }
+  const visit = event.target.closest('.partner-offer-visit');
+  if (visit) {
+    const offer = _partnerOffers.find(item => item.linkUrl === visit.href);
+    if (offer) trackPartnerOffer('click', offer.id);
+  }
+});
+document.getElementById('partner-offer-dialog').addEventListener('click', event => {
+  if (event.target === event.currentTarget) event.currentTarget.close();
+});
 loadDirectory();
+loadPartnerOffers();
 </script>
 </body>
 </html>

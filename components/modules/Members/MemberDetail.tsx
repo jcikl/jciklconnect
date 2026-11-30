@@ -46,6 +46,7 @@ import { PrivacySettings } from './PrivacySettings';
 import { AccountSecuritySettings } from './AccountSecuritySettings';
 import { AsyncErrorBoundary } from '../../ui/AsyncErrorBoundary';
 import { canRunLoader, EXTERNAL_PROFILE_TABS, toExternalSelfUpdate } from '../../../utils/externalAccess';
+import './MembersWorkspace.css';
 // Generate an inline SVG data URI with initials — avoids external requests blocked by CSP
 const getInitialsSvg = (name: string, size = 48): string => {
   const initials = name.split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2) || '?';
@@ -814,9 +815,9 @@ export const MemberDetail: React.FC<{ member: Member, onBack: () => void, isSelf
   }, [radarData]);
 
   return (
-    <div className={`space-y-6 animate-in slide-in-from-right duration-300 ${isEditMode ? 'pb-32' : 'pb-20'} md:pb-0`}>
+    <div className={`members-detail-workspace space-y-6 animate-in slide-in-from-right duration-300 ${isEditMode ? 'pb-32' : 'pb-20'} md:pb-0`}>
       {/* Header Card */}
-      <section className="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-md group">
+      <section className="members-detail-header bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-md group">
 
         {/* â”€â”€ MOBILE hero â”€â”€ */}
         <div className="md:hidden bg-gradient-to-br from-jci-blue via-jci-blue to-jci-navy px-4 pt-4 pb-3 relative overflow-hidden">
@@ -1109,7 +1110,7 @@ export const MemberDetail: React.FC<{ member: Member, onBack: () => void, isSelf
       </section>
 
       {/* Tab Selector */}
-      <div className="border-b border-slate-200 mb-6">
+      <div className="members-detail-tabs border-b border-slate-200 mb-6">
         <Tabs
           tabs={[
             { id: 'basic', label: 'Basic Information' },
@@ -1126,81 +1127,89 @@ export const MemberDetail: React.FC<{ member: Member, onBack: () => void, isSelf
 
       {activeDetailTab === 'basic' && (
         <AsyncErrorBoundary>
-          <MemberDetailBasicTab
-            member={member}
-            isEditMode={isEditMode}
-            inlineValues={inlineValues}
-            setInlineValues={setInlineValues}
-            isAdmin={isAdmin}
-            isDeveloper={isDeveloper}
-            canViewSensitiveFields={canViewSensitiveFields}
-            loadingClubs={loadingClubs}
-            memberClubs={memberClubs}
-            members={members}
-            allProjects={allProjects}
-            avatarUploading={avatarUploading}
-            avatarUploadProgress={avatarUploadProgress}
-            handleInlineAvatarUpload={handleInlineAvatarUpload}
-            resolveIntroducerDisplay={resolveIntroducerDisplay}
-            isSelfView={isSelfView}
-            hideKlOnlyFields={isExternal}
-            activeInlineEditCard={activeInlineEditCard}
-          />
+          <div className="members-detail-panel members-detail-panel--basic">
+            <MemberDetailBasicTab
+              member={member}
+              isEditMode={isEditMode}
+              inlineValues={inlineValues}
+              setInlineValues={setInlineValues}
+              isAdmin={isAdmin}
+              isDeveloper={isDeveloper}
+              canViewSensitiveFields={canViewSensitiveFields}
+              loadingClubs={loadingClubs}
+              memberClubs={memberClubs}
+              members={members}
+              allProjects={allProjects}
+              avatarUploading={avatarUploading}
+              avatarUploadProgress={avatarUploadProgress}
+              handleInlineAvatarUpload={handleInlineAvatarUpload}
+              resolveIntroducerDisplay={resolveIntroducerDisplay}
+              isSelfView={isSelfView}
+              hideKlOnlyFields={isExternal}
+              activeInlineEditCard={activeInlineEditCard}
+            />
+          </div>
         </AsyncErrorBoundary>
       )}
 {activeDetailTab === 'professional' && (
         <AsyncErrorBoundary>
-          <MemberDetailProfessionalTab
-            member={member}
-            isEditMode={isEditMode}
-            inlineValues={inlineValues}
-            setInlineValues={setInlineValues}
-            activeInlineEditCard={activeInlineEditCard}
-          />
+          <div className="members-detail-panel members-detail-panel--professional">
+            <MemberDetailProfessionalTab
+              member={member}
+              isEditMode={isEditMode}
+              inlineValues={inlineValues}
+              setInlineValues={setInlineValues}
+              activeInlineEditCard={activeInlineEditCard}
+            />
+          </div>
         </AsyncErrorBoundary>
       )}
       {activeDetailTab === 'career' && (
         <AsyncErrorBoundary>
-          <MemberDetailCareerTab
-            member={member}
-            isEditMode={isEditMode}
-            inlineValues={inlineValues}
-            setInlineValues={setInlineValues}
-            boardPositions={boardPositions}
-            commissionDirectorPositions={commissionDirectorPositions}
-            mentees={[]}
-            setShowPaymentHistoryModal={setShowPaymentHistoryModal}
-            canEditRoleType={isDeveloper || effectiveRole === UserRole.SUPER_ADMIN}
-            isAdmin={isAdmin || isDeveloper}
-            isSuperAdmin={isSuperAdmin || isDeveloper}
-          />
+          <div className="members-detail-panel members-detail-panel--career">
+            <MemberDetailCareerTab
+              member={member}
+              isEditMode={isEditMode}
+              inlineValues={inlineValues}
+              setInlineValues={setInlineValues}
+              boardPositions={boardPositions}
+              commissionDirectorPositions={commissionDirectorPositions}
+              mentees={[]}
+              setShowPaymentHistoryModal={setShowPaymentHistoryModal}
+              canEditRoleType={isDeveloper || effectiveRole === UserRole.SUPER_ADMIN}
+              isAdmin={isAdmin || isDeveloper}
+              isSuperAdmin={isSuperAdmin || isDeveloper}
+            />
+          </div>
         </AsyncErrorBoundary>
       )}
       {activeDetailTab === 'activities' && (
         <AsyncErrorBoundary>
-          <MemberDetailActivitiesTab
-            member={member}
-            activitiesLoading={activitiesLoading}
-            registrationHistory={registrationHistory}
-            groupedRegistrationHistory={groupedRegistrationHistory}
-            sponsorshipRecords={sponsorshipRecords}
-            projectRoles={projectRoles}
-            recruitedMembers={recruitedMembers}
-            isPresident={isPresident}
-            canEditMembers={canEditMembers}
-            isSelfView={isSelfView}
-            setShowAssessmentModal={setShowAssessmentModal}
-            pillarDiagnosis={pillarDiagnosis}
-            radarYear={radarYear}
-            setRadarYear={setRadarYear}
-            availableYears={availableYears}
-          />
+          <div className="members-detail-panel members-detail-panel--activities">
+            <MemberDetailActivitiesTab
+              member={member}
+              activitiesLoading={activitiesLoading}
+              registrationHistory={registrationHistory}
+              groupedRegistrationHistory={groupedRegistrationHistory}
+              sponsorshipRecords={sponsorshipRecords}
+              projectRoles={projectRoles}
+              recruitedMembers={recruitedMembers}
+              isPresident={isPresident}
+              canEditMembers={canEditMembers}
+              isSelfView={isSelfView}
+              setShowAssessmentModal={setShowAssessmentModal}
+              pillarDiagnosis={pillarDiagnosis}
+              radarYear={radarYear}
+              setRadarYear={setRadarYear}
+              availableYears={availableYears}
+            />
+          </div>
         </AsyncErrorBoundary>
       )}
 
       {activeDetailTab === 'privacy' && isSelfView && (
         <AsyncErrorBoundary>
-          <div className="space-y-6">
+          <div className="members-detail-panel members-detail-panel--privacy space-y-6">
             <PrivacySettings key={member.id} member={member} onSave={updateMemberProfile} />
             <AccountSecuritySettings email={member.contact?.email ?? ''} />
           </div>

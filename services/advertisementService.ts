@@ -47,6 +47,8 @@ export interface Advertisement {
   impressions: number;
   clicks: number;
   priority: number; // Higher number = higher priority
+  /** Public Business Connect sponsorship level. Omit to keep the ad off that page. */
+  businessConnectTier?: 'Gold' | 'Silver' | 'Bronze' | null;
   budget?: number;
   costPerImpression?: number;
   costPerClick?: number;
@@ -271,6 +273,7 @@ export class AdvertisementService {
             businessProfileId: adData.businessProfileId ?? null,
             status: adData.status ?? 'Scheduled',
             priority: adData.priority ?? 0,
+            businessConnectTier: adData.businessConnectTier ?? null,
             budget: adData.budget ?? null,
             costPerImpression: adData.costPerImpression ?? null,
             costPerClick: adData.costPerClick ?? null,
@@ -317,6 +320,7 @@ export class AdvertisementService {
           if (updates.targetCriteria !== undefined) updateData.targetCriteria = updates.targetCriteria;
           if (updates.status !== undefined) updateData.status = updates.status;
           if (updates.priority !== undefined) updateData.priority = updates.priority;
+          if (updates.businessConnectTier !== undefined) updateData.businessConnectTier = updates.businessConnectTier;
           if (updates.costPerImpression !== undefined) updateData.costPerImpression = updates.costPerImpression;
           if (updates.costPerClick !== undefined) updateData.costPerClick = updates.costPerClick;
           if (updates.provider !== undefined) updateData.provider = updates.provider;

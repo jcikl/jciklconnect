@@ -14,15 +14,29 @@ firebase.initializeApp({
   appId: '1:212717402010:web:f8d6fd34154c8bab85ec23',
 });
 
-// Ensure the new SW takes control immediately on update
+// Keep exactly one versioned app-shell cache. Navigation remains network-first so a
+// deployed index.html (and its hashed assets) cannot be masked by an older shell.
+const APP_SHELL_CACHE = 'app-shell-v2';
+const APP_SHELL_URL = '/index.html';
+
+// Ensure the new SW takes control immediately on update.
 self.addEventListener('install', event => {
-  // ERR-R-003: precache the app shell so navigation works offline.
+  // ERR-R-003: precache the app shell for offline deep links. Reload bypasses a
+  // browser HTTP cache entry left by a previous deployment.
   event.waitUntil(
-    caches.open('app-shell-v1').then(cache => cache.add('/index.html')).then(() => self.skipWaiting())
+    fetch(APP_SHELL_URL, { cache: 'reload' })
+      .then(response => caches.open(APP_SHELL_CACHE).then(cache => cache.put(APP_SHELL_URL, response)))
+      .then(() => self.skipWaiting())
   );
 });
 self.addEventListener('activate', event => {
-  event.waitUntil(self.clients.claim());
+  event.waitUntil(
+    caches.keys()
+      .then(keys => Promise.all(keys
+        .filter(key => key.startsWith('app-shell-') && key !== APP_SHELL_CACHE)
+        .map(key => caches.delete(key))))
+      .then(() => self.clients.claim())
+  );
 });
 
 // ERR-R-003: intercept navigation requests and serve cached /index.html when offline.
@@ -31,10 +45,19 @@ self.addEventListener('fetch', event => {
   const req = event.request;
   // Only handle same-origin navigation requests (page loads / history navigations).
   if (req.mode === 'navigate' && new URL(req.url).origin === self.location.origin) {
+    const networkResponse = fetch(req);
+    event.waitUntil(
+      networkResponse
+        .then(response => response.ok
+          ? caches.open(APP_SHELL_CACHE).then(cache => cache.put(APP_SHELL_URL, response.clone()))
+          : undefined)
+        .catch(() => undefined)
+    );
     event.respondWith(
-      fetch(req).catch(() =>
-        caches.match('/index.html').then(cached => cached || fetch('/index.html'))
-      )
+      networkResponse
+        .catch(() => caches.open(APP_SHELL_CACHE)
+          .then(cache => cache.match(APP_SHELL_URL))
+          .then(cached => cached || fetch(APP_SHELL_URL)))
     );
   }
   // All other requests (API, Firestore, Firebase SDK scripts) fall through to the browser default.

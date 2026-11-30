@@ -1093,9 +1093,10 @@
 | startDate | Date \| Timestamp \| string | ✓ | | 角色: 广告主；系统: 广告表单 | 投放时间校验 |
 | endDate | Date \| Timestamp \| string | — | | 角色: 广告主；系统: 广告表单 | 投放结束与状态计算 |
 | status | enum | ✓ | `Active` \| `Scheduled` \| `Expired` \| `Paused` | 系统: 投放时间与广告状态操作 | 广告展示资格判断 |
-| impressions | number | ✓ | | 系统: 广告展示埋点 | 广告统计 |
-| clicks | number | ✓ | | 系统: 广告点击埋点 | 广告统计与计费 |
+| impressions | number | ✓ | 系统: `AdvertisementService.recordImpression`（登录态）及公开 `business-connect-ad-analytics` 函数（每浏览器 / 每广告 / 每日去重）原子累加 | 广告统计；CTR 分母 |
+| clicks | number | ✓ | 系统: `AdvertisementService.recordClick`（登录态）及公开 `business-connect-ad-analytics` 函数（每浏览器 / 每广告 / 每日去重）原子累加 | 广告统计与计费；CTR 分子 |
 | priority | number | ✓ | 数值越大优先级越高 | 角色: 广告管理员；系统: 广告表单 | 广告排序与投放优先级 |
+| businessConnectTier | enum | — | `Gold` \| `Silver` \| `Bronze`；为空时不在公开 Business Connect 展示 | 角色: B+/A+（`AdvertisementFormModal` 选择，经 `advertisementService` 写入） | `public/business-connect.html` 按 Sponsor & Partner 层级公开展示 |
 | budget | number | — | | 角色: Finance / 广告主；系统: 广告表单 | 投放预算控制 |
 | costPerImpression | number | — | | 角色: Finance；系统: 广告配置 | 投放计费统计 |
 | costPerClick | number | — | | 角色: Finance；系统: 广告配置 | 点击计费统计 |

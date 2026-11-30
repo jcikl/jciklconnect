@@ -174,6 +174,21 @@ export const AdvertisementFormModal: React.FC<AdvertisementFormModalProps> = ({
             type="date"
             defaultValue={selectedAd?.endDate ? (typeof selectedAd.endDate === 'string' ? selectedAd.endDate.split('T')[0] : new Date(selectedAd.endDate as any).toISOString().split('T')[0]) : ''}
           />
+          <div>
+            <label className="block text-xs font-semibold text-slate-600 mb-1.5" htmlFor="business-connect-tier">Business Connect placement</label>
+            <select
+              id="business-connect-tier"
+              name="businessConnectTier"
+              defaultValue={selectedAd?.businessConnectTier ?? ''}
+              className="w-full h-10 rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-700 focus:border-jci-blue focus:outline-none focus:ring-2 focus:ring-blue-100"
+            >
+              <option value="">Not shown on Business Connect</option>
+              <option value="Gold">Gold partner</option>
+              <option value="Silver">Silver partner</option>
+              <option value="Bronze">Bronze partner</option>
+            </select>
+            <p className="mt-1.5 text-xs text-slate-400">Only active, in-date partner offers selected here appear publicly.</p>
+          </div>
         </div>
 
         <div>
