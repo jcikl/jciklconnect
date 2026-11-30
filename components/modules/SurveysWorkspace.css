@@ -1,0 +1,17 @@
+.surveys-workspace{--survey-ink:#091d49;--survey-blue:#075fae;--survey-sky:#08a0d9;--survey-ground:#f3f7fb;position:relative;isolation:isolate;gap:20px!important}
+.surveys-workspace-header{position:relative;overflow:hidden;min-height:96px;padding:22px 22px 20px;border:1px solid #d8e7f4;border-radius:18px;background:#eff8fd}
+.surveys-workspace-header::before,.surveys-workspace-header::after{content:'';position:absolute;border:1px solid #9cd8f5;border-radius:999px;pointer-events:none;opacity:.7}
+.surveys-workspace-header::before{width:156px;height:156px;right:-30px;top:-80px;border-style:dashed;animation:survey-orbit 18s linear infinite}
+.surveys-workspace-header::after{width:110px;height:110px;right:62px;top:-36px;border-color:#c5d5ee}
+.surveys-workspace-header>*,.surveys-workspace-header>div{position:relative;z-index:1}
+.surveys-workspace-header h2{color:var(--survey-ink);font-size:26px;letter-spacing:-.035em}
+.surveys-workspace-header p{max-width:420px;color:#526b92;margin-top:4px}
+.surveys-workspace-tabs nav{border:1px solid #d8e7f4!important;background:#edf5fb!important;padding:4px!important;border-radius:13px!important}
+.surveys-workspace-tabs [role=tab]{height:36px!important;border-radius:9px!important;font-size:13px!important;color:#526b92!important;box-shadow:none!important}
+.surveys-workspace-tabs [role=tab][aria-selected=true]{background:var(--survey-ink)!important;color:white!important}
+.surveys-workspace-content{border:1px solid #dce8f3;border-radius:18px;background:#fff;overflow:hidden}
+.surveys-workspace-content>div>.my-4{min-height:184px;margin:0!important;border:0!important;border-radius:0!important;background:#f8fcff}
+.surveys-workspace-content .border-dashed{border-color:#a9d6f0!important;background:#f8fcff}
+@keyframes survey-orbit{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.surveys-workspace-header::before{animation:none}}
+@media (max-width:640px){.surveys-workspace{gap:16px!important}.surveys-workspace-header{min-height:104px;padding:18px 16px}.surveys-workspace-header h2{font-size:23px}.surveys-workspace-header::before{right:-58px;top:-72px}.surveys-workspace-content{border-radius:14px}}

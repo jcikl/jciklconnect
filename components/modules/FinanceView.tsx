@@ -9,6 +9,7 @@ import { FinanceHeader } from './Finance/FinanceHeader';
 import { FinanceProjectTrackerModalContainer } from './Finance/FinanceProjectTrackerModalContainer';
 import { FinanceTabPanels } from './Finance/FinanceTabPanels';
 import { FinanceTransactionFormModals } from './Finance/FinanceTransactionFormModals';
+import './Finance/FinanceWorkspace.css';
 
 
 export const FinanceView: React.FC<{ searchQuery?: string }> = React.memo(({ searchQuery }) => {
@@ -269,7 +270,7 @@ export const FinanceView: React.FC<{ searchQuery?: string }> = React.memo(({ sea
   }, [setSelectedTxIds, setSelectedSplitIds]);
 
   return (
-    <div className="space-y-6">
+    <div className="finance-workspace space-y-6">
       <FinanceHeader
         reportYear={reportYear}
         allTransactionYears={allTransactionYears}

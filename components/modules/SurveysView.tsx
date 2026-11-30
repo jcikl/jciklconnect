@@ -14,6 +14,7 @@ import { SurveyResponseModal } from './Surveys/SurveyResponseModal';
 import { SurveyResultsView } from './Surveys/SurveyResultsView';
 import { QuestionEditorModal } from './Surveys/QuestionEditorModal';
 import { SurveyDistributionModal } from './Surveys/SurveyDistributionModal';
+import './SurveysWorkspace.css';
 
 const SURVEY_TABS = [
     { id: 'surveys', label: 'Surveys' },
@@ -200,6 +201,14 @@ export const SurveysView: React.FC<{ searchQuery?: string }> = ({ searchQuery })
             <PageScaffold
                 title="Feedback & Surveys"
                 description="Pulse checks, satisfaction surveys, and polls."
+                className="surveys-workspace"
+                headerClassName="surveys-workspace-header"
+                contentClassName="surveys-workspace-content"
+                actions={canManage ? (
+                    <Button variant="primary" size="sm" onClick={() => { setCreateModalTab('settings'); setCreateModalOpen(true); }}>
+                        <Plus size={14} /> <span className="hidden sm:inline">New Survey</span><span className="sm:hidden">New</span>
+                    </Button>
+                ) : undefined}
                 tabs={{
                     items: surveyTabs,
                     activeTab,
@@ -210,6 +219,7 @@ export const SurveysView: React.FC<{ searchQuery?: string }> = ({ searchQuery })
                             loadAnalytics(analyticsSurveyId);
                         }
                     },
+                    className: 'surveys-workspace-tabs',
                 }}
                 loading={activeTab === 'surveys' ? loading : false}
                 error={activeTab === 'surveys' ? error : null}

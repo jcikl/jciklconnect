@@ -28,9 +28,10 @@ export const FinanceHeader: React.FC<FinanceHeaderProps> = ({
   onOpenImport,
   onOpenTransaction,
 }) => (
-  <div className="space-y-3">
-    <div className="flex flex-row items-center justify-between gap-2">
+  <div className="finance-workspace-header space-y-3">
+    <div className="finance-workspace-title-row flex flex-row items-center justify-between gap-2">
       <div className="min-w-0">
+        <p className="finance-workspace-kicker">JCI KL · Finance desk</p>
         <h2 className="text-xl font-bold text-slate-900 sm:text-2xl">Financial Management</h2>
         <p className="text-slate-500 text-xs sm:text-sm truncate">{'Bookkeeping \u00b7 dues collection \u00b7 budgeting'}</p>
       </div>
@@ -55,6 +56,7 @@ export const FinanceHeader: React.FC<FinanceHeaderProps> = ({
       tabs={FINANCE_TABS}
       activeTab={activeTab}
       onTabChange={onTabChange}
+      className="finance-workspace-tabs"
     />
   </div>
 );

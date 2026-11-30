@@ -147,170 +147,184 @@ export const FinanceTabPanels: React.FC<FinanceTabPanelsProps> = ({
   return (
     <>
       {moduleTab === 'Dashboard' && (
-        <FinanceDashboardTab
-          loading={loading}
-          error={error}
-          canOperateFinance={canOperateFinance}
-          canViewFinance={hasPermission('canViewFinance')}
-          userId={user?.uid}
-          accounts={accounts}
-          transactions={transactions}
-          summary={summary}
-          dashboardStats={dashboardStats}
-          onViewAllTransactions={() => setModuleTab('Transactions')}
-          onAddAccount={onOpenAddAccount}
-          onOpenAccount={onOpenAccountDetail}
-          onMatchAccount={financeData.setMatchingAccount}
-          onRecalculateBalances={handleRecalculateBalances}
-        />
+        <section className="finance-tab-panel finance-tab-panel--dashboard">
+          <FinanceDashboardTab
+            loading={loading}
+            error={error}
+            canOperateFinance={canOperateFinance}
+            canViewFinance={hasPermission('canViewFinance')}
+            userId={user?.uid}
+            accounts={accounts}
+            transactions={transactions}
+            summary={summary}
+            dashboardStats={dashboardStats}
+            onViewAllTransactions={() => setModuleTab('Transactions')}
+            onAddAccount={onOpenAddAccount}
+            onOpenAccount={onOpenAccountDetail}
+            onMatchAccount={financeData.setMatchingAccount}
+            onRecalculateBalances={handleRecalculateBalances}
+          />
+        </section>
       )}
 
       {moduleTab === 'Membership' && hasPermission('canViewFinance') && (
-        <FinanceMembershipTab
-          year={membershipYear}
-          membershipTransactions={membershipTransactions}
-          members={members}
-          canOperateFinance={canOperateFinance}
-          isAdminUser={isAdmin}
-          onEditTransaction={setEditingTransaction}
-          onEditingMembershipFilterYearChange={setEditingMembershipFilterYear}
-          onEditingMembershipMemberIdChange={setEditingMembershipMemberId}
-          onEditingMembershipYearChange={setEditingMembershipYear}
-          onOpenEditModal={onOpenEditModal}
-          onMembershipDataChanged={loadData}
-          onInitiateRenewal={onOpenDuesRenewal}
-          onYearChange={(y) => { setMembershipYear(y); loadData(y); }}
-        />
+        <section className="finance-tab-panel finance-tab-panel--membership">
+          <FinanceMembershipTab
+            year={membershipYear}
+            membershipTransactions={membershipTransactions}
+            members={members}
+            canOperateFinance={canOperateFinance}
+            isAdminUser={isAdmin}
+            onEditTransaction={setEditingTransaction}
+            onEditingMembershipFilterYearChange={setEditingMembershipFilterYear}
+            onEditingMembershipMemberIdChange={setEditingMembershipMemberId}
+            onEditingMembershipYearChange={setEditingMembershipYear}
+            onOpenEditModal={onOpenEditModal}
+            onMembershipDataChanged={loadData}
+            onInitiateRenewal={onOpenDuesRenewal}
+            onYearChange={(y) => { setMembershipYear(y); loadData(y); }}
+          />
+        </section>
       )}
 
       {moduleTab === 'Administrative' && hasPermission('canViewFinance') && (
         <AsyncErrorBoundary>
-          <AdministrativeTab
-            transactions={administrativeTransactions}
-            isTransactionInCategory={financeData.isTransactionInCategory}
-            adminAccountYearFilter={adminAccountYearFilter}
-            dynamicAdministrativeProjectIds={dynamicAdministrativeProjectIds}
-            adminProjectIdFilter={adminProjectIdFilter}
-            setAdminProjectIdFilter={setAdminProjectIdFilter}
-            loading={loading}
-            error={error}
-            getTransactionAccountLabel={getTransactionAccountLabel}
-            hasPermission={(permission) => permission === 'canEditFinance' ? canOperateFinance : hasPermission(permission as Parameters<typeof hasPermission>[0])}
-            handleEditTransaction={handleEditTransaction}
-            handleDeleteTransaction={handleDeleteTransaction}
-            setIsAddAdministrativeProjectOpen={setIsAddAdministrativeProjectOpen}
-            projects={projects}
-          />
+          <section className="finance-tab-panel finance-tab-panel--administrative">
+            <AdministrativeTab
+              transactions={administrativeTransactions}
+              isTransactionInCategory={financeData.isTransactionInCategory}
+              adminAccountYearFilter={adminAccountYearFilter}
+              dynamicAdministrativeProjectIds={dynamicAdministrativeProjectIds}
+              adminProjectIdFilter={adminProjectIdFilter}
+              setAdminProjectIdFilter={setAdminProjectIdFilter}
+              loading={loading}
+              error={error}
+              getTransactionAccountLabel={getTransactionAccountLabel}
+              hasPermission={(permission) => permission === 'canEditFinance' ? canOperateFinance : hasPermission(permission as Parameters<typeof hasPermission>[0])}
+              handleEditTransaction={handleEditTransaction}
+              handleDeleteTransaction={handleDeleteTransaction}
+              setIsAddAdministrativeProjectOpen={setIsAddAdministrativeProjectOpen}
+              projects={projects}
+            />
+          </section>
         </AsyncErrorBoundary>
       )}
 
       {moduleTab === 'Payment Requests' && (
         <AsyncErrorBoundary>
           <Suspense fallback={<LoadingState loading>{null}</LoadingState>}>
-            <PaymentRequestsView searchQuery={searchQuery} />
+            <section className="finance-tab-panel finance-tab-panel--payment-requests">
+              <PaymentRequestsView searchQuery={searchQuery} />
+            </section>
           </Suspense>
         </AsyncErrorBoundary>
       )}
 
       {moduleTab === 'Reconciliation' && hasPermission('canViewFinance') && (
-        <FinanceReconciliationTab
-          canOperateFinance={canOperateFinance}
-          refNumberQuery={refNumberQuery}
-          reconciliationTx={reconciliationTx}
-          reconciliationPRs={reconciliationPRs}
-          reconciliationLoading={reconciliationLoading}
-          reconcilingId={financeData.reconcilingId}
-          prPendingReconciliation={prPendingReconciliation}
-          prReconcileLoading={prReconcileLoading}
-          prBankSuggestions={prBankSuggestions}
-          prSelectedBankTx={prSelectedBankTx}
-          prLinkingId={prLinkingId}
-          transactions={transactions}
-          onRunEventAutoMatch={handleRunEventAutoMatch}
-          onRefreshPrReconciliation={loadPrPendingReconciliation}
-          onRefNumberQueryChange={setRefNumberQuery}
-          onReconciliationQuery={handleReconciliationQuery}
-          onSelectPrBankTx={(paymentRequestId, transactionId) => {
-            setPrSelectedBankTx(prev => ({ ...prev, [paymentRequestId]: transactionId }));
-          }}
-          onLinkPrToBankTx={handleLinkPrToBankTx}
-          onMarkReconciled={handleMarkReconciled}
-          onHelpClick={onHelpClick}
-        />
+        <section className="finance-tab-panel finance-tab-panel--reconciliation">
+          <FinanceReconciliationTab
+            canOperateFinance={canOperateFinance}
+            refNumberQuery={refNumberQuery}
+            reconciliationTx={reconciliationTx}
+            reconciliationPRs={reconciliationPRs}
+            reconciliationLoading={reconciliationLoading}
+            reconcilingId={financeData.reconcilingId}
+            prPendingReconciliation={prPendingReconciliation}
+            prReconcileLoading={prReconcileLoading}
+            prBankSuggestions={prBankSuggestions}
+            prSelectedBankTx={prSelectedBankTx}
+            prLinkingId={prLinkingId}
+            transactions={transactions}
+            onRunEventAutoMatch={handleRunEventAutoMatch}
+            onRefreshPrReconciliation={loadPrPendingReconciliation}
+            onRefNumberQueryChange={setRefNumberQuery}
+            onReconciliationQuery={handleReconciliationQuery}
+            onSelectPrBankTx={(paymentRequestId, transactionId) => {
+              setPrSelectedBankTx(prev => ({ ...prev, [paymentRequestId]: transactionId }));
+            }}
+            onLinkPrToBankTx={handleLinkPrToBankTx}
+            onMarkReconciled={handleMarkReconciled}
+            onHelpClick={onHelpClick}
+          />
+        </section>
       )}
 
       {moduleTab === 'Project Account' && (
         <AsyncErrorBoundary>
-          <ProjectAccountTab
-            loadingProjectAccounts={loadingProjectAccounts}
-            filteredProjectAccounts={filteredProjectAccounts}
-            uncategorizedProjectTxCount={uncategorizedProjectTxCount}
-            selectedProjectFilter={selectedProjectFilter}
-            setSelectedProjectFilter={setSelectedProjectFilter}
-            projectTrackerSummary={projectTrackerSummary}
-            selectedProjectTransactions={selectedProjectTransactions}
-            loadingSelectedProjectTransactions={loadingSelectedProjectTransactions}
-            projectTransactions={projectTransactions}
-            projectAccounts={projectAccounts}
-            selectedProjectInfo={selectedProjectInfo}
-            loading={loading}
-            error={error}
-            getTransactionAccountLabel={getTransactionAccountLabel}
-            hasPermission={(permission) => permission === 'canEditFinance' ? canOperateFinance : hasPermission(permission as Parameters<typeof hasPermission>[0])}
-            handleEditTransaction={handleEditTransaction}
-            handleDeleteTransaction={handleDeleteTransaction}
-            loadProjectTrxList={loadProjectTrxList}
-            setIsProjectTrxModalOpen={setIsProjectTrxModalOpen}
-            projects={projects}
-          />
+          <section className="finance-tab-panel finance-tab-panel--projects">
+            <ProjectAccountTab
+              loadingProjectAccounts={loadingProjectAccounts}
+              filteredProjectAccounts={filteredProjectAccounts}
+              uncategorizedProjectTxCount={uncategorizedProjectTxCount}
+              selectedProjectFilter={selectedProjectFilter}
+              setSelectedProjectFilter={setSelectedProjectFilter}
+              projectTrackerSummary={projectTrackerSummary}
+              selectedProjectTransactions={selectedProjectTransactions}
+              loadingSelectedProjectTransactions={loadingSelectedProjectTransactions}
+              projectTransactions={projectTransactions}
+              projectAccounts={projectAccounts}
+              selectedProjectInfo={selectedProjectInfo}
+              loading={loading}
+              error={error}
+              getTransactionAccountLabel={getTransactionAccountLabel}
+              hasPermission={(permission) => permission === 'canEditFinance' ? canOperateFinance : hasPermission(permission as Parameters<typeof hasPermission>[0])}
+              handleEditTransaction={handleEditTransaction}
+              handleDeleteTransaction={handleDeleteTransaction}
+              loadProjectTrxList={loadProjectTrxList}
+              setIsProjectTrxModalOpen={setIsProjectTrxModalOpen}
+              projects={projects}
+            />
+          </section>
         </AsyncErrorBoundary>
       )}
 
       {moduleTab === 'Transactions' && (
         <AsyncErrorBoundary>
-          <TransactionsTab
-            txSearchTerm={txSearchTerm}
-            setTxSearchTerm={setTxSearchTerm}
-            txCategoryFilter={txCategoryFilter}
-            setTxCategoryFilter={setTxCategoryFilter}
-            bankAccountFilter={bankAccountFilter}
-            setBankAccountFilter={setBankAccountFilter}
-            txTypeFilter={txTypeFilter}
-            setTxTypeFilter={setTxTypeFilter}
-            txStatusFilter={txStatusFilter}
-            setTxStatusFilter={setTxStatusFilter}
-            reportYear={reportYear}
-            setReportYear={setReportYear}
-            accounts={accounts}
-            loading={loading}
-            error={error}
-            transactions={transactions}
-            visibleTransactions={visibleTransactions}
-            groupedTransactions={groupedTransactions}
-            transactionSplits={transactionSplits}
-            selectedTxIds={selectedTxIds}
-            setSelectedTxIds={setSelectedTxIds}
-            selectedSplitIds={selectedSplitIds}
-            setSelectedSplitIds={setSelectedSplitIds}
-            handleSelectAllTransactions={handleSelectAllTransactions}
-            handleEditTransaction={handleEditTransaction}
-            handleDeleteTransaction={handleDeleteTransaction}
-            handleUnmatchTransaction={handleUnmatchTransaction}
-            handleVoidTransaction={handleVoidTransaction}
-            setSelectedTransaction={setSelectedTransaction}
-            setIsSplitModalOpen={setIsSplitModalOpen}
-            members={members}
-            loadMembers={loadMembers}
-            projects={projects}
-            loadProjects={loadProjects}
-            setProjectPurposes={setProjectPurposes}
-            getTransactionAccountLabel={getTransactionAccountLabel}
-            hasMoreTransactions={hasMoreTransactions}
-            setTransactionLimit={setTransactionLimit}
-            canOperateFinance={canOperateFinance}
-            onOpenTransaction={onOpenTransaction}
-            onOpenImport={onOpenImport}
-          />
+          <section className="finance-tab-panel finance-tab-panel--transactions">
+            <TransactionsTab
+              txSearchTerm={txSearchTerm}
+              setTxSearchTerm={setTxSearchTerm}
+              txCategoryFilter={txCategoryFilter}
+              setTxCategoryFilter={setTxCategoryFilter}
+              bankAccountFilter={bankAccountFilter}
+              setBankAccountFilter={setBankAccountFilter}
+              txTypeFilter={txTypeFilter}
+              setTxTypeFilter={setTxTypeFilter}
+              txStatusFilter={txStatusFilter}
+              setTxStatusFilter={setTxStatusFilter}
+              reportYear={reportYear}
+              setReportYear={setReportYear}
+              accounts={accounts}
+              loading={loading}
+              error={error}
+              transactions={transactions}
+              visibleTransactions={visibleTransactions}
+              groupedTransactions={groupedTransactions}
+              transactionSplits={transactionSplits}
+              selectedTxIds={selectedTxIds}
+              setSelectedTxIds={setSelectedTxIds}
+              selectedSplitIds={selectedSplitIds}
+              setSelectedSplitIds={setSelectedSplitIds}
+              handleSelectAllTransactions={handleSelectAllTransactions}
+              handleEditTransaction={handleEditTransaction}
+              handleDeleteTransaction={handleDeleteTransaction}
+              handleUnmatchTransaction={handleUnmatchTransaction}
+              handleVoidTransaction={handleVoidTransaction}
+              setSelectedTransaction={setSelectedTransaction}
+              setIsSplitModalOpen={setIsSplitModalOpen}
+              members={members}
+              loadMembers={loadMembers}
+              projects={projects}
+              loadProjects={loadProjects}
+              setProjectPurposes={setProjectPurposes}
+              getTransactionAccountLabel={getTransactionAccountLabel}
+              hasMoreTransactions={hasMoreTransactions}
+              setTransactionLimit={setTransactionLimit}
+              canOperateFinance={canOperateFinance}
+              onOpenTransaction={onOpenTransaction}
+              onOpenImport={onOpenImport}
+            />
+          </section>
         </AsyncErrorBoundary>
       )}
     </>
