@@ -41,7 +41,7 @@ Set these in Netlify's server-side environment only. Never create `VITE_*` versi
 
 ### Whapi inbound command settings
 
-Set the Whapi channel webhook URL to `https://jciklconnect.netlify.app/.netlify/functions/whatsapp-command-webhook?secret=<URL-encoded-WHAPI_WEBHOOK_SECRET>`, use **Body** mode and enable incoming **Messages** events. The value after `secret=` must exactly match Netlify's `WHAPI_WEBHOOK_SECRET`. Do not commit, share or paste the resulting URL outside Whapi; rotate the secret if it is exposed. Use Whapi's **Check webhook** control after saving.
+Set the Whapi channel webhook URL to `https://jciklconnect.netlify.app/api/whatsapp/<URL-encoded-WHAPI_WEBHOOK_SECRET>`, use **Body** mode and enable incoming **Messages** events. The final path segment must exactly match Netlify's `WHAPI_WEBHOOK_SECRET`; this avoids providers that strip URL query parameters. Do not commit, share or paste the resulting URL outside Whapi; rotate the secret if it is exposed. Use Whapi's **Check webhook** control after saving.
 
 The Flow endpoint response target is under 15 seconds; it performs only a bounded member lookup, one action and a minimal audit write. Error logs intentionally omit message body, phone number, provider request body and secrets.
 

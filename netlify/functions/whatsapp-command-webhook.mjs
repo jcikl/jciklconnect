@@ -3,7 +3,11 @@ import { createFlowToken, extractWhapiCommand, findActiveMemberByWhatsAppPhone, 
 
 const FLOW_FOR_COMMAND = { '/zoom': 'zoom-create-v1', '/profile': 'profile-entry-v1', '/event': 'event-search-v1' };
 
-export default async req => {
+export const config = {
+  path: ['/.netlify/functions/whatsapp-command-webhook', '/api/whatsapp/:secret'],
+};
+
+export default async (req, context) => {
   if (req.method !== 'POST') return new Response('Method Not Allowed', { status: 405 });
   if (!hasAdminCredentials || !db) return Response.json({ error: 'Service unavailable' }, { status: 503 });
   const rawBody = await req.text();
@@ -11,11 +15,14 @@ export default async req => {
   const signature = req.headers.get('x-whapi-signature') ?? req.headers.get('x-webhook-signature') ?? '';
   const sharedSecret = req.headers.get('x-whapi-secret') ?? '';
   const urlSecret = new URL(req.url).searchParams.get('secret') ?? '';
+  const pathSecret = typeof context?.params?.secret === 'string' ? context.params.secret : '';
   const hmacValid = verifyWebhookHmac(secret, rawBody, signature);
-  const sharedSecretValid = verifyWebhookSharedSecret(secret, sharedSecret) || verifyWebhookSharedSecret(secret, urlSecret);
+  const sharedSecretValid = verifyWebhookSharedSecret(secret, sharedSecret)
+    || verifyWebhookSharedSecret(secret, urlSecret)
+    || verifyWebhookSharedSecret(secret, pathSecret);
   if (!hmacValid && !sharedSecretValid) {
     console.warn('[whatsapp-command-webhook] unauthorized webhook', {
-      authMode: signature ? 'invalid-hmac' : sharedSecret ? 'invalid-shared-secret' : urlSecret ? 'invalid-url-secret' : 'missing',
+      authMode: signature ? 'invalid-hmac' : sharedSecret ? 'invalid-shared-secret' : urlSecret ? 'invalid-url-secret' : pathSecret ? 'invalid-path-secret' : 'missing',
     });
     return new Response('Unauthorized', { status: 401 });
   }
