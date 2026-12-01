@@ -71,7 +71,7 @@ export function classifyWhatsAppCommandFailure(error) {
   if (message.startsWith('YCloud Flow is not configured')) return 'flow-not-configured';
   if (message === 'YCloud is not configured') return 'ycloud-not-configured';
   const status = message.match(/^YCloud message delivery failed \(HTTP (\d{3})\)$/)?.[1];
-  if (status) return `ycloud-http-${status[0]}xx`;
+  if (status) return `ycloud-http-${status}`;
   if (message === 'Flow token secret is not configured') return 'flow-token-secret-not-configured';
   return 'unexpected-delivery-error';
 }

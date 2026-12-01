@@ -36,8 +36,8 @@ test('validates a Whapi shared webhook secret with a constant-time comparison', 
 test('classifies outbound WhatsApp command failures without exposing provider data', () => {
   assert.equal(classifyWhatsAppCommandFailure(new Error('YCloud Flow is not configured for event-search-v1')), 'flow-not-configured');
   assert.equal(classifyWhatsAppCommandFailure(new Error('YCloud is not configured')), 'ycloud-not-configured');
-  assert.equal(classifyWhatsAppCommandFailure(new Error('YCloud message delivery failed (HTTP 401)')), 'ycloud-http-4xx');
-  assert.equal(classifyWhatsAppCommandFailure(new Error('YCloud message delivery failed (HTTP 500)')), 'ycloud-http-5xx');
+  assert.equal(classifyWhatsAppCommandFailure(new Error('YCloud message delivery failed (HTTP 401)')), 'ycloud-http-401');
+  assert.equal(classifyWhatsAppCommandFailure(new Error('YCloud message delivery failed (HTTP 500)')), 'ycloud-http-500');
 });
 
 test('personal and business profile updates expose only explicit allow-lists', () => {
