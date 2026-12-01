@@ -65,6 +65,17 @@ export function verifyWebhookSharedSecret(secret, suppliedSecret) {
   return expectedBuffer.length === providedBuffer.length && timingSafeEqual(expectedBuffer, providedBuffer);
 }
 
+/** Maps controlled outbound delivery failures to safe, actionable log categories. */
+export function classifyWhatsAppCommandFailure(error) {
+  const message = error instanceof Error ? error.message : '';
+  if (message.startsWith('YCloud Flow is not configured')) return 'flow-not-configured';
+  if (message === 'YCloud is not configured') return 'ycloud-not-configured';
+  const status = message.match(/^YCloud message delivery failed \(HTTP (\d{3})\)$/)?.[1];
+  if (status) return `ycloud-http-${status[0]}xx`;
+  if (message === 'Flow token secret is not configured') return 'flow-token-secret-not-configured';
+  return 'unexpected-delivery-error';
+}
+
 export function createFlowToken({ memberId, phone, flowKey, secret, expiresInSeconds = 900 }) {
   if (!FLOW_KEYS.has(flowKey)) throw new Error('Unsupported Flow');
   if (!secret) throw new Error('Flow token secret is not configured');
@@ -231,7 +242,7 @@ export async function sendYCloudMessage(message) {
     headers: { 'X-API-Key': apiKey, 'Content-Type': 'application/json', Accept: 'application/json' },
     body: JSON.stringify({ from, ...message }),
   });
-  if (!response.ok) throw new Error('YCloud message delivery failed');
+  if (!response.ok) throw new Error(`YCloud message delivery failed (HTTP ${response.status})`);
   return response.json().catch(() => ({}));
 }
 

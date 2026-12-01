@@ -1,5 +1,5 @@
 import { db, hasAdminCredentials } from '../lib/firebaseAdmin.mjs';
-import { createFlowToken, extractWhapiCommand, findActiveMemberByWhatsAppPhone, sendYCloudFlow, verifyWebhookHmac, verifyWebhookSharedSecret, writeCommandAudit } from '../lib/whatsappAutomation.mjs';
+import { classifyWhatsAppCommandFailure, createFlowToken, extractWhapiCommand, findActiveMemberByWhatsAppPhone, sendYCloudFlow, verifyWebhookHmac, verifyWebhookSharedSecret, writeCommandAudit } from '../lib/whatsappAutomation.mjs';
 
 const FLOW_FOR_COMMAND = { '/zoom': 'zoom-create-v1', '/profile': 'profile-entry-v1', '/event': 'event-search-v1' };
 
@@ -39,7 +39,10 @@ export default async (req, context) => {
     await writeCommandAudit(db, { memberId: member.id, command: inbound.command, outcome: 'flow_sent', requestId: inbound.messageId });
     return new Response('OK');
   } catch (error) {
-    console.error('[whatsapp-command-webhook] command failed', { command: inbound.command, memberId: member.id });
+    console.error('[whatsapp-command-webhook] command failed', {
+      command: inbound.command,
+      failure: classifyWhatsAppCommandFailure(error),
+    });
     await writeCommandAudit(db, { memberId: member.id, command: inbound.command, outcome: 'delivery_failed', requestId: inbound.messageId }).catch(() => {});
     return new Response('Service unavailable', { status: 503 });
   }

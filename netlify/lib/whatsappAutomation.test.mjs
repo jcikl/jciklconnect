@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createHmac } from 'node:crypto';
-import { businessProfileUpdates, createFlowToken, extractWhapiCommand, normalizeWhatsAppPhone, personalProfileUpdates, validateZoomInput, verifyFlowToken, verifyWebhookHmac, verifyWebhookSharedSecret } from './whatsappAutomation.mjs';
+import { businessProfileUpdates, classifyWhatsAppCommandFailure, createFlowToken, extractWhapiCommand, normalizeWhatsAppPhone, personalProfileUpdates, validateZoomInput, verifyFlowToken, verifyWebhookHmac, verifyWebhookSharedSecret } from './whatsappAutomation.mjs';
 
 test('normalizes supported Malaysian WhatsApp phone formats', () => {
   assert.equal(normalizeWhatsAppPhone('012-345 6789'), '+60123456789');
@@ -31,6 +31,13 @@ test('validates a Whapi shared webhook secret with a constant-time comparison', 
   assert.equal(verifyWebhookSharedSecret('secret', 'secret'), true);
   assert.equal(verifyWebhookSharedSecret('secret', 'wrong-secret'), false);
   assert.equal(verifyWebhookSharedSecret('secret', ''), false);
+});
+
+test('classifies outbound WhatsApp command failures without exposing provider data', () => {
+  assert.equal(classifyWhatsAppCommandFailure(new Error('YCloud Flow is not configured for event-search-v1')), 'flow-not-configured');
+  assert.equal(classifyWhatsAppCommandFailure(new Error('YCloud is not configured')), 'ycloud-not-configured');
+  assert.equal(classifyWhatsAppCommandFailure(new Error('YCloud message delivery failed (HTTP 401)')), 'ycloud-http-4xx');
+  assert.equal(classifyWhatsAppCommandFailure(new Error('YCloud message delivery failed (HTTP 500)')), 'ycloud-http-5xx');
 });
 
 test('personal and business profile updates expose only explicit allow-lists', () => {
