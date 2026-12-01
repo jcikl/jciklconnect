@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createHmac } from 'node:crypto';
-import { businessProfileUpdates, classifyWhatsAppCommandFailure, createFlowToken, extractWhapiCommand, normalizeWhatsAppPhone, personalProfileUpdates, validateZoomInput, verifyFlowToken, verifyWebhookHmac, verifyWebhookSharedSecret } from './whatsappAutomation.mjs';
+import { buildYCloudFlowMessage, businessProfileUpdates, classifyWhatsAppCommandFailure, createFlowToken, extractWhapiCommand, normalizeWhatsAppPhone, personalProfileUpdates, validateZoomInput, verifyFlowToken, verifyWebhookHmac, verifyWebhookSharedSecret } from './whatsappAutomation.mjs';
 
 test('normalizes supported Malaysian WhatsApp phone formats', () => {
   assert.equal(normalizeWhatsAppPhone('012-345 6789'), '+60123456789');
@@ -38,6 +38,13 @@ test('classifies outbound WhatsApp command failures without exposing provider da
   assert.equal(classifyWhatsAppCommandFailure(new Error('YCloud is not configured')), 'ycloud-not-configured');
   assert.equal(classifyWhatsAppCommandFailure(new Error('YCloud message delivery failed (HTTP 401)')), 'ycloud-http-401');
   assert.equal(classifyWhatsAppCommandFailure(new Error('YCloud message delivery failed (HTTP 500)')), 'ycloud-http-500');
+});
+
+test('builds a Flow navigate payload without an invalid empty input-data object', () => {
+  const message = buildYCloudFlowMessage({ phone: '+60123456789', flowId: 'flow-id', flowToken: 'signed-token' });
+  const parameters = message.interactive.action.parameters;
+  assert.deepEqual(parameters.flow_action_payload, { screen: 'WELCOME' });
+  assert.equal('data' in parameters.flow_action_payload, false);
 });
 
 test('personal and business profile updates expose only explicit allow-lists', () => {

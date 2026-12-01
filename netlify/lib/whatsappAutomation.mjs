@@ -246,18 +246,33 @@ export async function sendYCloudMessage(message) {
   return response.json().catch(() => ({}));
 }
 
-export async function sendYCloudFlow({ phone, flowKey, flowToken }) {
-  const flowId = process.env[`YCLOUD_FLOW_ID_${flowKey.replace(/-/g, '_').toUpperCase()}`];
-  if (!flowId) throw new Error(`YCloud Flow is not configured for ${flowKey}`);
-  return sendYCloudMessage({
+/** Builds a Meta/YCloud-compliant Flow message without an invalid empty input-data object. */
+export function buildYCloudFlowMessage({ phone, flowId, flowToken }) {
+  return {
     to: phone,
     type: 'interactive',
     interactive: {
       type: 'flow',
       body: { text: 'Continue securely in JCI Kuala Lumpur.' },
-      action: { name: 'flow', parameters: { flow_message_version: '3', flow_token: flowToken, flow_id: flowId, flow_cta: 'Continue', flow_action: 'navigate', flow_action_payload: { screen: 'WELCOME', data: {} } } },
+      action: {
+        name: 'flow',
+        parameters: {
+          flow_message_version: '3',
+          flow_token: flowToken,
+          flow_id: flowId,
+          flow_cta: 'Continue',
+          flow_action: 'navigate',
+          flow_action_payload: { screen: 'WELCOME' },
+        },
+      },
     },
-  });
+  };
+}
+
+export async function sendYCloudFlow({ phone, flowKey, flowToken }) {
+  const flowId = process.env[`YCLOUD_FLOW_ID_${flowKey.replace(/-/g, '_').toUpperCase()}`];
+  if (!flowId) throw new Error(`YCloud Flow is not configured for ${flowKey}`);
+  return sendYCloudMessage(buildYCloudFlowMessage({ phone, flowId, flowToken }));
 }
 
 export async function writeCommandAudit(db, { memberId, command, outcome, requestId = null }) {

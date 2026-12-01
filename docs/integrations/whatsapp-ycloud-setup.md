@@ -39,6 +39,8 @@ Set these in Netlify's server-side environment only. Never create `VITE_*` versi
 4. Publish the Flow only after test messages confirm the token and endpoint setup.
 5. Set the returned Flow IDs in Netlify environment variables, deploy, then send `/zoom`, `/profile` and `/event` from a test member number.
 
+Outbound Flow messages use `navigate` to the `WELCOME` entry screen. Do not send an empty `flow_action_payload.data` object: WhatsApp/YCloud accepts optional initial data only when that object contains at least one value.
+
 ### Whapi inbound command settings
 
 Set the Whapi channel webhook URL to `https://jciklconnect.netlify.app/api/whatsapp/<URL-encoded-WHAPI_WEBHOOK_SECRET>`, use **Body** mode and enable incoming **Messages** events. The final path segment must exactly match Netlify's `WHAPI_WEBHOOK_SECRET`; this avoids providers that strip URL query parameters. Do not commit, share or paste the resulting URL outside Whapi; rotate the secret if it is exposed. Use Whapi's **Check webhook** control after saving.
