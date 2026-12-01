@@ -10,11 +10,12 @@ export default async req => {
   const secret = process.env.WHAPI_WEBHOOK_SECRET;
   const signature = req.headers.get('x-whapi-signature') ?? req.headers.get('x-webhook-signature') ?? '';
   const sharedSecret = req.headers.get('x-whapi-secret') ?? '';
+  const urlSecret = new URL(req.url).searchParams.get('secret') ?? '';
   const hmacValid = verifyWebhookHmac(secret, rawBody, signature);
-  const sharedSecretValid = verifyWebhookSharedSecret(secret, sharedSecret);
+  const sharedSecretValid = verifyWebhookSharedSecret(secret, sharedSecret) || verifyWebhookSharedSecret(secret, urlSecret);
   if (!hmacValid && !sharedSecretValid) {
     console.warn('[whatsapp-command-webhook] unauthorized webhook', {
-      authMode: signature ? 'invalid-hmac' : sharedSecret ? 'invalid-shared-secret' : 'missing',
+      authMode: signature ? 'invalid-hmac' : sharedSecret ? 'invalid-shared-secret' : urlSecret ? 'invalid-url-secret' : 'missing',
     });
     return new Response('Unauthorized', { status: 401 });
   }

@@ -17,7 +17,7 @@ Set these in Netlify's server-side environment only. Never create `VITE_*` versi
 | Variable | Required | Purpose |
 | --- | :---: | --- |
 | `FIREBASE_ADMIN_PROJECT_ID` / `FIREBASE_ADMIN_CLIENT_EMAIL` / `FIREBASE_ADMIN_PRIVATE_KEY` | Yes | Existing Admin SDK credentials. |
-| `WHAPI_WEBHOOK_SECRET` | Yes | The shared secret configured in Whapi. The webhook accepts Whapi's `X-Whapi-Secret` header and also supports a SHA-256 HMAC signature. |
+| `WHAPI_WEBHOOK_SECRET` | Yes | Random server-only secret used to authenticate the Whapi callback URL. The webhook also supports a SHA-256 HMAC signature or `X-Whapi-Secret` when a provider supplies one. |
 | `WHATSAPP_FLOW_TOKEN_SECRET` | Yes | Random server-only secret used to bind Flow sessions to a verified member. |
 | `WHATSAPP_FLOW_PRIVATE_KEY` | Yes for a Meta-hosted Flow endpoint | Private PEM matching the public key uploaded in WhatsApp Manager. Store escaped newlines as `\n`; never expose this value to the browser or source control. |
 | `YCLOUD_API_KEY` | Yes | YCloud server API key. |
@@ -41,7 +41,7 @@ Set these in Netlify's server-side environment only. Never create `VITE_*` versi
 
 ### Whapi inbound command settings
 
-Set the Whapi channel webhook URL to `https://jciklconnect.netlify.app/.netlify/functions/whatsapp-command-webhook`, use **Body** mode and enable incoming **Messages** events. Configure its shared secret to match Netlify's `WHAPI_WEBHOOK_SECRET`; Whapi sends this value in `X-Whapi-Secret`. Use Whapi's **Check webhook** control after saving.
+Set the Whapi channel webhook URL to `https://jciklconnect.netlify.app/.netlify/functions/whatsapp-command-webhook?secret=<URL-encoded-WHAPI_WEBHOOK_SECRET>`, use **Body** mode and enable incoming **Messages** events. The value after `secret=` must exactly match Netlify's `WHAPI_WEBHOOK_SECRET`. Do not commit, share or paste the resulting URL outside Whapi; rotate the secret if it is exposed. Use Whapi's **Check webhook** control after saving.
 
 The Flow endpoint response target is under 15 seconds; it performs only a bounded member lookup, one action and a minimal audit write. Error logs intentionally omit message body, phone number, provider request body and secrets.
 
