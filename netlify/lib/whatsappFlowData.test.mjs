@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createDecipheriv, randomBytes } from 'node:crypto';
-import { encryptFlowResponse } from './whatsapp-flow-data.mjs';
+import { encryptFlowResponse } from '../functions/whatsapp-flow-data.mjs';
 
 test('encrypts a Flow response with the inverted request IV', () => {
   const key = randomBytes(16);
