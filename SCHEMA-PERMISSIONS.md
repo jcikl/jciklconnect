@@ -90,6 +90,8 @@ econciliations | B+/A+ | B+/A+ | B+/A+(必填字段) | A+ 或 B+(仅notes字段)
 | oardTransitions | 公 | 公 | B+ | B+ | B+ | |
 | oardTermSettings | 公 | 公 | B+ | B+ | B+ | |
 | zoomBookings | M+ | M+ | M+(自己) | B+ 或 自己 | × (不可删) | |
+| whatsappCommandAudit | ×（仅 Netlify Admin SDK） | ×（仅 Netlify Admin SDK） | ×（仅 Netlify Admin SDK） | ×（仅 Netlify Admin SDK） | ×（仅 Netlify Admin SDK） | Whapi/YCloud 指令审计；客户端规则不开放，服务端使用已验证号码与 Flow token 写入 |
+| whatsappFlowSessions | ×（仅 Netlify Admin SDK） | ×（仅 Netlify Admin SDK） | ×（仅 Netlify Admin SDK） | ×（仅 Netlify Admin SDK） | ×（仅 Netlify Admin SDK） | Flow 重试幂等记录；禁止客户端读取或写入 |
 | mentorMatches | B+/A+/自己(师/学) | 登 | B+/A+ 或 自己(师/学) | B+/A+ 或 当事人(字段白名单) | B+/A+ | |
 | mentorshipFeedback | B+/A+ | B+/A+ | 登 | B+/A+ | B+/A+ | |
 | 	rainingModules | G+ | G+ | B+ | B+ | B+ | |

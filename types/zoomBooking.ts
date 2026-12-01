@@ -13,8 +13,10 @@ export interface ZoomBooking {
   zoomPassword: string;
   status: ZoomBookingStatus;
   createdAt: string;
+  /** Immutable creator recorded for WhatsApp ownership checks. */
+  createdByMemberId?: string;
   /** Present when Zoom created the record through its signed webhook. */
-  source?: 'zoom-webhook' | 'zoom-sync';
+  source?: 'zoom-webhook' | 'zoom-sync' | 'whatsapp-flow';
   zoomHostId?: string;
   zoomHostEmail?: string;
   lastSyncedAt?: string;

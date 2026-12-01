@@ -29,6 +29,8 @@
 ## 进行中
 
 - [ ] Zoom 历史会议同步与 `meeting.created` 自动建档（2026-11-29，用户确认）：Board 可执行一次 Zoom 历史同步，新增或更新仍在 Zoom 的排程会议；后续 webhook 自动建档。待用户部署 Netlify functions，并在 Zoom 应用订阅 `meeting.created` 后，用非生产会议验收成员匹配、未匹配回退、重复 webhook 去重与历史同步。不会自动将 Zoom 不存在的旧系统记录标记取消，避免误删历史。
+- [x] WhatsApp × Whapi × YCloud 指令自动化代码（2026-12-01，用户要求实施）：已新增 Whapi 指令 webhook、YCloud Flow data / response endpoint、受签名 Flow token、同一 Flow nonce/action 的服务端幂等保护；`/zoom` 只管理 `createdByMemberId` 为本人的会议（取消仅更新状态）、`/profile` 资料 RU allow-list，以及 `/event` Roadmap 外链文字/Carousel 返回。系统内新建 Zoom 会议也开始写入创建者。验证：6 项 Node 单元测试、语法检查、`npm run typecheck`、`npm run build` 与 `git diff --check` 通过。
+- [ ] WhatsApp × Whapi × YCloud 指令自动化上线验收（2026-12-01）：还需在 YCloud 创建 / 发布实际 Flow，配置 Netlify 服务端变量、配置 Whapi/YCloud webhook 并以测试会员完成端到端验收。未部署、未写入生产数据。注意当前以会员电话投影作唯一匹配；会员量显著上升前应确认是否新增规范化电话号码字段与迁移方案。
 
 ---
 
@@ -66,6 +68,8 @@
 - [x] 2026-11-29：Zoom Booking 参考首页视觉更新。保留 `useZoomBookings` 与创建、编辑、取消的既有写入路径；新增真实预约驱动的下一场会议、预约数量与总时长概览，重做列表卡片、日历头部及预约弹窗的深蓝／青蓝视觉，并在窄屏改为紧凑日期卡片。局部 CSS 含克制入场／圆环动效与 `prefers-reduced-motion` 回退。`npm run typecheck`、`npm run build` 与 `git diff --check` 通过；当前浏览器会话的 Zoom Booking 侧栏点击未切换页面，未进行真实创建、编辑或取消操作，待下次已可导航会话作视觉联调。未提交、未部署。
 
 - [x] Business Connect 补充电话与电邮（2026-11-25，用户要求）：会员卡底部按可视范围加载当前 `members.contact.phone` / `contact.email`，提供安全的 `tel:` / `mailto:` 链接；缺失项隐藏、无效电话仅显示文字。复用 `public-directory-photo` 的 `mode=contact`，沿用名片分享、角色、分会、删除状态及有效名片守卫，响应 no-store，不回写公开集合或会员资料。字段读取流向已同步 `SCHEMA.md`；16 项相关测试、typecheck、build、diff 校验通过（既有构建分块警告仍在）。本次尚未提交、推送或部署，也未完成真实浏览器联调；上线需页面与函数同时更新，不能只发布 HTML。
+
+- [x] WhatsApp × YCloud Flow 业务草稿（2026-12-01）：新增 `docs/integrations/whatsapp-ycloud-flow-drafts.md`，定义已验证会员的 `/zoom`（仅自建会议建立、查看、更新、取消）、`/profile`（个人 / 商业资料 RU）及 `/event`（活动筛选 + Roadmap 外链 Carousel）流程、字段 allow-list、动态数据与服务端授权边界。此为本地审核草稿，未发布 Flow、未配置 token、未写入 Firestore 或 Zoom；待确认语言、YCloud Flow API 版本、上传机制、号码身份字段与取消语义后再实施。
 
 - [x] 全量公开名片头像 / WhatsApp 二维码只读核查（2026-11-25，用户要求）：查询全部 286 位 `privacy.shareCardInternationally=true` 会员，逐位请求线上两个接口，共 572 次；285 位满足当前公开条件，另 1 位同时属于其他分会、角色不在公开范围，两个接口均按预期 404。285 位中，2 位有 `general.avatarUrl`，均返回 200 且图片类型 / 文件签名正常；283 位缺少当前及旧版头像字段，接口预期 404。284 位号码可规范化，线上 SVG 均与按当前号码生成的 `https://wa.me/` 预期二维码完全一致（含 SVG 命名空间）；1 位号码格式缺少可识别的国家区号前缀，预期 404。头像合计 200×2 / 404×284；二维码合计 200×284 / 404×2，无网络失败或非预期响应。本次检查为接口、图片签名与编码核对，没有逐人执行浏览器图片解码、实体手机扫码或验证号码已注册 WhatsApp；不修改会员数据，不保存身份、联系方式或图片地址。
 - [ ] 公开名片联系号码格式补充（2026-11-25，全量核查发现，资料问题）：1 位符合公开条件的会员号码缺少当前规范化规则可识别的国家区号前缀，二维码接口按预期 404。影响：该会员名片不显示 WhatsApp 二维码。涉及 `members.contact.phone`，建议 P2；完成标准：由会员 / 有权限管理员确认正确号码及国家区号并更新后，复查二维码加载与目标一致；当前仅获检查授权，未自动补区号或修改生产资料。

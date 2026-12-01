@@ -72,6 +72,7 @@ export class ZoomBookingService {
 
     const docData = {
       memberId: member.id,
+      createdByMemberId: member.id,
       memberName: member.name,
       memberEmail: member.email,
       topic: input.topic,

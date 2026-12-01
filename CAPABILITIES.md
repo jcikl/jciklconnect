@@ -477,7 +477,7 @@
 | `flagshipProjectsService.ts` | 156 | 3 | ⚠️ 無說明 | FLAGSHIP_PROJECTS |
 | `projectReportService.ts` | 775 | 3 | Project Report Service - Generates automated project reports | TEMPLATES |
 | `projectsService.ts` | 823 | 21 | Projects Service - CRUD Operations | ACTIVITY_PLANS, MEMBERS, POINTS, PROJECTS, PROJECT_REPORTS, PROJECT_TRANSACTIONS … |
-| `zoomBookingService.ts` | 210 | 1 | ⚠️ 無說明 | ZOOM_BOOKINGS |
+| `zoomBookingService.ts` | 211 | 1 | ⚠️ 無說明 | ZOOM_BOOKINGS |
 
 <details><summary><code>services/activityPlansService.ts</code> — 11 個方法</summary>
 
@@ -629,12 +629,12 @@
 | 方法 | 行 | 說明 |
 |---|---|---|
 | `createBooking` | 34 |  |
-| `updateBooking` | 94 |  |
-| `cancelBooking` | 151 |  |
-| `getMyBookings` | 165 |  |
-| `getAllBookings` | 175 |  |
-| `subscribeToAllBookings` | 183 |  |
-| `syncExistingMeetings` | 200 |  |
+| `updateBooking` | 95 |  |
+| `cancelBooking` | 152 |  |
+| `getMyBookings` | 166 |  |
+| `getAllBookings` | 176 |  |
+| `subscribeToAllBookings` | 184 |  |
+| `syncExistingMeetings` | 201 |  |
 
 </details>
 

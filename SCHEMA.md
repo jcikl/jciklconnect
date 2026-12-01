@@ -576,6 +576,7 @@
 |--------|------|:----:|------------|----|----|
 | id | string | ✓ | Firestore doc ID；新建、同步和 webhook 记录使用 Zoom meeting ID | 系统: Firestore doc id；Zoom meeting ID | 预约查询、更新与 webhook 去重 |
 | memberId | string | ✓ | `zoom-host:{hostId}` 表示 Zoom 外部创建且未匹配会员 | 系统: 当前 `members.id`；Zoom webhook 以 `host_email` 查会员，未匹配时生成系统归属 | 关联 `members/{memberId}`（匹配时）；个人预约查询与 Board 管理 |
+| createdByMemberId | string | — | 新建会议的不可变创建者；不能由 Flow payload 指定 | 系统: `ZoomBookingService.createBooking()`（当前登录会员）；`whatsapp-flow-data`（已签名 Flow token） | WhatsApp `/zoom` 更新 / 取消时的服务器所有权复核 |
 | memberName | string | ✓ | 未匹配时为 `Zoom external host` | 系统: 从当前会员资料 `members.general.name` 传入；Zoom webhook 匹配会员或系统回退 | 预约列表展示 |
 | memberEmail | string | ✓ | 未匹配时为 Zoom host email（可为空） | 系统: 从当前会员资料 `members.contact.email` 传入；Zoom webhook `host_email` | Zoom 通知/预约展示 |
 | topic | string | ✓ | | 角色: 会员；系统: 预约表单 | Zoom 会议主题 |
@@ -586,10 +587,36 @@
 | zoomPassword | string | ✓ | | 系统: Zoom API 创建会议返回 | 会议加入凭证 |
 | status | enum | ✓ | `confirmed` \| `cancelled` | 系统: 创建成功为 `confirmed`；取消预约更新为 `cancelled` | 预约状态展示与可用性判断 |
 | createdAt | string | ✓ | 改期会保留旧记录为 `cancelled` 并为新 Zoom meeting 建立新记录 | 系统: 创建预约时生成 | 预约历史排序与审计 |
-| source | enum | — | `zoom-webhook`（实时事件）\| `zoom-sync`（历史同步）；缺省为系统内既有创建 | 系统: 已验签 Zoom `meeting.created` webhook；Board 手动同步 | 列表来源标记与审计 |
+| source | enum | — | `zoom-webhook`（实时事件）\| `zoom-sync`（历史同步）\| `whatsapp-flow`；缺省为系统内既有创建 | 系统: 已验签 Zoom `meeting.created` webhook；Board 手动同步；已验证 WhatsApp Flow | 列表来源标记与审计 |
 | zoomHostId | string | — | Zoom host user ID | 系统: 已验签 Zoom `meeting.created` webhook | 未匹配主持人的可追溯系统归属 |
 | zoomHostEmail | string | — | 规范化的 Zoom host email；可能为空 | 系统: 已验签 Zoom `meeting.created` webhook | 会员匹配审计与问题排查 |
 | lastSyncedAt | string | — | ISO 8601 | 系统: Board 发起的 Zoom 历史同步 | 同步审计与故障排查 |
+| updatedAt / updatedVia / cancelledAt / cancelledVia | string | — | WhatsApp Flow 写入时的 ISO 时间与来源标记 | 系统: `whatsapp-flow-data`，仅在服务器重新验证会议创建人后写入 | 预约操作审计 |
+
+---
+
+## `whatsappCommandAudit`
+> **TS Interface:** 无（仅服务端审计） | **Doc ID:** 自动生成
+
+| 字段路径 | 类型 | 必填 | 枚举值 / 说明 | 来 | 往 |
+|--------|------|:----:|------------|----|----|
+| memberId | string | ✓ | 已验证的会员 ID，不接受 WhatsApp payload 指定 | 系统: Whapi 来电号码匹配 `members.contact.phone` 后写入 | 按会员排查 WhatsApp 指令结果 |
+| command | string | ✓ | `/zoom` \| `/profile` \| `/event` | 系统: allow-list 指令路由 | 操作审计 |
+| outcome | string | ✓ | `flow_sent`、`delivery_failed`、`created`、`updated`、`cancelled`、`personal_updated`、`business_updated`、`results_n` | 系统: Whapi/YCloud/Flow 服务端处理结果 | 失败监测和审计 |
+| requestId | string | — | 提供商不透明消息 ID；不存正文、电话号码或 token | 系统: Whapi inbound message id | webhook 幂等和故障定位 |
+| createdAt | string | ✓ | ISO 8601 | 系统: server timestamp | 审计排序 |
+
+---
+
+## `whatsappFlowSessions`
+> **TS Interface:** 无（仅服务端短期幂等记录） | **Doc ID:** 已签名 Flow token nonce + allow-list action
+
+| 字段路径 | 类型 | 必填 | 枚举值 / 说明 | 来 | 往 |
+|--------|------|:----:|------------|----|----|
+| memberId / flowKey / action | string | ✓ | 从已验证 Flow token 与 allow-list action 派生；不接受客户端指定 | 系统: `whatsapp-flow-data` / `whatsapp-flow-response` | 重试去重与受限故障诊断 |
+| status | enum | ✓ | `processing` \| `completed` \| `failed` | 系统: Flow action 预留、完成或失败时更新 | 阻止同一 Flow 重新创建 Zoom 会议 |
+| result | map | — | 最小化操作结果；不写入电话、Flow token 或提交正文 | 系统: 成功 action 返回值 | 已完成重试返回同一结果 |
+| createdAt / completedAt / failedAt | string | ✓ / — | ISO 8601 | 系统: Flow action | 诊断与保留策略 |
 
 ---
 
