@@ -19,6 +19,7 @@ Set these in Netlify's server-side environment only. Never create `VITE_*` versi
 | `FIREBASE_ADMIN_PROJECT_ID` / `FIREBASE_ADMIN_CLIENT_EMAIL` / `FIREBASE_ADMIN_PRIVATE_KEY` | Yes | Existing Admin SDK credentials. |
 | `WHAPI_WEBHOOK_SECRET` | Yes | HMAC secret configured at the Whapi webhook endpoint. |
 | `WHATSAPP_FLOW_TOKEN_SECRET` | Yes | Random server-only secret used to bind Flow sessions to a verified member. |
+| `WHATSAPP_FLOW_PRIVATE_KEY` | Yes for a Meta-hosted Flow endpoint | Private PEM matching the public key uploaded in WhatsApp Manager. Store escaped newlines as `\n`; never expose this value to the browser or source control. |
 | `YCLOUD_API_KEY` | Yes | YCloud server API key. |
 | `YCLOUD_WHATSAPP_FROM` | Yes | YCloud business sender phone in E.164 format. |
 | `YCLOUD_WEBHOOK_SECRET` | Optional | HMAC secret for the optional final-response webhook. |
@@ -33,9 +34,10 @@ Set these in Netlify's server-side environment only. Never create `VITE_*` versi
 
 1. Create each Flow as a draft in YCloud with `publish: false`, its endpoint URI set to `whatsapp-flow-data`, and the screens from [the Flow draft](whatsapp-ycloud-flow-drafts.md).
    Import the matching JSON from [`ycloud-flow-json/`](ycloud-flow-json/) (`zoom-booking.json`, `profile.json`, or `event-search.json`).
-2. Use the YCloud preview / test recipient to confirm `ping`, `INIT`, back navigation and error state.
-3. Publish the Flow only after test messages confirm the token and endpoint setup.
-4. Set the returned Flow IDs in Netlify environment variables, deploy, then send `/zoom`, `/profile` and `/event` from a test member number.
+2. For a Meta-hosted endpoint, upload the matching public key in WhatsApp Manager and set `WHATSAPP_FLOW_PRIVATE_KEY` in Netlify. The endpoint decrypts each request and returns an AES-GCM, Base64-encoded response using the inverted request IV.
+3. Use the YCloud preview / test recipient to confirm `ping`, `INIT`, back navigation and error state.
+4. Publish the Flow only after test messages confirm the token and endpoint setup.
+5. Set the returned Flow IDs in Netlify environment variables, deploy, then send `/zoom`, `/profile` and `/event` from a test member number.
 
 The Flow endpoint response target is under 15 seconds; it performs only a bounded member lookup, one action and a minimal audit write. Error logs intentionally omit message body, phone number, provider request body and secrets.
 
