@@ -57,6 +57,14 @@ export function verifyWebhookHmac(secret, rawBody, suppliedSignature) {
   return expectedBuffer.length === providedBuffer.length && timingSafeEqual(expectedBuffer, providedBuffer);
 }
 
+/** Whapi supports a channel-level shared secret in X-Whapi-Secret. */
+export function verifyWebhookSharedSecret(secret, suppliedSecret) {
+  if (!secret || !suppliedSecret) return false;
+  const expectedBuffer = Buffer.from(secret, 'utf8');
+  const providedBuffer = Buffer.from(suppliedSecret.trim(), 'utf8');
+  return expectedBuffer.length === providedBuffer.length && timingSafeEqual(expectedBuffer, providedBuffer);
+}
+
 export function createFlowToken({ memberId, phone, flowKey, secret, expiresInSeconds = 900 }) {
   if (!FLOW_KEYS.has(flowKey)) throw new Error('Unsupported Flow');
   if (!secret) throw new Error('Flow token secret is not configured');

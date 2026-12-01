@@ -1,5 +1,5 @@
 import { db, hasAdminCredentials } from '../lib/firebaseAdmin.mjs';
-import { createFlowToken, extractWhapiCommand, findActiveMemberByWhatsAppPhone, sendYCloudFlow, verifyWebhookHmac, writeCommandAudit } from '../lib/whatsappAutomation.mjs';
+import { createFlowToken, extractWhapiCommand, findActiveMemberByWhatsAppPhone, sendYCloudFlow, verifyWebhookHmac, verifyWebhookSharedSecret, writeCommandAudit } from '../lib/whatsappAutomation.mjs';
 
 const FLOW_FOR_COMMAND = { '/zoom': 'zoom-create-v1', '/profile': 'profile-entry-v1', '/event': 'event-search-v1' };
 
@@ -9,7 +9,15 @@ export default async req => {
   const rawBody = await req.text();
   const secret = process.env.WHAPI_WEBHOOK_SECRET;
   const signature = req.headers.get('x-whapi-signature') ?? req.headers.get('x-webhook-signature') ?? '';
-  if (!verifyWebhookHmac(secret, rawBody, signature)) return new Response('Unauthorized', { status: 401 });
+  const sharedSecret = req.headers.get('x-whapi-secret') ?? '';
+  const hmacValid = verifyWebhookHmac(secret, rawBody, signature);
+  const sharedSecretValid = verifyWebhookSharedSecret(secret, sharedSecret);
+  if (!hmacValid && !sharedSecretValid) {
+    console.warn('[whatsapp-command-webhook] unauthorized webhook', {
+      authMode: signature ? 'invalid-hmac' : sharedSecret ? 'invalid-shared-secret' : 'missing',
+    });
+    return new Response('Unauthorized', { status: 401 });
+  }
   let body;
   try { body = JSON.parse(rawBody); } catch { return new Response('Invalid JSON', { status: 400 }); }
   const inbound = extractWhapiCommand(body);

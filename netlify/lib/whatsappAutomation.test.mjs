@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createHmac } from 'node:crypto';
-import { businessProfileUpdates, createFlowToken, extractWhapiCommand, normalizeWhatsAppPhone, personalProfileUpdates, validateZoomInput, verifyFlowToken, verifyWebhookHmac } from './whatsappAutomation.mjs';
+import { businessProfileUpdates, createFlowToken, extractWhapiCommand, normalizeWhatsAppPhone, personalProfileUpdates, validateZoomInput, verifyFlowToken, verifyWebhookHmac, verifyWebhookSharedSecret } from './whatsappAutomation.mjs';
 
 test('normalizes supported Malaysian WhatsApp phone formats', () => {
   assert.equal(normalizeWhatsAppPhone('012-345 6789'), '+60123456789');
@@ -25,6 +25,12 @@ test('validates webhook HMAC without accepting a malformed signature', () => {
   const signature = createHmac('sha256', 'secret').update(body).digest('hex');
   assert.equal(verifyWebhookHmac('secret', body, `sha256=${signature}`), true);
   assert.equal(verifyWebhookHmac('secret', body, 'bad'), false);
+});
+
+test('validates a Whapi shared webhook secret with a constant-time comparison', () => {
+  assert.equal(verifyWebhookSharedSecret('secret', 'secret'), true);
+  assert.equal(verifyWebhookSharedSecret('secret', 'wrong-secret'), false);
+  assert.equal(verifyWebhookSharedSecret('secret', ''), false);
 });
 
 test('personal and business profile updates expose only explicit allow-lists', () => {
