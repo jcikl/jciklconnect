@@ -1,4 +1,6 @@
 import { applyMemberUpdates, buildMemberCard, shouldHaveCard } from '../../utils/memberCard.mjs';
+import { normalizeIdealReferrals } from '../../utils/idealReferrals.mjs';
+import { getLiveOffers, todayIso } from '../../utils/specialOffers.mjs';
 import {
   businessProfileUpdates, cancelZoomMeeting, createZoomMeeting, personalProfileUpdates,
   sendYCloudMessage, updateZoomMeeting, validateZoomInput, writeCommandAudit,
@@ -12,6 +14,85 @@ function memberName(member) {
 
 function memberEmail(member) {
   return typeof member?.contact?.email === 'string' ? member.contact.email : typeof member?.email === 'string' ? member.email : '';
+}
+
+function personalSummary(member) {
+  const general = member?.general ?? {};
+  const contact = member?.contact ?? {};
+  const idNumber = typeof general.idNumber === 'string' ? general.idNumber.trim() : '';
+  const maskedIdNumber = idNumber.length > 4 ? `${'*'.repeat(Math.max(0, idNumber.length - 4))}${idNumber.slice(-4)}` : idNumber || 'Not set';
+  return [
+    `**Full name:** ${general.fullName || general.name || member?.name || 'Not set'}`,
+    `**NRIC:** ${maskedIdNumber}`,
+    `**Birth date:** ${general.dob || 'Not set'}`,
+    `**Nationality:** ${general.nationality || 'Not set'}`,
+    `**Birth place:** ${general.birthPlace || 'Not set'}`,
+    `**Gender:** ${general.gender || 'Not set'}`,
+    `**Ethnicity:** ${general.ethnicity || 'Not set'}`,
+    `**Introducer:** ${general.introducer || member?.introducer || 'Not set'}`,
+    `**English name:** ${general.englishName || 'Not set'}`,
+    `**Mobile:** ${contact.phone || 'Not set'}`,
+    `**Address:** ${contact.address || 'Not set'}`,
+  ].join('\n');
+}
+
+function businessSummary(member) {
+  const business = member?.business ?? {};
+  const offers = getLiveOffers(member, todayIso());
+  const list = value => Array.isArray(value) && value.length ? value.join(', ') : 'Not set';
+  return [
+    '**Business Connect preview (current)**',
+    `**Owner:** ${memberName(member)}`,
+    `**Profile photo:** ${member?.general?.avatarUrl ? 'Available' : 'Not set'}`,
+    `**Public listing:** ${member?.privacy?.shareCardInternationally === true ? 'Visible' : 'Hidden'}`,
+    `**Company:** ${business.companyName || 'Not set'}`,
+    `**Position:** ${business.departmentAndPosition || business.position || 'Not set'}`,
+    `**Management level:** ${business.levelOfManagement || 'Not set'}`,
+    `**Industry:** ${business.industry || 'Not set'}`,
+    `**Website:** ${business.companyWebsite || 'Not set'}`,
+    `**Logo:** ${business.companyLogoUrl ? 'Available' : 'Not set'}`,
+    `**Categories:** ${list(business.businessCategory)}`,
+    `**Products & services:** ${list(business.productsAndServices)}`,
+    `**Referral industries:** ${list(String(member?.idealReferralIndustry ?? '').split('||').filter(Boolean))}`,
+    `**Referral types:** ${list(normalizeIdealReferrals(business.idealReferralTypes))}`,
+    `**International business:** ${business.acceptInternationalBusiness || 'Not set'}`,
+    `**Live offers:** ${offers.length ? offers.map(offer => offer.description).join('; ') : 'None'}`,
+  ].join('\n');
+}
+
+/**
+ * Mirrors the public listing fields read by business-connect.html. The member
+ * document is committed first; this is its post-write projection.
+ */
+async function syncPublicBusinessListing(db, memberId, member) {
+  const business = member?.business ?? {};
+  const listingRef = db.collection('publicBusinessListings').doc(memberId);
+  if (member?.privacy?.shareCardInternationally !== true || !String(business.companyName ?? '').trim()) {
+    await listingRef.delete();
+    return;
+  }
+  const offer = getLiveOffers(member, todayIso())[0];
+  await listingRef.set({
+    memberId,
+    ownerName: memberName(member),
+    avatarUrl: member.general?.avatarUrl ?? '',
+    companyName: business.companyName,
+    industry: business.industry ?? 'Other',
+    description: business.companyDescription ?? business.introduction ?? '',
+    website: business.companyWebsite ?? '',
+    offer: offer?.description ?? '',
+    offerTerms: offer?.terms ?? '',
+    offerExpiry: offer?.expiryDate ?? '',
+    logo: business.companyLogoUrl ?? '',
+    businessCategory: Array.isArray(business.businessCategory) ? business.businessCategory.join(', ') : '',
+    acceptsInternationalBusiness: business.acceptInternationalBusiness ?? 'No',
+    idealReferralTypes: normalizeIdealReferrals(business.idealReferralTypes),
+    productsAndServices: Array.isArray(business.productsAndServices) ? business.productsAndServices : [],
+    levelOfManagement: business.levelOfManagement ?? '',
+    departmentAndPosition: business.departmentAndPosition ?? business.position ?? '',
+    interestedIndustries: String(member?.idealReferralIndustry ?? '').split('||').filter(Boolean),
+    updatedAt: new Date().toISOString(),
+  }, { merge: true });
 }
 
 async function requireMember(db, memberId) {
@@ -106,6 +187,7 @@ export async function executeFlowAction({ db, memberId, phone, flowKey, action, 
     // No public identity, sharing or role fields are accepted from the Flow payload.
     const after = applyMemberUpdates(member, updates);
     if (shouldHaveCard(after)) await db.collection('memberCards').doc(memberId).set(buildMemberCard(after), { merge: true });
+    await syncPublicBusinessListing(db, memberId, after);
     await writeCommandAudit(db, { memberId, command: '/profile', outcome: 'business_updated' });
     return { type: 'profile', message: 'Your business profile was updated and will be reflected in Business Connect shortly.' };
   }
@@ -133,12 +215,33 @@ export async function getFlowData({ db, token, flowToken, action, screen, data }
       const bookings = await db.collection('zoomBookings').where('createdByMemberId', '==', token.memberId).where('status', '==', 'confirmed').limit(25).get();
       return { screen: 'WELCOME', data: { member_name: memberName(member), duration_options: [30, 45, 60, 90, 120], meetings: bookings.docs.map(doc => ({ id: doc.id, title: doc.data().topic, description: doc.data().startTime })) } };
     }
-    if (token.flowKey === 'profile-entry-v1') return { screen: 'WELCOME', data: { member_name: memberName(member), profile_options: ['personal', 'business'] } };
+    if (token.flowKey === 'profile-entry-v1') {
+      return {
+        screen: 'WELCOME',
+        data: {
+          member_name: memberName(member), profile_options: ['personal', 'business'],
+          personal_info: personalSummary(member), business_info: businessSummary(member),
+          englishName: member.general?.englishName ?? '', phone: member.contact?.phone ?? '', address: member.contact?.address ?? '',
+          bio: member.others?.bio ?? '', hobbies: member.others?.hobbies ?? [], skills: member.skills ?? [],
+          cutStyle: member.others?.cutStyle ? [member.others.cutStyle] : [], tshirtSize: member.others?.tshirtSize ?? '',
+          jacketSize: member.others?.jacketSize ?? '', embroideredName: member.others?.embroideredName ?? '',
+          companyName: member.business?.companyName ?? '', positionTitle: member.business?.position ?? '', website: member.business?.companyWebsite ?? '',
+          departmentAndPosition: member.business?.departmentAndPosition ?? '', levelOfManagement: member.business?.levelOfManagement ?? '',
+          industry: member.business?.industry ?? '', companyDescription: member.business?.companyDescription ?? member.business?.introduction ?? '', companyLogoUrl: member.business?.companyLogoUrl ?? '',
+          businessCategories: Array.isArray(member.business?.businessCategory) ? member.business.businessCategory.join('\n') : '',
+          productsAndServices: Array.isArray(member.business?.productsAndServices) ? member.business.productsAndServices.join('\n') : '',
+          idealReferralIndustries: String(member.idealReferralIndustry ?? '').split('||').filter(Boolean).join('\n'),
+          idealReferralTypes: normalizeIdealReferrals(member.business?.idealReferralTypes).join('\n'),
+          openToInternationalBusiness: member.business?.acceptInternationalBusiness === 'Yes' ? 'yes' : member.business?.acceptInternationalBusiness === 'Willing to Explore' ? 'explore' : 'no',
+          businessConnectInfo: businessSummary(member), specialOffersInfo: getLiveOffers(member, todayIso()).length ? getLiveOffers(member, todayIso()).map(offer => `• ${offer.description}${offer.terms ? ` — ${offer.terms}` : ''}`).join('\n') : 'No live offers',
+        },
+      };
+    }
     if (token.flowKey === 'profile-personal-v1') return { screen: 'WELCOME', data: { englishName: member.general?.englishName ?? '', phone: member.contact?.phone ?? '', address: member.contact?.address ?? '', bio: member.others?.bio ?? '', hobbies: member.others?.hobbies ?? [], skills: member.skills ?? [] } };
     if (token.flowKey === 'profile-business-v1') return { screen: 'WELCOME', data: { companyName: member.business?.companyName ?? '', website: member.business?.companyWebsite ?? '', industry: member.business?.industry ?? '', companyDescription: member.business?.companyDescription ?? '', openToInternationalBusiness: Boolean(member.acceptInternationalBusiness) } };
     return { screen: 'WELCOME', data: {} };
   }
-  if (action === 'data_exchange' && screen === 'COMPLETE') {
+  if (action === 'data_exchange' && typeof data?.operation === 'string') {
     const result = await executeFlowAction({ db, memberId: token.memberId, phone: token.phone, flowKey: token.flowKey, action: data?.operation, payload: data, sessionNonce: token.nonce });
     return { screen: 'SUCCESS', data: { extension_message_response: { params: { flow_token: flowToken, result: result.message, join_url: result.joinUrl ?? '' } } } };
   }

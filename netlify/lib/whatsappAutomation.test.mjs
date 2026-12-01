@@ -28,10 +28,21 @@ test('validates webhook HMAC without accepting a malformed signature', () => {
 });
 
 test('personal and business profile updates expose only explicit allow-lists', () => {
-  const personal = personalProfileUpdates({ englishName: 'Member', phone: '0123456789', role: 'SUPER_ADMIN', bio: 'Hello' });
-  assert.deepEqual(personal, { 'general.englishName': 'Member', 'contact.phone': '+60123456789', 'others.bio': 'Hello' });
-  const business = businessProfileUpdates({ companyName: 'JCI KL', website: 'https://jcikl.cc', role: 'SUPER_ADMIN', openToInternationalBusiness: true });
-  assert.deepEqual(business, { 'business.companyName': 'JCI KL', 'business.companyWebsite': 'https://jcikl.cc', acceptInternationalBusiness: true });
+  const personal = personalProfileUpdates({ englishName: 'Member', phone: '0123456789', role: 'SUPER_ADMIN', bio: 'Hello', cutStyle: ['Male'], tshirtSize: 'L', jacketSize: 'invalid', embroideredName: 'JCI Member' });
+  assert.deepEqual(personal, { 'general.englishName': 'Member', 'contact.phone': '+60123456789', 'others.bio': 'Hello', 'others.cutStyle': 'Male', 'others.tshirtSize': 'L', 'others.embroideredName': 'JCI Member' });
+  const business = businessProfileUpdates({
+    companyName: 'JCI KL', website: 'https://jcikl.cc', role: 'SUPER_ADMIN', openToInternationalBusiness: 'explore',
+    departmentAndPosition: '4HR Manager', levelOfManagement: 'Middle', companyLogoUrl: 'https://cdn.example/logo.png',
+    businessCategories: 'Service Provider\nRetailer', productsAndServices: 'Consulting\nTraining',
+    idealReferralIndustries: 'Travel & Tourism', idealReferralTypes: 'Investors',
+  });
+  assert.deepEqual(business, {
+    'business.companyName': 'JCI KL', 'business.companyWebsite': 'https://jcikl.cc',
+    'business.departmentAndPosition': '4HR Manager', 'business.levelOfManagement': 'Middle',
+    'business.companyLogoUrl': 'https://cdn.example/logo.png', 'business.businessCategory': ['Service Provider', 'Retailer'],
+    'business.productsAndServices': ['Consulting', 'Training'], idealReferralIndustry: 'Travel & Tourism',
+    'business.idealReferralTypes': ['Investors'], 'business.acceptInternationalBusiness': 'Willing to Explore',
+  });
 });
 
 test('requires a future Zoom slot and an allow-listed duration', () => {

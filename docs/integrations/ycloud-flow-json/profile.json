@@ -1,0 +1,138 @@
+{
+  "version": "7.3",
+  "data_api_version": "3.0",
+  "routing_model": {
+    "WELCOME": ["PERSONAL", "BUSINESS"],
+    "PERSONAL": ["RESULT"],
+    "BUSINESS": ["RESULT"],
+    "RESULT": []
+  },
+  "screens": [
+    {
+      "id": "WELCOME",
+      "title": "My profile",
+      "data": {
+        "member_name": { "type": "string", "__example__": "JCI KL Member" },
+        "personal_info": { "type": "string", "__example__": "**English name:** Jane Tan\n**Mobile:** +60123456789\n**Address:** Kuala Lumpur" },
+        "business_info": { "type": "string", "__example__": "**Company:** Example Sdn Bhd\n**Position:** Director\n**Industry:** Marketing\n**Website:** https://example.com" },
+        "englishName": { "type": "string", "__example__": "Jane Tan" },
+        "phone": { "type": "string", "__example__": "+60123456789" },
+        "address": { "type": "string", "__example__": "Kuala Lumpur" },
+        "bio": { "type": "string", "__example__": "JCI member" },
+        "hobbies": { "type": "array", "items": { "type": "string" }, "__example__": [] },
+        "skills": { "type": "array", "items": { "type": "string" }, "__example__": [] },
+        "cutStyle": { "type": "array", "items": { "type": "string" }, "__example__": ["Male"] },
+        "tshirtSize": { "type": "string", "__example__": "L" },
+        "jacketSize": { "type": "string", "__example__": "L" },
+        "embroideredName": { "type": "string", "__example__": "Jane Tan" },
+        "companyName": { "type": "string", "__example__": "Example Sdn Bhd" },
+        "positionTitle": { "type": "string", "__example__": "Director" },
+        "departmentAndPosition": { "type": "string", "__example__": "Business Development Director" },
+        "levelOfManagement": { "type": "string", "__example__": "Top" },
+        "website": { "type": "string", "__example__": "https://example.com" },
+        "companyLogoUrl": { "type": "string", "__example__": "https://example.com/logo.png" },
+        "industry": { "type": "string", "__example__": "Marketing" },
+        "companyDescription": { "type": "string", "__example__": "Company description" },
+        "businessCategories": { "type": "string", "__example__": "Service Provider\nRetailer" },
+        "productsAndServices": { "type": "string", "__example__": "Consulting\nTraining" },
+        "idealReferralIndustries": { "type": "string", "__example__": "Travel & Tourism" },
+        "idealReferralTypes": { "type": "string", "__example__": "Investors" },
+        "businessConnectInfo": { "type": "string", "__example__": "**Business Connect preview (current)**\n**Owner:** Jane Tan" },
+        "specialOffersInfo": { "type": "string", "__example__": "No live offers" },
+        "openToInternationalBusiness": { "type": "string", "__example__": "no" }
+      },
+      "layout": {
+        "type": "SingleColumnLayout",
+        "children": [
+          { "type": "TextHeading", "text": "Update your profile" },
+          { "type": "TextBody", "text": "Hi ${data.member_name}. Choose the details you want to update." },
+          { "type": "EmbeddedLink", "text": "Personal details", "on-click-action": { "name": "navigate", "next": { "type": "screen", "name": "PERSONAL" }, "payload": { "personal_info": "${data.personal_info}", "englishName": "${data.englishName}", "phone": "${data.phone}", "address": "${data.address}", "bio": "${data.bio}", "hobbies": "${data.hobbies}", "skills": "${data.skills}", "cutStyle": "${data.cutStyle}", "tshirtSize": "${data.tshirtSize}", "jacketSize": "${data.jacketSize}", "embroideredName": "${data.embroideredName}" } } },
+          { "type": "EmbeddedLink", "text": "Business details", "on-click-action": { "name": "navigate", "next": { "type": "screen", "name": "BUSINESS" }, "payload": { "business_info": "${data.business_info}", "businessConnectInfo": "${data.businessConnectInfo}", "specialOffersInfo": "${data.specialOffersInfo}", "companyName": "${data.companyName}", "positionTitle": "${data.positionTitle}", "departmentAndPosition": "${data.departmentAndPosition}", "levelOfManagement": "${data.levelOfManagement}", "website": "${data.website}", "companyLogoUrl": "${data.companyLogoUrl}", "industry": "${data.industry}", "companyDescription": "${data.companyDescription}", "businessCategories": "${data.businessCategories}", "productsAndServices": "${data.productsAndServices}", "idealReferralIndustries": "${data.idealReferralIndustries}", "idealReferralTypes": "${data.idealReferralTypes}", "openToInternationalBusiness": "${data.openToInternationalBusiness}" } } },
+          { "type": "TextCaption", "text": "Membership, role, NRIC, birth date, dues and privacy settings cannot be changed here." }
+        ]
+      }
+    },
+    {
+      "id": "PERSONAL",
+      "title": "Personal details",
+      "data": {
+        "personal_info": { "type": "string", "__example__": "**English name:** Jane Tan\n**Mobile:** +60123456789\n**Address:** Kuala Lumpur" },
+        "englishName": { "type": "string", "__example__": "Jane Tan" }, "phone": { "type": "string", "__example__": "+60123456789" },
+        "address": { "type": "string", "__example__": "Kuala Lumpur" }, "bio": { "type": "string", "__example__": "JCI member" },
+        "hobbies": { "type": "array", "items": { "type": "string" }, "__example__": [] }, "skills": { "type": "array", "items": { "type": "string" }, "__example__": [] },
+        "cutStyle": { "type": "array", "items": { "type": "string" }, "__example__": ["Male"] }, "tshirtSize": { "type": "string", "__example__": "L" },
+        "jacketSize": { "type": "string", "__example__": "L" }, "embroideredName": { "type": "string", "__example__": "Jane Tan" }
+      },
+      "layout": {
+        "type": "SingleColumnLayout",
+        "children": [
+          { "type": "TextSubheading", "text": "Personal summary" },
+          { "type": "TextBody", "markdown": true, "text": "${data.personal_info}" },
+          { "type": "TextSubheading", "text": "Maintain your details" },
+          { "type": "TextInput", "name": "englishName", "label": "English name", "input-type": "text", "init-value": "${data.englishName}", "label-variant": "large" },
+          { "type": "TextInput", "name": "phone", "label": "WhatsApp phone", "input-type": "phone", "init-value": "${data.phone}", "helper-text": "Use +60123456789", "label-variant": "large" },
+          { "type": "TextArea", "name": "address", "label": "Address", "init-value": "${data.address}", "label-variant": "large" },
+          { "type": "TextArea", "name": "bio", "label": "Personal biography", "init-value": "${data.bio}", "label-variant": "large" },
+          { "type": "ChipsSelector", "name": "hobbies", "label": "Hobbies", "init-value": "${data.hobbies}", "max-selected-items": 6, "data-source": [ { "id": "Basketball", "title": "Basketball" }, { "id": "Hiking", "title": "Hiking" }, { "id": "Travel", "title": "Travel" }, { "id": "Music", "title": "Music" }, { "id": "Reading", "title": "Reading" }, { "id": "Fitness", "title": "Fitness" } ] },
+          { "type": "ChipsSelector", "name": "skills", "label": "Skills", "init-value": "${data.skills}", "max-selected-items": 6, "data-source": [ { "id": "Marketing", "title": "Marketing" }, { "id": "Sales", "title": "Sales" }, { "id": "Finance", "title": "Finance" }, { "id": "Design", "title": "Design" }, { "id": "Technology", "title": "Technology" }, { "id": "Public speaking", "title": "Public speaking" } ] },
+          { "type": "TextSubheading", "text": "Apparel details" },
+          { "type": "ChipsSelector", "name": "cutStyle", "label": "Cut style", "init-value": "${data.cutStyle}", "max-selected-items": 1, "data-source": [ { "id": "Male", "title": "Male" }, { "id": "Female", "title": "Female" } ] },
+          { "type": "Dropdown", "name": "tshirtSize", "label": "T-shirt size", "init-value": "${data.tshirtSize}", "data-source": [ { "id": "XS", "title": "XS" }, { "id": "S", "title": "S" }, { "id": "M", "title": "M" }, { "id": "L", "title": "L" }, { "id": "XL", "title": "XL" }, { "id": "2XL", "title": "2XL" }, { "id": "3XL", "title": "3XL" }, { "id": "4XL", "title": "4XL" }, { "id": "5XL", "title": "5XL" } ] },
+          { "type": "Dropdown", "name": "jacketSize", "label": "Jacket size", "init-value": "${data.jacketSize}", "data-source": [ { "id": "XS", "title": "XS" }, { "id": "S", "title": "S" }, { "id": "M", "title": "M" }, { "id": "L", "title": "L" }, { "id": "XL", "title": "XL" }, { "id": "2XL", "title": "2XL" }, { "id": "3XL", "title": "3XL" }, { "id": "4XL", "title": "4XL" }, { "id": "5XL", "title": "5XL" } ] },
+          { "type": "TextInput", "name": "embroideredName", "label": "Embroidered name", "input-type": "text", "init-value": "${data.embroideredName}", "label-variant": "large" },
+          { "type": "Footer", "label": "Save profile", "on-click-action": { "name": "data_exchange", "payload": { "operation": "profile.personal", "englishName": "${form.englishName}", "phone": "${form.phone}", "address": "${form.address}", "bio": "${form.bio}", "hobbies": "${form.hobbies}", "skills": "${form.skills}", "cutStyle": "${form.cutStyle}", "tshirtSize": "${form.tshirtSize}", "jacketSize": "${form.jacketSize}", "embroideredName": "${form.embroideredName}" } } }
+        ]
+      }
+    },
+    {
+      "id": "BUSINESS",
+      "title": "Business details",
+      "data": {
+        "business_info": { "type": "string", "__example__": "**Company:** Example Sdn Bhd\n**Position:** Director\n**Industry:** Marketing\n**Website:** https://example.com" },
+        "businessConnectInfo": { "type": "string", "__example__": "**Business Connect preview (current)**\n**Owner:** Jane Tan" },
+        "specialOffersInfo": { "type": "string", "__example__": "No live offers" },
+        "companyName": { "type": "string", "__example__": "Example Sdn Bhd" }, "positionTitle": { "type": "string", "__example__": "Director" },
+        "departmentAndPosition": { "type": "string", "__example__": "Business Development Director" }, "levelOfManagement": { "type": "string", "__example__": "Top" },
+        "website": { "type": "string", "__example__": "https://example.com" }, "industry": { "type": "string", "__example__": "Marketing" },
+        "companyLogoUrl": { "type": "string", "__example__": "https://example.com/logo.png" },
+        "companyDescription": { "type": "string", "__example__": "Company description" }, "businessCategories": { "type": "string", "__example__": "Service Provider\nRetailer" },
+        "productsAndServices": { "type": "string", "__example__": "Consulting\nTraining" }, "idealReferralIndustries": { "type": "string", "__example__": "Travel & Tourism" },
+        "idealReferralTypes": { "type": "string", "__example__": "Investors" },
+        "openToInternationalBusiness": { "type": "string", "__example__": "no" }
+      },
+      "layout": {
+        "type": "SingleColumnLayout",
+        "children": [
+          { "type": "TextSubheading", "text": "Business Connect preview" },
+          { "type": "TextBody", "markdown": true, "text": "${data.businessConnectInfo}" },
+          { "type": "TextSubheading", "text": "Offers (read only)" },
+          { "type": "TextBody", "text": "${data.specialOffersInfo}" },
+          { "type": "TextCaption", "text": "Manage offer details in Benefits. Listing visibility and owner details are read only here." },
+          { "type": "TextSubheading", "text": "Maintain your details" },
+          { "type": "TextInput", "name": "companyName", "label": "Company", "input-type": "text", "init-value": "${data.companyName}", "label-variant": "large" },
+          { "type": "TextInput", "name": "positionTitle", "label": "Position", "input-type": "text", "init-value": "${data.positionTitle}", "label-variant": "large" },
+          { "type": "TextInput", "name": "departmentAndPosition", "label": "Department / position", "input-type": "text", "init-value": "${data.departmentAndPosition}", "label-variant": "large" },
+          { "type": "Dropdown", "name": "levelOfManagement", "label": "Management level", "init-value": "${data.levelOfManagement}", "data-source": [ { "id": "Top", "title": "Top" }, { "id": "Middle", "title": "Middle" }, { "id": "Frontline", "title": "Frontline" } ] },
+          { "type": "TextInput", "name": "website", "label": "Website", "input-type": "text", "init-value": "${data.website}", "helper-text": "Must begin https://", "label-variant": "large" },
+          { "type": "TextInput", "name": "companyLogoUrl", "label": "Company logo URL", "input-type": "text", "init-value": "${data.companyLogoUrl}", "helper-text": "Must begin https://", "label-variant": "large" },
+          { "type": "TextInput", "name": "industry", "label": "Industry", "input-type": "text", "init-value": "${data.industry}", "label-variant": "large" },
+          { "type": "TextArea", "name": "companyDescription", "label": "Business details", "init-value": "${data.companyDescription}", "label-variant": "large" },
+          { "type": "TextArea", "name": "businessCategories", "label": "Business categories", "init-value": "${data.businessCategories}", "helper-text": "One category per line", "label-variant": "large" },
+          { "type": "TextArea", "name": "productsAndServices", "label": "Products and services", "init-value": "${data.productsAndServices}", "helper-text": "One item per line", "label-variant": "large" },
+          { "type": "TextArea", "name": "idealReferralIndustries", "label": "Referral industries", "init-value": "${data.idealReferralIndustries}", "helper-text": "One industry per line", "label-variant": "large" },
+          { "type": "TextArea", "name": "idealReferralTypes", "label": "Referral types", "init-value": "${data.idealReferralTypes}", "helper-text": "One type per line", "label-variant": "large" },
+          { "type": "RadioButtonsGroup", "name": "openToInternationalBusiness", "label": "International?", "required": true, "init-value": "${data.openToInternationalBusiness}", "data-source": [ { "id": "yes", "title": "Yes" }, { "id": "explore", "title": "Explore" }, { "id": "no", "title": "No" } ] },
+          { "type": "Footer", "label": "Save business", "on-click-action": { "name": "data_exchange", "payload": { "operation": "profile.business", "companyName": "${form.companyName}", "positionTitle": "${form.positionTitle}", "departmentAndPosition": "${form.departmentAndPosition}", "levelOfManagement": "${form.levelOfManagement}", "website": "${form.website}", "companyLogoUrl": "${form.companyLogoUrl}", "industry": "${form.industry}", "companyDescription": "${form.companyDescription}", "businessCategories": "${form.businessCategories}", "productsAndServices": "${form.productsAndServices}", "idealReferralIndustries": "${form.idealReferralIndustries}", "idealReferralTypes": "${form.idealReferralTypes}", "openToInternationalBusiness": "${form.openToInternationalBusiness}" } } }
+        ]
+      }
+    },
+    {
+      "id": "RESULT",
+      "title": "Complete",
+      "terminal": true,
+      "success": true,
+      "data": {},
+      "layout": { "type": "SingleColumnLayout", "children": [ { "type": "TextHeading", "text": "Profile updated" }, { "type": "TextBody", "text": "Your permitted profile changes have been saved." }, { "type": "Footer", "label": "Done", "on-click-action": { "name": "complete", "payload": {} } } ] }
+    }
+  ]
+}

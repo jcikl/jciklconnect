@@ -1,0 +1,48 @@
+{
+  "version": "7.3",
+  "data_api_version": "3.0",
+  "routing_model": { "WELCOME": ["RESULT"], "RESULT": [] },
+  "screens": [
+    {
+      "id": "WELCOME",
+      "title": "Find JCI events",
+      "data": {
+        "member_name": { "type": "string", "__example__": "JCI KL Member" }
+      },
+      "layout": {
+        "type": "SingleColumnLayout",
+        "children": [
+          { "type": "TextHeading", "text": "Find active JCI events" },
+          { "type": "TextBody", "text": "Search current events and receive JCI Malaysia Roadmap registration links." },
+          {
+            "type": "Form",
+            "name": "event_form",
+            "children": [
+              { "type": "TextInput", "name": "keyword", "label": "Keyword (optional)", "input-type": "text", "helper-text": "Example: leadership, summit, academy", "label-variant": "large" },
+              {
+                "type": "Footer", "label": "Search events",
+                "on-click-action": { "name": "data_exchange", "payload": { "operation": "event.search", "keyword": "${form.keyword}" } }
+              }
+            ]
+          },
+          { "type": "TextCaption", "text": "Registration happens on JCI Malaysia Roadmap; this Flow does not register you directly." }
+        ]
+      }
+    },
+    {
+      "id": "RESULT",
+      "title": "Complete",
+      "terminal": true,
+      "success": true,
+      "data": {},
+      "layout": {
+        "type": "SingleColumnLayout",
+        "children": [
+          { "type": "TextHeading", "text": "Search complete" },
+          { "type": "TextBody", "text": "Matching event links were sent to this chat." },
+          { "type": "Footer", "label": "Done", "on-click-action": { "name": "complete", "payload": {} } }
+        ]
+      }
+    }
+  ]
+}

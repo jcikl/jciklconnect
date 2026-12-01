@@ -3,6 +3,8 @@ import { createHmac, timingSafeEqual, randomUUID } from 'node:crypto';
 const COMMANDS = new Set(['/zoom', '/profile', '/event']);
 const FLOW_KEYS = new Set(['zoom-create-v1', 'zoom-manage-v1', 'profile-entry-v1', 'profile-personal-v1', 'profile-business-v1', 'event-search-v1']);
 const DURATION_OPTIONS = new Set([30, 45, 60, 90, 120]);
+const APPAREL_CUT_STYLES = new Set(['Male', 'Female']);
+const APPAREL_SIZES = new Set(['XS', 'S', 'M', 'L', 'XL', '2XL', '3XL', '4XL', '5XL']);
 const MAX_TEXT = 600;
 
 function cleanText(value, max = MAX_TEXT) {
@@ -12,6 +14,13 @@ function cleanText(value, max = MAX_TEXT) {
 function cleanArray(value, maxItems = 12, maxItemLength = 100) {
   if (!Array.isArray(value)) return [];
   return [...new Set(value.map(item => cleanText(item, maxItemLength)).filter(Boolean))].slice(0, maxItems);
+}
+
+/** Flow text areas represent multi-value fields as one value per line. */
+function cleanLines(value, maxItems = 12, maxItemLength = 100) {
+  if (Array.isArray(value)) return cleanArray(value, maxItems, maxItemLength);
+  if (typeof value !== 'string') return [];
+  return cleanArray(value.split(/\r?\n/), maxItems, maxItemLength);
 }
 
 export function normalizeWhatsAppPhone(value) {
@@ -102,12 +111,20 @@ export function personalProfileUpdates(payload) {
   const bio = cleanText(payload?.bio, 1200);
   const hobbies = cleanArray(payload?.hobbies);
   const skills = cleanArray(payload?.skills);
+  const cutStyle = cleanArray(payload?.cutStyle, 1, 12)[0] ?? cleanText(payload?.cutStyle, 12);
+  const tshirtSize = cleanText(payload?.tshirtSize, 4);
+  const jacketSize = cleanText(payload?.jacketSize, 4);
+  const embroideredName = cleanText(payload?.embroideredName, 80);
   if (englishName) updates['general.englishName'] = englishName;
   if (phone) updates['contact.phone'] = phone;
   if (address) updates['contact.address'] = address;
   if (bio) updates['others.bio'] = bio;
   if (hobbies.length) updates['others.hobbies'] = hobbies;
   if (skills.length) updates.skills = skills;
+  if (APPAREL_CUT_STYLES.has(cutStyle)) updates['others.cutStyle'] = cutStyle;
+  if (APPAREL_SIZES.has(tshirtSize)) updates['others.tshirtSize'] = tshirtSize;
+  if (APPAREL_SIZES.has(jacketSize)) updates['others.jacketSize'] = jacketSize;
+  if (embroideredName) updates['others.embroideredName'] = embroideredName;
   return updates;
 }
 
@@ -115,7 +132,10 @@ export function businessProfileUpdates(payload) {
   const updates = {};
   const stringFields = [
     ['companyName', 'business.companyName', 160], ['positionTitle', 'business.position', 160],
+    ['departmentAndPosition', 'business.departmentAndPosition', 160],
+    ['levelOfManagement', 'business.levelOfManagement', 40],
     ['website', 'business.companyWebsite', 300], ['companyDescription', 'business.companyDescription', 1200],
+    ['companyLogoUrl', 'business.companyLogoUrl', 300],
     ['industry', 'business.industry', 160],
   ];
   for (const [input, path, limit] of stringFields) {
@@ -124,15 +144,20 @@ export function businessProfileUpdates(payload) {
   }
   const website = updates['business.companyWebsite'];
   if (website && !/^https:\/\/[^\s]+$/i.test(website)) delete updates['business.companyWebsite'];
-  const categories = cleanArray(payload?.businessCategories);
-  const products = cleanArray(payload?.productsAndServices, 20, 160);
-  const idealIndustries = cleanArray(payload?.idealReferralIndustries);
-  const idealTypes = cleanArray(payload?.idealReferralTypes);
+  const logoUrl = updates['business.companyLogoUrl'];
+  if (logoUrl && !/^https:\/\/[^\s]+$/i.test(logoUrl)) delete updates['business.companyLogoUrl'];
+  const categories = cleanLines(payload?.businessCategories, 12, 100);
+  const products = cleanLines(payload?.productsAndServices, 20, 160);
+  const idealIndustries = cleanLines(payload?.idealReferralIndustries, 26, 100);
+  const idealTypes = cleanLines(payload?.idealReferralTypes, 20, 100);
   if (categories.length) updates['business.businessCategory'] = categories;
   if (products.length) updates['business.productsAndServices'] = products;
   if (idealIndustries.length) updates.idealReferralIndustry = idealIndustries.join('||');
   if (idealTypes.length) updates['business.idealReferralTypes'] = idealTypes;
-  if (typeof payload?.openToInternationalBusiness === 'boolean') updates.acceptInternationalBusiness = payload.openToInternationalBusiness;
+  const international = cleanText(payload?.openToInternationalBusiness, 24);
+  if (international === 'yes') updates['business.acceptInternationalBusiness'] = 'Yes';
+  if (international === 'no') updates['business.acceptInternationalBusiness'] = 'No';
+  if (international === 'explore') updates['business.acceptInternationalBusiness'] = 'Willing to Explore';
   return updates;
 }
 

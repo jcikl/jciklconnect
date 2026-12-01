@@ -1,0 +1,221 @@
+{
+  "version": "7.3",
+  "data_api_version": "3.0",
+  "routing_model": {
+    "WELCOME": ["CREATE", "MANAGE"],
+    "MANAGE": ["UPDATE", "CANCEL"],
+    "CREATE": ["RESULT"],
+    "UPDATE": ["RESULT"],
+    "CANCEL": ["RESULT"],
+    "RESULT": []
+  },
+  "screens": [
+    {
+      "id": "WELCOME",
+      "title": "Zoom booking",
+      "data": {
+        "member_name": { "type": "string", "__example__": "JCI KL Member" },
+        "meetings": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": { "type": "string" },
+              "title": { "type": "string" },
+              "description": { "type": "string" }
+            }
+          },
+          "__example__": []
+        }
+      },
+      "layout": {
+        "type": "SingleColumnLayout",
+        "children": [
+          { "type": "TextHeading", "text": "Your Zoom room" },
+          { "type": "TextBody", "text": "Hi ${data.member_name}. Create a meeting or manage a meeting you created." },
+          {
+            "type": "EmbeddedLink",
+            "text": "Create a meeting",
+            "on-click-action": { "name": "navigate", "next": { "type": "screen", "name": "CREATE" }, "payload": {} }
+          },
+          {
+            "type": "EmbeddedLink",
+            "text": "Manage my meetings",
+            "on-click-action": { "name": "navigate", "next": { "type": "screen", "name": "MANAGE" }, "payload": { "meetings": "${data.meetings}" } }
+          },
+          { "type": "TextCaption", "text": "You can only manage Zoom meetings created by your verified JCI KL account." }
+        ]
+      }
+    },
+    {
+      "id": "MANAGE",
+      "title": "Manage meetings",
+      "data": {
+        "meetings": {
+          "type": "array",
+          "items": { "type": "object", "properties": { "id": { "type": "string" }, "title": { "type": "string" }, "description": { "type": "string" } } },
+          "__example__": []
+        }
+      },
+      "layout": {
+        "type": "SingleColumnLayout",
+        "children": [
+          { "type": "TextHeading", "text": "Your upcoming meetings" },
+          { "type": "TextBody", "text": "Only meetings you created are available here." },
+          { "type": "EmbeddedLink", "text": "Update a meeting", "on-click-action": { "name": "navigate", "next": { "type": "screen", "name": "UPDATE" }, "payload": { "meetings": "${data.meetings}" } } },
+          { "type": "EmbeddedLink", "text": "Cancel a meeting", "on-click-action": { "name": "navigate", "next": { "type": "screen", "name": "CANCEL" }, "payload": { "meetings": "${data.meetings}" } } }
+        ]
+      }
+    },
+    {
+      "id": "CREATE",
+      "title": "New Zoom meeting",
+      "data": {},
+      "layout": {
+        "type": "SingleColumnLayout",
+        "children": [
+          {
+            "type": "Form",
+            "name": "create_form",
+            "children": [
+              { "type": "TextInput", "name": "topic", "label": "Meeting topic", "input-type": "text", "required": true, "label-variant": "large" },
+              { "type": "DatePicker", "name": "startDate", "label": "Date", "required": true },
+              {
+                "type": "Dropdown",
+                "name": "startTime",
+                "label": "Start time (MYT)",
+                "required": true,
+                "data-source": [
+                  { "id": "09:00", "title": "09:00" }, { "id": "10:00", "title": "10:00" },
+                  { "id": "11:00", "title": "11:00" }, { "id": "12:00", "title": "12:00" },
+                  { "id": "13:00", "title": "13:00" }, { "id": "14:00", "title": "14:00" },
+                  { "id": "15:00", "title": "15:00" }, { "id": "16:00", "title": "16:00" },
+                  { "id": "17:00", "title": "17:00" }, { "id": "18:00", "title": "18:00" },
+                  { "id": "19:00", "title": "19:00" }, { "id": "20:00", "title": "20:00" }
+                ]
+              },
+              {
+                "type": "RadioButtonsGroup",
+                "name": "durationMinutes",
+                "label": "Duration",
+                "required": true,
+                "data-source": [
+                  { "id": "30", "title": "30 minutes" }, { "id": "45", "title": "45 minutes" },
+                  { "id": "60", "title": "1 hour" }, { "id": "90", "title": "1 hour 30 minutes" },
+                  { "id": "120", "title": "2 hours" }
+                ]
+              },
+              {
+                "type": "Footer",
+                "label": "Create meeting",
+                "on-click-action": {
+                  "name": "data_exchange",
+                  "payload": {
+                    "operation": "zoom.create",
+                    "topic": "${form.topic}",
+                    "startDate": "${form.startDate}",
+                    "startTime": "${form.startTime}",
+                    "durationMinutes": "${form.durationMinutes}"
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "UPDATE",
+      "title": "Update meeting",
+      "data": {
+        "meetings": {
+          "type": "array",
+          "items": { "type": "object", "properties": { "id": { "type": "string" }, "title": { "type": "string" }, "description": { "type": "string" } } },
+          "__example__": []
+        }
+      },
+      "layout": {
+        "type": "SingleColumnLayout",
+        "children": [
+          {
+            "type": "Form",
+            "name": "update_form",
+            "children": [
+              { "type": "Dropdown", "name": "bookingId", "label": "Meeting", "required": true, "data-source": "${data.meetings}" },
+              { "type": "TextInput", "name": "topic", "label": "New meeting topic", "input-type": "text", "required": true, "label-variant": "large" },
+              { "type": "DatePicker", "name": "startDate", "label": "New date", "required": true },
+              {
+                "type": "Dropdown", "name": "startTime", "label": "New time (MYT)", "required": true,
+                "data-source": [
+                  { "id": "09:00", "title": "09:00" }, { "id": "10:00", "title": "10:00" }, { "id": "11:00", "title": "11:00" },
+                  { "id": "12:00", "title": "12:00" }, { "id": "13:00", "title": "13:00" }, { "id": "14:00", "title": "14:00" },
+                  { "id": "15:00", "title": "15:00" }, { "id": "16:00", "title": "16:00" }, { "id": "17:00", "title": "17:00" },
+                  { "id": "18:00", "title": "18:00" }, { "id": "19:00", "title": "19:00" }, { "id": "20:00", "title": "20:00" }
+                ]
+              },
+              {
+                "type": "RadioButtonsGroup", "name": "durationMinutes", "label": "New duration", "required": true,
+                "data-source": [
+                  { "id": "30", "title": "30 minutes" }, { "id": "45", "title": "45 minutes" }, { "id": "60", "title": "1 hour" },
+                  { "id": "90", "title": "1 hour 30 minutes" }, { "id": "120", "title": "2 hours" }
+                ]
+              },
+              {
+                "type": "Footer", "label": "Update meeting",
+                "on-click-action": { "name": "data_exchange", "payload": {
+                  "operation": "zoom.update", "bookingId": "${form.bookingId}", "topic": "${form.topic}",
+                  "startDate": "${form.startDate}", "startTime": "${form.startTime}", "durationMinutes": "${form.durationMinutes}"
+                } }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "CANCEL",
+      "title": "Cancel meeting",
+      "data": {
+        "meetings": {
+          "type": "array",
+          "items": { "type": "object", "properties": { "id": { "type": "string" }, "title": { "type": "string" }, "description": { "type": "string" } } },
+          "__example__": []
+        }
+      },
+      "layout": {
+        "type": "SingleColumnLayout",
+        "children": [
+          {
+            "type": "Form",
+            "name": "cancel_form",
+            "children": [
+              { "type": "Dropdown", "name": "bookingId", "label": "Meeting", "required": true, "data-source": "${data.meetings}" },
+              { "type": "OptIn", "name": "confirmed", "label": "I confirm cancellation.", "required": true },
+              {
+                "type": "Footer", "label": "Cancel meeting",
+                "on-click-action": { "name": "data_exchange", "payload": {
+                  "operation": "zoom.cancel", "bookingId": "${form.bookingId}", "confirmed": "${form.confirmed}"
+                } }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "RESULT",
+      "title": "Complete",
+      "terminal": true,
+      "success": true,
+      "data": {},
+      "layout": {
+        "type": "SingleColumnLayout",
+        "children": [
+          { "type": "TextHeading", "text": "Request complete" },
+          { "type": "TextBody", "text": "Your meeting request has been processed." },
+          { "type": "Footer", "label": "Done", "on-click-action": { "name": "complete", "payload": {} } }
+        ]
+      }
+    }
+  ]
+}

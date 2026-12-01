@@ -32,6 +32,7 @@ Set these in Netlify's server-side environment only. Never create `VITE_*` versi
 ## Flow publication sequence
 
 1. Create each Flow as a draft in YCloud with `publish: false`, its endpoint URI set to `whatsapp-flow-data`, and the screens from [the Flow draft](whatsapp-ycloud-flow-drafts.md).
+   Import the matching JSON from [`ycloud-flow-json/`](ycloud-flow-json/) (`zoom-booking.json`, `profile.json`, or `event-search.json`).
 2. Use the YCloud preview / test recipient to confirm `ping`, `INIT`, back navigation and error state.
 3. Publish the Flow only after test messages confirm the token and endpoint setup.
 4. Set the returned Flow IDs in Netlify environment variables, deploy, then send `/zoom`, `/profile` and `/event` from a test member number.
@@ -41,7 +42,7 @@ The Flow endpoint response target is under 15 seconds; it performs only a bounde
 ## Acceptance checks
 
 - `/zoom`: a member can create, list, edit and cancel only a meeting whose `createdByMemberId` equals their verified member ID. A second member cannot read or modify it through the Flow endpoint.
-- `/profile`: only the documented personal / business allow-list changes. Verify locked identity, role, dues and privacy fields remain unchanged.
+- `/profile`: personal updates are limited to English name, mobile, address, biography, hobbies, skills, apparel cut, T-shirt / jacket size and embroidered name. Business Connect shows a read-only current listing and offers summary; members may update the allow-listed company, position, management level, logo URL, website, industry, description, categories, products/services, referral industries/types and international-business preference. The server commits `members` first, then refreshes `memberCards` and `publicBusinessListings`. Verify identity, role, dues, listing visibility and offer records remain unchanged.
 - `/event`: sends no more than ten eligible active-event result cards; every CTA goes to the JCI Malaysia Roadmap and creates no registration in Firestore.
 - Retry one completed Flow delivery and confirm the same signed Flow nonce/action does not execute twice. The server stores a server-only idempotency record before any Zoom call; start a new command after a failed action.
 
