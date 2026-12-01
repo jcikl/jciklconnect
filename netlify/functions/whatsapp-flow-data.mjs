@@ -20,6 +20,15 @@ export const normalizeFlowPrivateKey = pem => {
     .replace(/\r\n?/g, '\n');
 };
 
+export const getFlowPrivateKeyFormat = pem => {
+  if (!pem) return 'missing';
+  const firstLine = pem.split('\n', 1)[0];
+  if (firstLine === '-----BEGIN RSA PRIVATE KEY-----' || firstLine === '-----BEGIN PRIVATE KEY-----') return 'supported-private-pem';
+  if (firstLine === '-----BEGIN ENCRYPTED PRIVATE KEY-----') return 'encrypted-private-pem';
+  if (firstLine === '-----BEGIN PUBLIC KEY-----' || firstLine === '-----BEGIN RSA PUBLIC KEY-----') return 'public-pem';
+  return 'unrecognized';
+};
+
 const flowPrivateKey = () => normalizeFlowPrivateKey(process.env.WHATSAPP_FLOW_PRIVATE_KEY);
 
 const decryptRequest = body => {
@@ -54,7 +63,12 @@ export default async req => {
   if (!hasAdminCredentials || !db) return Response.json({ error: 'Service unavailable' }, { status: 503 });
   let encryption;
   try { encryption = decryptRequest(await req.json()); } catch (error) {
-    console.error('[whatsapp-flow-data] unable to decrypt Flow request', { message: error instanceof Error ? error.message : 'unknown' });
+    const privateKey = flowPrivateKey();
+    console.error('[whatsapp-flow-data] unable to decrypt Flow request', {
+      message: error instanceof Error ? error.message : 'unknown',
+      privateKeyFormat: getFlowPrivateKeyFormat(privateKey),
+      privateKeyPresent: Boolean(privateKey),
+    });
     return new Response('Unable to decrypt Flow request', { status: 421 });
   }
   const { request } = encryption;
