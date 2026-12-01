@@ -5,10 +5,22 @@ import { constants, createCipheriv, createDecipheriv, createPrivateKey, privateD
 
 const TAG_LENGTH = 16;
 
-const flowPrivateKey = () => {
-  const pem = process.env.WHATSAPP_FLOW_PRIVATE_KEY;
-  return pem ? pem.replace(/\\n/g, '\n') : null;
+export const normalizeFlowPrivateKey = pem => {
+  if (!pem) return null;
+
+  const trimmed = pem.trim();
+  const unquoted = (trimmed.startsWith('"') && trimmed.endsWith('"'))
+    || (trimmed.startsWith("'") && trimmed.endsWith("'"))
+    ? trimmed.slice(1, -1)
+    : trimmed;
+
+  return unquoted
+    .replace(/\\r\\n/g, '\n')
+    .replace(/\\n/g, '\n')
+    .replace(/\r\n?/g, '\n');
 };
+
+const flowPrivateKey = () => normalizeFlowPrivateKey(process.env.WHATSAPP_FLOW_PRIVATE_KEY);
 
 const decryptRequest = body => {
   if (!body?.encrypted_aes_key || !body?.encrypted_flow_data || !body?.initial_vector) throw new Error('Missing encrypted Flow payload');

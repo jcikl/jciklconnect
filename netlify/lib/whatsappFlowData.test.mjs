@@ -1,7 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createDecipheriv, randomBytes } from 'node:crypto';
-import { encryptFlowResponse } from '../functions/whatsapp-flow-data.mjs';
+import { encryptFlowResponse, normalizeFlowPrivateKey } from '../functions/whatsapp-flow-data.mjs';
+
+test('normalizes quoted Netlify PEM values without changing the key body', () => {
+  const pem = '-----BEGIN RSA PRIVATE KEY-----\\nkey-data\\n-----END RSA PRIVATE KEY-----';
+  assert.equal(normalizeFlowPrivateKey(`"${pem}"`), pem.replace(/\\n/g, '\n'));
+});
 
 test('encrypts a Flow response with the inverted request IV', () => {
   const key = randomBytes(16);
