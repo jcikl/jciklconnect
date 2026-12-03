@@ -68,6 +68,8 @@
 - [x] 2026-11-29：Zoom Booking 参考首页视觉更新。保留 `useZoomBookings` 与创建、编辑、取消的既有写入路径；新增真实预约驱动的下一场会议、预约数量与总时长概览，重做列表卡片、日历头部及预约弹窗的深蓝／青蓝视觉，并在窄屏改为紧凑日期卡片。局部 CSS 含克制入场／圆环动效与 `prefers-reduced-motion` 回退。`npm run typecheck`、`npm run build` 与 `git diff --check` 通过；当前浏览器会话的 Zoom Booking 侧栏点击未切换页面，未进行真实创建、编辑或取消操作，待下次已可导航会话作视觉联调。未提交、未部署。
 
 - [x] Business Connect 补充电话与电邮（2026-11-25，用户要求）：会员卡底部按可视范围加载当前 `members.contact.phone` / `contact.email`，提供安全的 `tel:` / `mailto:` 链接；缺失项隐藏、无效电话仅显示文字。复用 `public-directory-photo` 的 `mode=contact`，沿用名片分享、角色、分会、删除状态及有效名片守卫，响应 no-store，不回写公开集合或会员资料。字段读取流向已同步 `SCHEMA.md`；16 项相关测试、typecheck、build、diff 校验通过（既有构建分块警告仍在）。本次尚未提交、推送或部署，也未完成真实浏览器联调；上线需页面与函数同时更新，不能只发布 HTML。
+- [x] Business Connect 撤销 Partner Offer（2026-12-04，用户要求）：从 `public/business-connect.html` 移除 Gold / Silver / Bronze 展示区、offer 弹窗、`advertisements` 公开读取，以及 impression / click / CTR 的前端追踪；目录搜索、筛选、行业分组与会员卡保持不变。`git diff --check` 通过；生产构建已重新生成（保留既有依赖的 Rollup PURE 注释警告）。未提交、未推送、未部署。
+- [x] Business Connect POS 式行业入口（2026-12-04，用户要求）：首次载入改为「All」与各行业分类目录；点击后才渲染全部或所选行业的会员资料，并可返回分类目录。分类目录状态隐藏 Industry selector；Clear filters 控件及其旧状态逻辑已移除，搜索与国际商业筛选仍先缩小可进入的分类；行业下拉可直接进入对应行业。资料页将筛选移入固定页头并隐藏完整 hero，移除 hero 的会员／行业统计及其无用更新逻辑；成员数量不再显示于资料页，返回分类按钮移至 Industry selector 左侧。进入资料页后取消主内容上方留白，并以页头实际高度作为滚动锚点，使资料紧接固定筛选栏；540px 以下的国际业务选项移除宽度限制并保持单行，Categories 按钮在固定栏对齐 selector 的 42px 高度。未改公开目录读取、成员资料或权限。静态脚本解析、`npm run typecheck`、`npm run build` 与 `git diff --check` 通过；未提交、未推送、未部署。
 
 - [x] WhatsApp × YCloud Flow 业务草稿（2026-12-01）：新增 `docs/integrations/whatsapp-ycloud-flow-drafts.md`，定义已验证会员的 `/zoom`（仅自建会议建立、查看、更新、取消）、`/profile`（个人 / 商业资料 RU）及 `/event`（活动筛选 + Roadmap 外链 Carousel）流程、字段 allow-list、动态数据与服务端授权边界。此为本地审核草稿，未发布 Flow、未配置 token、未写入 Firestore 或 Zoom；待确认语言、YCloud Flow API 版本、上传机制、号码身份字段与取消语义后再实施。
 
