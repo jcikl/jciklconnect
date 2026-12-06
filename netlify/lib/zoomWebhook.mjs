@@ -28,6 +28,10 @@ export function buildZoomWebhookBooking(meeting, member, createdAt = new Date().
 
   return {
     memberId: member?.id ?? `zoom-host:${hostId || 'unknown'}`,
+    // A host matched to a member owns the externally-created meeting too.
+    // This keeps webhook/sync records subject to the same /zoom ownership
+    // guard as meetings created directly inside the WhatsApp Flow.
+    ...(member?.id ? { createdByMemberId: member.id } : {}),
     memberName,
     memberEmail,
     topic: typeof meeting?.topic === 'string' && meeting.topic.trim() ? meeting.topic.trim() : 'Untitled Zoom meeting',

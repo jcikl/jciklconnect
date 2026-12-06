@@ -105,8 +105,33 @@ async function requireMember(db, memberId) {
 async function ownBooking(db, memberId, bookingId) {
   const snap = await db.collection('zoomBookings').doc(String(bookingId)).get();
   const booking = snap.data();
-  if (!snap.exists || booking?.createdByMemberId !== memberId) throw new Error('Booking unavailable');
+  // Webhook and historical-sync records created before createdByMemberId was
+  // introduced use memberId as their verified Zoom-host owner. Keep that
+  // legacy data manageable without allowing an unrelated member to act on it.
+  const ownerId = booking?.createdByMemberId ?? booking?.memberId;
+  if (!snap.exists || ownerId !== memberId) throw new Error('Booking unavailable');
   return { ref: snap.ref, booking };
+}
+
+async function getManageableZoomBookings(db, memberId) {
+  // New records use the immutable creator field. memberId is only a fallback
+  // for historical webhook/sync documents that predate that field.
+  const [createdBySnap, legacyOwnerSnap] = await Promise.all([
+    db.collection('zoomBookings').where('createdByMemberId', '==', memberId).limit(100).get(),
+    db.collection('zoomBookings').where('memberId', '==', memberId).limit(100).get(),
+  ]);
+  const byId = new Map();
+  for (const doc of [...createdBySnap.docs, ...legacyOwnerSnap.docs]) {
+    const booking = doc.data();
+    if (booking?.status !== 'confirmed') continue;
+    const ownerId = booking?.createdByMemberId ?? booking?.memberId;
+    if (ownerId !== memberId) continue;
+    byId.set(doc.id, booking);
+  }
+  return [...byId.entries()]
+    .sort(([, a], [, b]) => String(a.startTime ?? '').localeCompare(String(b.startTime ?? '')))
+    .slice(0, 25)
+    .map(([id, booking]) => ({ id, title: booking.topic || 'Untitled Zoom meeting', description: booking.startTime || '' }));
 }
 
 export async function executeFlowAction({ db, memberId, phone, flowKey, action, payload, sessionNonce }) {
@@ -212,8 +237,8 @@ export async function getFlowData({ db, token, flowToken, action, screen, data }
   const member = await requireMember(db, token.memberId);
   if (action === 'INIT') {
     if (['zoom-create-v1', 'zoom-manage-v1'].includes(token.flowKey)) {
-      const bookings = await db.collection('zoomBookings').where('createdByMemberId', '==', token.memberId).where('status', '==', 'confirmed').limit(25).get();
-      return { screen: 'WELCOME', data: { member_name: memberName(member), duration_options: [30, 45, 60, 90, 120], meetings: bookings.docs.map(doc => ({ id: doc.id, title: doc.data().topic, description: doc.data().startTime })) } };
+      const meetings = await getManageableZoomBookings(db, token.memberId);
+      return { screen: 'WELCOME', data: { member_name: memberName(member), duration_options: [30, 45, 60, 90, 120], meetings } };
     }
     if (token.flowKey === 'profile-entry-v1') {
       return {

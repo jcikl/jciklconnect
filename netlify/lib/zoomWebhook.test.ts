@@ -18,7 +18,7 @@ describe('Zoom webhook booking helpers', () => {
       id: 'member-1', general: { name: 'Host Member' }, contact: { email: 'host@jcikl.cc' },
     }, '2026-11-29T00:00:00.000Z');
     expect(booking).toMatchObject({
-      memberId: 'member-1', memberName: 'Host Member', memberEmail: 'host@jcikl.cc',
+      memberId: 'member-1', createdByMemberId: 'member-1', memberName: 'Host Member', memberEmail: 'host@jcikl.cc',
       zoomMeetingId: 987654321, source: 'zoom-webhook', zoomHostId: 'zoom-host-1', zoomHostEmail: 'host@jcikl.cc',
     });
   });
@@ -29,6 +29,7 @@ describe('Zoom webhook booking helpers', () => {
       memberId: 'zoom-host:zoom-host-1', memberName: 'Zoom external host', memberEmail: 'outside@example.test',
       zoomJoinUrl: 'https://zoom.us/j/987654321', zoomPassword: '', source: 'zoom-webhook',
     });
+    expect(booking).not.toHaveProperty('createdByMemberId');
   });
 
   it('labels reconciliation imports separately from real-time events', () => {

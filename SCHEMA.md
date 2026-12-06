@@ -576,7 +576,7 @@
 |--------|------|:----:|------------|----|----|
 | id | string | ✓ | Firestore doc ID；新建、同步和 webhook 记录使用 Zoom meeting ID | 系统: Firestore doc id；Zoom meeting ID | 预约查询、更新与 webhook 去重 |
 | memberId | string | ✓ | `zoom-host:{hostId}` 表示 Zoom 外部创建且未匹配会员 | 系统: 当前 `members.id`；Zoom webhook 以 `host_email` 查会员，未匹配时生成系统归属 | 关联 `members/{memberId}`（匹配时）；个人预约查询与 Board 管理 |
-| createdByMemberId | string | — | 新建会议的不可变创建者；不能由 Flow payload 指定 | 系统: `ZoomBookingService.createBooking()`（当前登录会员）；`whatsapp-flow-data`（已签名 Flow token） | WhatsApp `/zoom` 更新 / 取消时的服务器所有权复核 |
+| createdByMemberId | string | — | 新建会议的不可变创建者；不能由 Flow payload 指定。已匹配会员的 Zoom webhook / 历史同步记录也会写入此字段；旧记录缺失时仅以其 `memberId` 作为兼容回退 | 系统: `ZoomBookingService.createBooking()`（当前登录会员）；`whatsapp-flow-data`（已签名 Flow token）；Zoom webhook / 历史同步的已匹配 host | WhatsApp `/zoom` 更新 / 取消时的服务器所有权复核 |
 | memberName | string | ✓ | 未匹配时为 `Zoom external host` | 系统: 从当前会员资料 `members.general.name` 传入；Zoom webhook 匹配会员或系统回退 | 预约列表展示 |
 | memberEmail | string | ✓ | 未匹配时为 Zoom host email（可为空） | 系统: 从当前会员资料 `members.contact.email` 传入；Zoom webhook `host_email` | Zoom 通知/预约展示 |
 | topic | string | ✓ | | 角色: 会员；系统: 预约表单 | Zoom 会议主题 |
@@ -2200,7 +2200,7 @@ Documents 资料库通过 `useKnowledge` → `DocumentsService.getAllDocuments()
 
 ## `publicBusinessListings`
 > **TS Interface:** `BusinessProfile` (`types/member.ts`，同上，通过 `mapMemberToBusinessProfile` 映射写入) | **Constants key:** `COLLECTIONS.PUBLIC_BUSINESS_LISTINGS`
-> **注意：** 此集合是 `members` 集合 business 字段的公开去标准化副本，由 `businessDirectoryService.syncPublicListing` 维护。字段结构与 `businessProfiles` 完全相同，doc ID = memberId。外部账号被 `netlify/functions/external-accounts` `deleteAccount` 永久删除时，同 id 的文档随成员文档同批删除（不存在时无操作）。
+> **注意：** 此集合是 `members` 集合 business 字段的公开去标准化副本，由 `businessDirectoryService.syncPublicListing` 维护。只有 `members.privacy.shareCardInternationally === true` 且资料符合公开条件的会员才可拥有文档；关闭分享时同步会删除该文档，不保留旧的公开副本。`MembersService.updateMember` 与 `batchUpdateMembers` 均将 `privacy` 变更纳入此同步。字段结构与 `businessProfiles` 完全相同，doc ID = memberId。外部账号被 `netlify/functions/external-accounts` `deleteAccount` 永久删除时，同 id 的文档随成员文档同批删除（不存在时无操作）。
 
 字段同 `businessProfiles`，见上方。
 

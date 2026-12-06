@@ -360,6 +360,7 @@ function renderPage(p, idx, total) {
 let _profiles = [];
 let _currentList  = [];
 let _selectedCatalogue = '';
+let _presentationShowingProfiles;
 let _headerObserver;
 let _contactObserver;
 
@@ -428,6 +429,10 @@ function syncCataloguePresentation() {
   const filterDock = document.getElementById('header-filter-dock');
   const filters = document.querySelector('.filters');
   const showingProfiles = Boolean(_selectedCatalogue);
+  // Filtering re-renders the list on every keypress. Do not re-append the
+  // already-mounted controls: moving their DOM subtree drops input focus.
+  if (_presentationShowingProfiles === showingProfiles) return;
+  _presentationShowingProfiles = showingProfiles;
   document.getElementById('main').classList.toggle('directory-detail', showingProfiles);
   hero.hidden = showingProfiles;
   if (showingProfiles) {

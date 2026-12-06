@@ -1442,20 +1442,28 @@ export class MembersService {
       // memberCards: after all member chunks are committed (same rules as updateMember; failure is logged, not thrown)
       await MemberCardsService.syncCards(cardOps);
 
-      // Sync display side effects when any display-affecting field is updated (N1 fix).
-      // Mirrors updateMember behaviour. Fires concurrently; failures are silent.
+      // Sync display side effects when directory fields are updated. Privacy is
+      // included because turning off Share My Card must remove the public
+      // Business Connect projection even when no display field changed.
       const DISPLAY_FIELDS = new Set(['name','email','avatar','avatarUrl','companyName','general','business','contact']);
-      if (Object.keys(normalized).some(k => DISPLAY_FIELDS.has(k))) {
+      const PUBLIC_LISTING_FIELDS = new Set([...DISPLAY_FIELDS, 'privacy']);
+      const publicListingChanging = Object.keys(normalized).some(k => PUBLIC_LISTING_FIELDS.has(k));
+      const boardDisplayChanging = Object.keys(normalized).some(k => DISPLAY_FIELDS.has(k));
+      if (publicListingChanging || boardDisplayChanging) {
         const { BusinessDirectoryService } = await import('./businessDirectoryService');
         await Promise.allSettled(
           memberIds.map(id => {
             // Merge full existing data so syncPublicListing sees privacy.shareCardInternationally
             // (passing only the delta would cause listings to be erroneously deleted).
             const existing = existingByIds.get(id) ?? {};
-            return Promise.allSettled([
-              BusinessDirectoryService.syncPublicListing(id, { ...existing, ...normalized, id }),
-              this.syncBoardMemberDisplayFields(id, { ...normalized, id } as Member),
-            ]);
+            const effects: Promise<unknown>[] = [];
+            if (publicListingChanging) effects.push(
+              BusinessDirectoryService.syncPublicListing(id, { ...existing, ...normalized, id })
+            );
+            if (boardDisplayChanging) effects.push(
+              this.syncBoardMemberDisplayFields(id, { ...normalized, id } as Member)
+            );
+            return Promise.allSettled(effects);
           })
         );
       }
