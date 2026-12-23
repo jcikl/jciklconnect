@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback, useMemo } from 'react';
+import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { useToast, PageHeader, ConfirmDialog, CONFIRM_CLOSED } from '../ui/Common';
 import type { ConfirmState } from '../ui/Common';
 import { useProjects } from '../../hooks/useProjects';
@@ -24,7 +24,8 @@ import { ProjectsTemplateModal } from './Projects/ProjectsTemplateModal';
 import { ProjectsDetailHeader } from './Projects/ProjectsDetailHeader';
 import { ProjectsListShell } from './Projects/ProjectsListShell';
 import { involvesLo } from '../../utils/loHosting.mjs';
-import { JciMalaysiaProjectSyncService } from '../../services/jciMalaysiaProjectSyncService';
+import { useJciMalaysiaProjectSync } from '../../hooks/useJciMalaysiaProjectSync';
+import { ProjectsSyncStatusPanel } from './Projects/ProjectsSyncStatusPanel';
 
 // Roadmap template bridge extracted to utils/roadmapUtils.ts
 // All sub-components extracted to Projects/ subdirectory
@@ -48,10 +49,13 @@ export const ProjectsView: React.FC<{ onNavigate?: (view: string) => void; searc
   const [isCreating, setIsCreating] = useState(false);
   const [isStatusUpdating, setIsStatusUpdating] = useState(false);
   const [isImportModalOpen, setImportModalOpen] = useState(false);
-  const [isSyncingJciMalaysia, setIsSyncingJciMalaysia] = useState(false);
   const [selectedProjectIds, setSelectedProjectIds] = useState<Set<string>>(new Set());
   const { setIsBatchMode } = useBatchMode();
   const [selectedYear, setSelectedYear] = useState<number>(new Date().getFullYear());
+  const canManageJciMalaysiaSync = isBoard || isAdmin;
+  const jciMalaysiaSync = useJciMalaysiaProjectSync(canManageJciMalaysiaSync);
+  const handledSyncCompletionRef = useRef<string | null>(null);
+  const hasObservedSyncRunRef = useRef(false);
 
   const availableYears = useMemo(() => {
     const years = new Set<number>();
@@ -288,21 +292,35 @@ export const ProjectsView: React.FC<{ onNavigate?: (view: string) => void; searc
 
   const handleImport = useCallback(() => setImportModalOpen(true), []);
 
-  const handleSyncJciMalaysia = useCallback(async () => {
-    if (isSyncingJciMalaysia) return;
-    setIsSyncingJciMalaysia(true);
+  const handleSyncJciMalaysia = useCallback(async (retryRunId?: string) => {
+    if (jciMalaysiaSync.activeRun || jciMalaysiaSync.starting) {
+      showToast('A JCI Malaysia sync is already in progress.', 'info');
+      return;
+    }
     try {
-      const result = await JciMalaysiaProjectSyncService.start();
-      showToast(result.created !== undefined
-        ? `JCI Malaysia sync complete: ${result.created} added · ${result.updated ?? 0} updated`
-        : 'JCI Malaysia sync started. Refresh shortly for the latest activities.', 'success');
-      await loadProjects();
+      await jciMalaysiaSync.start(retryRunId);
+      showToast(retryRunId ? 'Retry started for failed JCI Malaysia activities.' : 'JCI Malaysia sync started. Progress is saved below.', 'success');
     } catch (error) {
       showToast(error instanceof Error ? error.message : 'JCI Malaysia sync failed', 'error');
-    } finally {
-      setIsSyncingJciMalaysia(false);
     }
-  }, [isSyncingJciMalaysia, loadProjects, showToast]);
+  }, [jciMalaysiaSync, showToast]);
+
+  useEffect(() => {
+    const run = jciMalaysiaSync.latestRun;
+    if (!run) return;
+    if (!hasObservedSyncRunRef.current) {
+      hasObservedSyncRunRef.current = true;
+      if (run.status === 'completed' || run.status === 'completed_with_errors') handledSyncCompletionRef.current = run.id;
+      return;
+    }
+    if ((run.status !== 'completed' && run.status !== 'completed_with_errors') || handledSyncCompletionRef.current === run.id) return;
+    handledSyncCompletionRef.current = run.id;
+    ProjectsService.invalidateProjectsCache();
+    void loadProjects();
+    showToast(run.status === 'completed'
+      ? `JCI Malaysia sync completed: ${run.created} added · ${run.updated} updated`
+      : `JCI Malaysia sync finished with ${run.failed} item error${run.failed === 1 ? '' : 's'}.`, run.status === 'completed' ? 'success' : 'warning');
+  }, [jciMalaysiaSync.latestRun, loadProjects, showToast]);
 
   const handleToggleSelection = useCallback((id: string) => {
     setSelectedProjectIds(prev => {
@@ -423,7 +441,17 @@ export const ProjectsView: React.FC<{ onNavigate?: (view: string) => void; searc
       )}
 
       {!selectedProject ? (
-        <ProjectsListShell
+        <>
+          {canManageJciMalaysiaSync && <ProjectsSyncStatusPanel
+            latestRun={jciMalaysiaSync.latestRun}
+            runs={jciMalaysiaSync.runs}
+            loading={jciMalaysiaSync.loading}
+            error={jciMalaysiaSync.error}
+            starting={jciMalaysiaSync.starting}
+            onStart={() => { void handleSyncJciMalaysia(); }}
+            onRetry={(runId) => { void handleSyncJciMalaysia(runId); }}
+          />}
+          <ProjectsListShell
           activeTab={activeTab}
           availableYears={availableYears}
           selectedYear={selectedYear}
@@ -450,7 +478,7 @@ export const ProjectsView: React.FC<{ onNavigate?: (view: string) => void; searc
           onNewProposal={() => setIsCreating(true)}
           onImport={handleImport}
           onSyncJciMalaysia={handleSyncJciMalaysia}
-          isSyncingJciMalaysia={isSyncingJciMalaysia}
+          isSyncingJciMalaysia={jciMalaysiaSync.starting || !!jciMalaysiaSync.activeRun}
           onToggleSelection={handleToggleSelection}
           onSelectAll={handleSelectAll}
           onClearSelection={() => setSelectedProjectIds(new Set())}
@@ -461,7 +489,8 @@ export const ProjectsView: React.FC<{ onNavigate?: (view: string) => void; searc
           onUseTemplate={handleUseTemplate}
           onEditTemplate={(template) => { setSelectedTemplate(template); setTemplateModalOpen(true); }}
           onDeleteTemplate={(template) => setConfirmState({ open: true, title: 'Delete Template', message: 'Delete this template?', variant: 'danger', onConfirm: async () => { setConfirmState(CONFIRM_CLOSED); await deleteEventTemplate(template.id!); } })}
-        />
+          />
+        </>
       ) : (
         <>
           <ProjectDetailTabs

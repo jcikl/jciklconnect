@@ -52,39 +52,58 @@ async function fetchJson(url) {
   if (body.trimStart().startsWith('<')) throw new Error('JCI Malaysia returned HTML instead of JSON');
   return JSON.parse(body);
 }
-async function mapConcurrent(items, limit, worker) {
-  const output = new Array(items.length); let index = 0;
+async function mapConcurrent(items, limit, worker, onProgress) {
+  const output = new Array(items.length); let index = 0; let completed = 0;
   await Promise.all(Array.from({ length: Math.min(limit, items.length) }, async () => {
-    while (true) { const current = index++; if (current >= items.length) return; output[current] = await worker(items[current]); }
+    while (true) {
+      const current = index++;
+      if (current >= items.length) return;
+      output[current] = await worker(items[current]);
+      onProgress?.(++completed, items.length);
+    }
   }));
   return output;
 }
 
-async function loadSourceEvents() {
+async function loadSourceEvents({ onProgress, onFailure, onlyRoadmapIds } = {}) {
+  onProgress?.({ phase: 'loading_list', progressPercent: 5, processed: 0, total: 0 });
   const levels = await Promise.all(LEVELS.map(async level => {
     try { const body = await fetchJson(`${LIST_URL}${level}`); return Array.isArray(body?.data) ? body.data : []; }
-    catch (error) { console.warn('[jci-malaysia-project-sync] list level unavailable', { level, message: error.message }); return []; }
+    catch (error) {
+      console.warn('[jci-malaysia-project-sync] list level unavailable', { level, message: error.message });
+      onFailure?.({ id: `list-${level}`, phase: 'loading_list', code: 'listing_unavailable', summary: `Could not read the ${level} activity list.` });
+      return [];
+    }
   }));
-  const events = levels.flat().filter(event => text(event?.id));
+  const allEvents = levels.flat().filter(event => text(event?.id));
+  const events = onlyRoadmapIds?.size ? allEvents.filter(event => onlyRoadmapIds.has(String(event.id))) : allEvents;
   if (!events.length) throw new Error('JCI Malaysia returned no events');
+  onProgress?.({ phase: 'loading_details', progressPercent: 15, processed: 0, total: events.length });
   const detailRows = await mapConcurrent(events, 12, async event => {
     try {
       const raw = await fetchJson(`${DETAIL_URL}${encodeURIComponent(event.id)}`); const item = raw?.data ?? raw ?? {};
       return [String(event.id), { description: decodeHtml(item.desc ?? item.description), lgDesc: decodeHtml(item.lg_desc ?? item.long_description ?? item.lgDesc), coHosting: coHosting(item.cohosting), startTime: parseTime(item.start_time ?? item.startTime ?? item.start), endTime: parseTime(item.end_time ?? item.endTime ?? item.end) }];
-    } catch { return [String(event.id), {}]; }
-  });
+    } catch {
+      onFailure?.({ id: String(event.id), roadmapId: String(event.id), phase: 'loading_details', code: 'detail_unavailable', summary: 'Could not read this activity\'s details.' });
+      return [String(event.id), {}];
+    }
+  }, (processed, total) => onProgress?.({ phase: 'loading_details', progressPercent: 15 + Math.round((processed / total) * 40), processed, total }));
   const details = new Map(detailRows);
+  onProgress?.({ phase: 'loading_media', progressPercent: 55, processed: 0, total: events.length });
   const pageRows = await mapConcurrent(events, 6, async event => {
     try {
       const response = await fetch(`${PAGE_URL}${encodeURIComponent(event.id)}`, { headers: { ...HEADERS, Accept: 'text/html,application/xhtml+xml' }, signal: AbortSignal.timeout(10000) });
-      if (!response.ok) return [String(event.id), {}];
+      if (!response.ok) throw new Error(`Page request failed (${response.status})`);
       const html = await response.text();
       const logoUrl = html.match(/property="og:image"\s+content="([^"]+)"/i)?.[1] ?? html.match(/content="([^"]+)"\s+property="og:image"/i)?.[1] ?? '';
       const pillar = [...html.matchAll(/<span[^>]+class="[^"]*badge[^"]*"[^>]*>\s*([^<]+?)\s*<\/span>/gi)].map(m => text(m[1])).find(value => /^(individual|community|business|international|lom|chapter)$/i.test(value));
       const prices = [...html.matchAll(/(?:MYR|RM)\s*([\d,]+(?:\.\d{1,2})?)/gi)].map(m => Number(m[1].replace(/,/g, ''))).filter(n => Number.isFinite(n) && n >= 0 && n < 100000);
       return [String(event.id), { logoUrl: text(logoUrl), pillar: pillar ? pillar.replace(/^./, c => c.toUpperCase()).replace(/^Lom$/, 'LOM') : '', ...(prices.length ? { priceMin: Math.min(...prices), ...(Math.max(...prices) !== Math.min(...prices) ? { priceMax: Math.max(...prices) } : {}) } : {}) }];
-    } catch { return [String(event.id), {}]; }
-  });
+    } catch {
+      onFailure?.({ id: `${event.id}-media`, roadmapId: String(event.id), phase: 'loading_media', code: 'media_unavailable', summary: 'Could not read this activity\'s public media details.' });
+      return [String(event.id), {}];
+    }
+  }, (processed, total) => onProgress?.({ phase: 'loading_media', progressPercent: 55 + Math.round((processed / total) * 15), processed, total }));
   const pages = new Map(pageRows);
   return events.map(event => {
     const dates = datesFromDatetime(event.datetime); const detail = details.get(String(event.id)) ?? {}; const page = pages.get(String(event.id)) ?? {};
@@ -99,20 +118,82 @@ function managedPayload(event, syncedAt) {
   return { ...payload, jciMalaysiaSync: { source: SOURCE, syncedAt } };
 }
 
-export async function syncJciMalaysiaProjects({ db, actor, mode }) {
+async function commitWithRetry(batch, attempts = 3) {
+  let lastError;
+  for (let attempt = 1; attempt <= attempts; attempt += 1) {
+    try { await batch.commit(); return; }
+    catch (error) { lastError = error; if (attempt < attempts) await new Promise(resolve => setTimeout(resolve, attempt * 500)); }
+  }
+  throw lastError;
+}
+
+export async function syncJciMalaysiaProjects({ db, actor, mode, retryRunId } = {}) {
+  const now = Date.now();
+  const activeRuns = await db.collection('jciMalaysiaProjectSyncRuns').where('status', 'in', ['queued', 'running']).limit(5).get();
+  for (const active of activeRuns.docs) {
+    const started = Date.parse(active.data().startedAt ?? '');
+    if (Number.isFinite(started) && now - started > 20 * 60 * 1000) {
+      await active.ref.update({ status: 'failed', phase: 'finalizing', completedAt: new Date().toISOString(), updatedAt: new Date().toISOString(), errorCode: 'stalled', errorSummary: 'The sync stopped reporting progress for more than 20 minutes.' });
+    } else {
+      const error = new Error('A JCI Malaysia sync is already running.');
+      error.code = 'sync-in-progress';
+      throw error;
+    }
+  }
+
   const runRef = db.collection('jciMalaysiaProjectSyncRuns').doc(); const startedAt = new Date().toISOString();
-  await runRef.set({ source: SOURCE, mode, actor, status: 'running', startedAt, created: 0, updated: 0, unchanged: 0, failed: 0 });
+  const failureRows = [];
+  const reportState = { phase: 'queued', progressPercent: 0, processed: 0, total: 0 };
+  let lastProgressWrite = 0;
+  const flushProgress = async (force = false) => {
+    if (!force && Date.now() - lastProgressWrite < 450) return;
+    lastProgressWrite = Date.now();
+    await runRef.update({ ...reportState, updatedAt: new Date().toISOString() });
+  };
+  const report = update => {
+    Object.assign(reportState, update);
+    return flushProgress();
+  };
+  const recordFailure = failure => {
+    failureRows.push(failure);
+  };
+  const saveFailures = async () => {
+    for (let start = 0; start < failureRows.length; start += 400) {
+      const batch = db.batch();
+      failureRows.slice(start, start + 400).forEach((failure, index) => batch.set(
+        runRef.collection('failures').doc(`${start + index}-${failure.id}`),
+        { ...failure, retryCount: 0, lastAttemptAt: new Date().toISOString() },
+      ));
+      await batch.commit();
+    }
+  };
+
+  await runRef.set({
+    source: SOURCE, mode: retryRunId ? 'retry' : mode, actor, retryOf: retryRunId ?? null,
+    status: 'running', phase: 'queued', progressPercent: 0, total: 0, processed: 0,
+    startedAt, updatedAt: startedAt, created: 0, updated: 0, unchanged: 0, skipped: 0, failed: 0,
+  });
   try {
-    const [sourceEvents, existingSnapshot] = await Promise.all([loadSourceEvents(), db.collection('projects').where('roadmapId', '!=', null).get()]);
+    let retryIds = null;
+    if (retryRunId) {
+      const priorFailures = await db.collection('jciMalaysiaProjectSyncRuns').doc(retryRunId).collection('failures').get();
+      retryIds = new Set(priorFailures.docs.map(doc => doc.data().roadmapId).filter(Boolean).map(String));
+      if (!retryIds.size) throw new Error('This sync run has no retryable activity failures.');
+    }
+    const [sourceEvents, existingSnapshot] = await Promise.all([
+      loadSourceEvents({ onProgress: report, onFailure: recordFailure, onlyRoadmapIds: retryIds }),
+      db.collection('projects').where('roadmapId', '!=', null).get(),
+    ]);
     const existing = new Map(existingSnapshot.docs.map(snapshot => [String(snapshot.data().roadmapId ?? ''), { ref: snapshot.ref, data: snapshot.data() }]).filter(([id]) => id));
     // The scheduled invocation is 16:00 UTC, which is midnight in Malaysia.
     // Derive the year in the business timezone so New Year's Day includes the new year.
     const currentYear = Number(new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kuala_Lumpur', year: 'numeric' }).format(new Date()));
     const createYears = new Set([String(currentYear), String(currentYear + 1)]); const syncedAt = new Date().toISOString();
-    const writes = []; let created = 0; let updated = 0; let unchanged = 0;
+    await report({ phase: 'comparing', progressPercent: 72, processed: 0, total: sourceEvents.length });
+    const writes = []; let created = 0; let updated = 0; let unchanged = 0; let skipped = 0;
     for (const event of sourceEvents) {
       const prior = existing.get(event.roadmapId);
-      if (!prior && !createYears.has(event.eventStartDate.slice(0, 4))) continue;
+      if (!prior && !createYears.has(event.eventStartDate.slice(0, 4))) { skipped += 1; continue; }
       const external = managedPayload(event, syncedAt);
       if (prior) {
         const changed = Object.fromEntries(Object.entries(external).filter(([key, value]) => key !== 'jciMalaysiaSync' && !same(prior.data[key], value)));
@@ -122,21 +203,37 @@ export async function syncJciMalaysiaProjects({ db, actor, mode }) {
         writes.push({ kind: 'create', ref: db.collection('projects').doc(), data: { ...external, budget: 0, spent: 0, completion: 0, teamSize: 0, version: 1, organizerId: '', submittedBy: actor, committee: [{ role: 'Organising Chairperson', memberId: '', tasks: [{ title: '', dueDate: '' }] }], createdAt: Timestamp.now(), updatedAt: Timestamp.now() } }); created += 1;
       }
     }
+    await report({ phase: 'applying', progressPercent: 80, processed: 0, total: writes.length });
     for (let start = 0; start < writes.length; start += MAX_BATCH_WRITES) {
       const batch = db.batch();
-      for (const write of writes.slice(start, start + MAX_BATCH_WRITES)) {
+      const chunk = writes.slice(start, start + MAX_BATCH_WRITES);
+      for (const write of chunk) {
         if (write.kind === 'update') { batch.set(runRef.collection('before').doc(write.ref.id), { projectId: write.ref.id, fields: write.before, capturedAt: syncedAt }); batch.update(write.ref, write.data); }
         else batch.set(write.ref, write.data);
       }
-      await batch.commit();
+      try {
+        await commitWithRetry(batch);
+      } catch {
+        chunk.forEach(write => {
+          if (write.kind === 'update') updated -= 1;
+          else created -= 1;
+        });
+        chunk.forEach(write => recordFailure({ id: `write-${write.ref.id}`, roadmapId: write.data.roadmapId ?? null, phase: 'applying', code: 'write_failed', summary: 'Could not save this activity after three attempts.' }));
+      }
+      await report({ phase: 'applying', progressPercent: 80 + Math.round((Math.min(start + chunk.length, writes.length) / Math.max(writes.length, 1)) * 18), processed: Math.min(start + chunk.length, writes.length), total: writes.length });
     }
-    const counts = { source: sourceEvents.length, created, updated, unchanged, failed: 0 };
-    await runRef.update({ status: 'completed', completedAt: new Date().toISOString(), ...counts });
-    await db.collection('auditLog').add({ action: 'jci_malaysia_projects_synced', targetCollection: 'projects', targetId: runRef.id, performedBy: actor, createdAt: Timestamp.now(), metadata: { source: SOURCE, mode, ...counts } });
+    if (failureRows.length) await saveFailures();
+    const failed = failureRows.length;
+    const counts = { source: sourceEvents.length, created, updated, unchanged, skipped, failed };
+    await report({ phase: 'finalizing', progressPercent: 100, processed: writes.length, total: writes.length });
+    await flushProgress(true);
+    await runRef.update({ status: failed ? 'completed_with_errors' : 'completed', completedAt: new Date().toISOString(), updatedAt: new Date().toISOString(), ...counts });
+    await db.collection('auditLog').add({ action: 'jci_malaysia_projects_synced', targetCollection: 'projects', targetId: runRef.id, performedBy: actor, createdAt: Timestamp.now(), metadata: { source: SOURCE, mode: retryRunId ? 'retry' : mode, ...counts } });
     console.log('[jci-malaysia-project-sync] completed', { runId: runRef.id, ...counts });
     return { runId: runRef.id, ...counts };
   } catch (error) {
-    await runRef.update({ status: 'failed', completedAt: new Date().toISOString(), error: text(error?.message).slice(0, 500) }).catch(() => {});
+    await saveFailures().catch(() => {});
+    await runRef.update({ status: 'failed', phase: 'finalizing', completedAt: new Date().toISOString(), updatedAt: new Date().toISOString(), errorCode: error?.code ?? 'sync_failed', errorSummary: text(error?.message).slice(0, 500), failed: failureRows.length }).catch(() => {});
     throw error;
   }
 }

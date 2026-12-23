@@ -1646,6 +1646,18 @@ service cloud.firestore {
     match /jciMalaysiaSyncRuns/{runId} {
       allow read, write: if false;
     }
+    // JCI Malaysia Roadmap project-sync run summary. Board/admin may observe only the
+    // parent status document; Admin SDK owns writes and private backup/failure details.
+    match /jciMalaysiaProjectSyncRuns/{runId} {
+      allow read: if isBoard() || isAdmin();
+      allow write: if false;
+      match /before/{projectId} {
+        allow read, write: if false;
+      }
+      match /failures/{failureId} {
+        allow read, write: if false;
+      }
+    }
     // Cached Malaysia public holidays per year ({ year, locations, holidays, fetchedAt }); written by the
     // malaysia-holidays function (Admin SDK) and read by it, not by the client. No client access.
     match /malaysiaHolidays/{year} {

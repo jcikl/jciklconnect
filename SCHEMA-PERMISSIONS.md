@@ -124,6 +124,7 @@ econciliations | B+/A+ | B+/A+ | B+/A+(必填字段) | A+ 或 B+(仅notes字段)
 | systemSecrets | × | × | × | × | × | 仅 Admin SDK；规则 `if false`（SUPER_ADMIN、ADMIN、开发者都不行）；`jciMalaysiaSource` 由 `scripts/uploadJciMalaysiaSourceKey.mjs` 写入，`netlify/functions/jci-malaysia-sync` 读取 |
 | jciMalaysiaOverrides | × | × | × | × | × | 仅 Admin SDK（`netlify/functions/jci-malaysia-sync` `pick`、上传脚本 `--seed-overrides`）；规则 `if false` |
 | jciMalaysiaSyncRuns | × | × | × | × | × | 仅 Admin SDK（`netlify/functions/jci-malaysia-sync` `apply` 的备份）；规则 `if false` |
+| jciMalaysiaProjectSyncRuns | B+/A+（仅父运行摘要） | B+/A+（仅父运行摘要） | × | × | × | `jci-malaysia-project-sync-*` Admin SDK 写入；`before` / `failures` 子集合一律 `if false`，避免暴露覆盖前字段与单项诊断细节 |
 | pointsRules | 登 | 登 | B+/A+ | B+/A+ | B+/A+ | |
 | pointsRuleExecutions | B+/A+ | B+/A+ | 登(字段白名单) | A+ | A+ | ⚠️ P0：竞态→双倍积分 |
 | irthdayNotificationsSent | × | × | × | × | × | ⚠️ 全禁止，仅Cloud Function |
