@@ -305,6 +305,15 @@ export const ProjectsView: React.FC<{ onNavigate?: (view: string) => void; searc
     }
   }, [jciMalaysiaSync, showToast]);
 
+  const handleCancelJciMalaysia = useCallback(async (runId: string) => {
+    try {
+      await jciMalaysiaSync.cancel(runId);
+      showToast('JCI Malaysia sync stop requested. No further writes will be applied.', 'success');
+    } catch (error) {
+      showToast(error instanceof Error ? error.message : 'Could not stop JCI Malaysia sync', 'error');
+    }
+  }, [jciMalaysiaSync, showToast]);
+
   useEffect(() => {
     const run = jciMalaysiaSync.latestRun;
     if (!run) return;
@@ -450,6 +459,7 @@ export const ProjectsView: React.FC<{ onNavigate?: (view: string) => void; searc
             starting={jciMalaysiaSync.starting}
             onStart={() => { void handleSyncJciMalaysia(); }}
             onRetry={(runId) => { void handleSyncJciMalaysia(runId); }}
+            onCancel={(runId) => { void handleCancelJciMalaysia(runId); }}
           />}
           <ProjectsListShell
           activeTab={activeTab}

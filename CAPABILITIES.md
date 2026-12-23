@@ -476,7 +476,7 @@
 | `eventsService.ts` | 1,142 | 14 | Events Service - CRUD Operations | EVENT_BUDGETS, EVENT_FEEDBACK, EVENT_REGISTRATIONS, GUEST_REGISTRATIONS, MEMBERS, NOTIFICATIONS … |
 | `flagshipProjectsService.ts` | 156 | 3 | ⚠️ 無說明 | FLAGSHIP_PROJECTS |
 | `projectReportService.ts` | 775 | 3 | Project Report Service - Generates automated project reports | TEMPLATES |
-| `projectsService.ts` | 823 | 22 | Projects Service - CRUD Operations | ACTIVITY_PLANS, MEMBERS, POINTS, PROJECTS, PROJECT_REPORTS, PROJECT_TRANSACTIONS … |
+| `projectsService.ts` | 823 | 21 | Projects Service - CRUD Operations | ACTIVITY_PLANS, MEMBERS, POINTS, PROJECTS, PROJECT_REPORTS, PROJECT_TRANSACTIONS … |
 | `zoomBookingService.ts` | 211 | 1 | ⚠️ 無說明 | ZOOM_BOOKINGS |
 
 <details><summary><code>services/activityPlansService.ts</code> — 11 個方法</summary>
@@ -1277,7 +1277,7 @@
 |---|---|---|---|---|
 | `chapterBirthdaysService.ts` | 46 | 1 | Own-chapter birthdays for external users: calls the Netlify function chapter-birthdays (read-only). | — |
 | `externalAccountsService.ts` | 162 | 3 | External (sister-chapter) accounts. Writes go through the Netlify function external-accounts (uid = member doc id); reads (chapter roster, K… | MEMBERS |
-| `jciMalaysiaProjectSyncService.ts` | 49 | 2 | Starts the administrator-authorized JCI Malaysia Roadmap project sync. | — |
+| `jciMalaysiaProjectSyncService.ts` | 60 | 2 | Starts the administrator-authorized JCI Malaysia Roadmap project sync. | — |
 | `jciMalaysiaSyncService.ts` | 168 | 2 | In-app JCI Malaysia sync (developer accounts only). Everything runs in the Netlify function jci-malaysia-sync: the source key, the overrides… | — |
 | `malaysiaHolidaysService.ts` | 42 | 1 | Malaysia public holidays for the calendar. Fetched from the Netlify function `malaysia-holidays`, which serves them from Firestore and only … | — |
 | `reportService.ts` | 615 | 2 | ⚠️ 無說明 | — |
@@ -1305,11 +1305,12 @@
 
 </details>
 
-<details><summary><code>services/jciMalaysiaProjectSyncService.ts</code> — 1 個方法</summary>
+<details><summary><code>services/jciMalaysiaProjectSyncService.ts</code> — 2 個方法</summary>
 
 | 方法 | 行 | 說明 |
 |---|---|---|
-| `start` | 35 |  |
+| `start` | 34 |  |
+| `cancel` | 48 |  |
 
 </details>
 
@@ -1374,7 +1375,7 @@
 | `useHobbyClubs.ts` | 132 | 2 | `useHobbyClubs` | hobbyClubsService | ⚠️ 無說明 |
 | `useInstallPrompt.ts` | 47 | 1 | `useInstallPrompt` | — | ⚠️ 無說明 |
 | `useInventory.ts` | 232 | 2 | `useInventory` | inventoryService | Inventory Data Hook |
-| `useJciMalaysiaProjectSync.ts` | 49 | 1 | `useJciMalaysiaProjectSync` | jciMalaysiaProjectSyncService | ⚠️ 無說明 |
+| `useJciMalaysiaProjectSync.ts` | 58 | 1 | `useJciMalaysiaProjectSync` | jciMalaysiaProjectSyncService | ⚠️ 無說明 |
 | `useJciMalaysiaSync.ts` | 67 | 1 | `useJciMalaysiaSync` | jciMalaysiaSyncService | JCI Malaysia sync for components: preview, save a conflict pick, apply. The server enforces developer-only. |
 | `useKnowledge.ts` | 69 | 1 | `useKnowledge` | documentsService, knowledgeService | ⚠️ 無說明 |
 | `useLearningPaths.ts` | 83 | 1 | `useLearningPaths` | learningPathsService | Learning Paths Data Hook |

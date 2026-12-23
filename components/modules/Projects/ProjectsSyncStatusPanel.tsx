@@ -1,5 +1,5 @@
 import React from 'react';
-import { AlertTriangle, CheckCircle2, Clock, RefreshCw, RotateCcw } from 'lucide-react';
+import { AlertTriangle, CheckCircle2, Clock, RefreshCw, RotateCcw, Square } from 'lucide-react';
 import { Badge, Button, Card, ProgressBar } from '../../ui/Common';
 import type { JciMalaysiaProjectSyncRun } from '../../../services/jciMalaysiaProjectSyncService';
 
@@ -11,6 +11,7 @@ interface ProjectsSyncStatusPanelProps {
   starting: boolean;
   onStart: () => void;
   onRetry: (runId: string) => void;
+  onCancel: (runId: string) => void;
 }
 
 const phaseLabels: Record<JciMalaysiaProjectSyncRun['phase'], string> = {
@@ -27,12 +28,13 @@ const statusVariant = (status: JciMalaysiaProjectSyncRun['status']) => {
   if (status === 'completed') return 'success' as const;
   if (status === 'completed_with_errors') return 'warning' as const;
   if (status === 'failed') return 'error' as const;
+  if (status === 'cancelled') return 'neutral' as const;
   return 'info' as const;
 };
 
 const statusLabel = (status: JciMalaysiaProjectSyncRun['status']) => ({
   queued: 'Queued', running: 'In progress', completed: 'Completed',
-  completed_with_errors: 'Completed with errors', failed: 'Failed',
+  completed_with_errors: 'Completed with errors', failed: 'Failed', cancelled: 'Stopped',
 }[status]);
 
 function displayDate(value?: string) {
@@ -43,7 +45,7 @@ function displayDate(value?: string) {
 }
 
 /** Board/admin-only durable run status for the JCI Malaysia project importer. */
-export const ProjectsSyncStatusPanel: React.FC<ProjectsSyncStatusPanelProps> = ({ latestRun, runs, loading, error, starting, onStart, onRetry }) => {
+export const ProjectsSyncStatusPanel: React.FC<ProjectsSyncStatusPanelProps> = ({ latestRun, runs, loading, error, starting, onStart, onRetry, onCancel }) => {
   const active = latestRun?.status === 'queued' || latestRun?.status === 'running';
   const retryable = latestRun && (latestRun.status === 'failed' || latestRun.status === 'completed_with_errors') && latestRun.failed > 0;
 
@@ -70,7 +72,10 @@ export const ProjectsSyncStatusPanel: React.FC<ProjectsSyncStatusPanelProps> = (
             <span className="text-xs text-slate-500">Started {displayDate(latestRun.startedAt)}</span>
           </div>
 
-          {active && <ProgressBar progress={latestRun.progressPercent ?? 0} label={latestRun.total ? `${latestRun.processed ?? 0} of ${latestRun.total} activities` : 'Preparing sync'} />}
+          {active && <>
+            <ProgressBar progress={latestRun.progressPercent ?? 0} label={latestRun.total ? `${latestRun.processed ?? 0} of ${latestRun.total} activities` : 'Preparing sync'} />
+            <Button size="sm" variant="danger" disabled={starting} onClick={() => onCancel(latestRun.id)}><Square size={14} className="mr-1.5" />Stop this run</Button>
+          </>}
 
           {!active && (
             <div className="grid grid-cols-2 gap-2 text-xs sm:grid-cols-5">
@@ -92,7 +97,7 @@ export const ProjectsSyncStatusPanel: React.FC<ProjectsSyncStatusPanelProps> = (
         <div className="mt-4 border-t border-slate-100 pt-3">
           <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-400">Recent runs</p>
           <div className="space-y-1.5">
-            {runs.slice(1, 5).map(run => <div key={run.id} className="flex items-center justify-between gap-3 text-xs text-slate-600"><span className="truncate">{displayDate(run.startedAt)}</span><span>{run.created} created · {run.updated} updated · {run.failed} failed</span><Badge variant={statusVariant(run.status)}>{statusLabel(run.status)}</Badge></div>)}
+            {runs.slice(1, 5).map(run => <div key={run.id} className="flex items-center justify-between gap-3 text-xs text-slate-600"><span className="truncate">{displayDate(run.startedAt)}</span><span>{run.created} created · {run.updated} updated · {run.failed} failed</span><Badge variant={statusVariant(run.status)}>{statusLabel(run.status)}</Badge>{(run.status === 'queued' || run.status === 'running') && <button type="button" className="text-red-600 hover:underline disabled:opacity-50" disabled={starting} onClick={() => onCancel(run.id)}>Stop</button>}</div>)}
           </div>
         </div>
       )}

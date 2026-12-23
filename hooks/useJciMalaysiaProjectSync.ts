@@ -43,6 +43,15 @@ export function useJciMalaysiaProjectSync(enabled: boolean) {
     }
   }, []);
 
+  const cancel = useCallback(async (runId: string) => {
+    setStarting(true);
+    try {
+      await JciMalaysiaProjectSyncService.cancel(runId);
+    } finally {
+      setStarting(false);
+    }
+  }, []);
+
   const activeRun = useMemo(() => runs.find(run => ACTIVE_STATUSES.has(run.status)) ?? null, [runs]);
-  return { runs, latestRun: runs[0] ?? null, activeRun, loading, starting, error, start };
+  return { runs, latestRun: runs[0] ?? null, activeRun, loading, starting, error, start, cancel };
 }

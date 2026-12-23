@@ -11,6 +11,7 @@ const MAX_BATCH_WRITES = 200;
 
 const text = value => String(value ?? '').trim();
 const same = (a, b) => JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
+const cancelledError = () => Object.assign(new Error('This JCI Malaysia sync was cancelled.'), { code: 'sync-cancelled' });
 
 function decodeHtml(raw) {
   return text(raw).replace(/<[^>]*>/g, ' ').replace(/&amp;/g, '&').replace(/&lt;/g, '<')
@@ -52,21 +53,23 @@ async function fetchJson(url) {
   if (body.trimStart().startsWith('<')) throw new Error('JCI Malaysia returned HTML instead of JSON');
   return JSON.parse(body);
 }
-async function mapConcurrent(items, limit, worker, onProgress) {
+async function mapConcurrent(items, limit, worker, onProgress, shouldCancel) {
   const output = new Array(items.length); let index = 0; let completed = 0;
   await Promise.all(Array.from({ length: Math.min(limit, items.length) }, async () => {
     while (true) {
       const current = index++;
       if (current >= items.length) return;
+      await shouldCancel?.();
       output[current] = await worker(items[current]);
-      onProgress?.(++completed, items.length);
+      await onProgress?.(++completed, items.length);
     }
   }));
   return output;
 }
 
-async function loadSourceEvents({ onProgress, onFailure, onlyRoadmapIds } = {}) {
-  onProgress?.({ phase: 'loading_list', progressPercent: 5, processed: 0, total: 0 });
+async function loadSourceEvents({ onProgress, onFailure, onlyRoadmapIds, minYear, shouldCancel } = {}) {
+  await shouldCancel?.();
+  await onProgress?.({ phase: 'loading_list', progressPercent: 5, processed: 0, total: 0 });
   const levels = await Promise.all(LEVELS.map(async level => {
     try { const body = await fetchJson(`${LIST_URL}${level}`); return Array.isArray(body?.data) ? body.data : []; }
     catch (error) {
@@ -75,21 +78,26 @@ async function loadSourceEvents({ onProgress, onFailure, onlyRoadmapIds } = {}) 
       return [];
     }
   }));
+  await shouldCancel?.();
   const allEvents = levels.flat().filter(event => text(event?.id));
-  const events = onlyRoadmapIds?.size ? allEvents.filter(event => onlyRoadmapIds.has(String(event.id))) : allEvents;
+  const currentAndFutureEvents = minYear
+    ? allEvents.filter(event => Number(datesFromDatetime(event.datetime).start.slice(0, 4)) >= minYear)
+    : allEvents;
+  const events = onlyRoadmapIds?.size ? currentAndFutureEvents.filter(event => onlyRoadmapIds.has(String(event.id))) : currentAndFutureEvents;
   if (!events.length) throw new Error('JCI Malaysia returned no events');
-  onProgress?.({ phase: 'loading_details', progressPercent: 15, processed: 0, total: events.length });
+  await onProgress?.({ phase: 'loading_details', progressPercent: 15, processed: 0, total: events.length });
   const detailRows = await mapConcurrent(events, 12, async event => {
     try {
       const raw = await fetchJson(`${DETAIL_URL}${encodeURIComponent(event.id)}`); const item = raw?.data ?? raw ?? {};
       return [String(event.id), { description: decodeHtml(item.desc ?? item.description), lgDesc: decodeHtml(item.lg_desc ?? item.long_description ?? item.lgDesc), coHosting: coHosting(item.cohosting), startTime: parseTime(item.start_time ?? item.startTime ?? item.start), endTime: parseTime(item.end_time ?? item.endTime ?? item.end) }];
-    } catch {
+    } catch (error) {
+      if (error?.code === 'sync-cancelled') throw error;
       onFailure?.({ id: String(event.id), roadmapId: String(event.id), phase: 'loading_details', code: 'detail_unavailable', summary: 'Could not read this activity\'s details.' });
       return [String(event.id), {}];
     }
-  }, (processed, total) => onProgress?.({ phase: 'loading_details', progressPercent: 15 + Math.round((processed / total) * 40), processed, total }));
+  }, (processed, total) => onProgress?.({ phase: 'loading_details', progressPercent: 15 + Math.round((processed / total) * 40), processed, total }), shouldCancel);
   const details = new Map(detailRows);
-  onProgress?.({ phase: 'loading_media', progressPercent: 55, processed: 0, total: events.length });
+  await onProgress?.({ phase: 'loading_media', progressPercent: 55, processed: 0, total: events.length });
   const pageRows = await mapConcurrent(events, 6, async event => {
     try {
       const response = await fetch(`${PAGE_URL}${encodeURIComponent(event.id)}`, { headers: { ...HEADERS, Accept: 'text/html,application/xhtml+xml' }, signal: AbortSignal.timeout(10000) });
@@ -99,11 +107,12 @@ async function loadSourceEvents({ onProgress, onFailure, onlyRoadmapIds } = {}) 
       const pillar = [...html.matchAll(/<span[^>]+class="[^"]*badge[^"]*"[^>]*>\s*([^<]+?)\s*<\/span>/gi)].map(m => text(m[1])).find(value => /^(individual|community|business|international|lom|chapter)$/i.test(value));
       const prices = [...html.matchAll(/(?:MYR|RM)\s*([\d,]+(?:\.\d{1,2})?)/gi)].map(m => Number(m[1].replace(/,/g, ''))).filter(n => Number.isFinite(n) && n >= 0 && n < 100000);
       return [String(event.id), { logoUrl: text(logoUrl), pillar: pillar ? pillar.replace(/^./, c => c.toUpperCase()).replace(/^Lom$/, 'LOM') : '', ...(prices.length ? { priceMin: Math.min(...prices), ...(Math.max(...prices) !== Math.min(...prices) ? { priceMax: Math.max(...prices) } : {}) } : {}) }];
-    } catch {
+    } catch (error) {
+      if (error?.code === 'sync-cancelled') throw error;
       onFailure?.({ id: `${event.id}-media`, roadmapId: String(event.id), phase: 'loading_media', code: 'media_unavailable', summary: 'Could not read this activity\'s public media details.' });
       return [String(event.id), {}];
     }
-  }, (processed, total) => onProgress?.({ phase: 'loading_media', progressPercent: 55 + Math.round((processed / total) * 15), processed, total }));
+  }, (processed, total) => onProgress?.({ phase: 'loading_media', progressPercent: 55 + Math.round((processed / total) * 15), processed, total }), shouldCancel);
   const pages = new Map(pageRows);
   return events.map(event => {
     const dates = datesFromDatetime(event.datetime); const detail = details.get(String(event.id)) ?? {}; const page = pages.get(String(event.id)) ?? {};
@@ -174,20 +183,25 @@ export async function syncJciMalaysiaProjects({ db, actor, mode, retryRunId } = 
     startedAt, updatedAt: startedAt, created: 0, updated: 0, unchanged: 0, skipped: 0, failed: 0,
   });
   try {
+    const ensureNotCancelled = async () => {
+      const current = await runRef.get();
+      if (current.data()?.status === 'cancelled') throw cancelledError();
+    };
     let retryIds = null;
     if (retryRunId) {
       const priorFailures = await db.collection('jciMalaysiaProjectSyncRuns').doc(retryRunId).collection('failures').get();
       retryIds = new Set(priorFailures.docs.map(doc => doc.data().roadmapId).filter(Boolean).map(String));
       if (!retryIds.size) throw new Error('This sync run has no retryable activity failures.');
     }
-    const [sourceEvents, existingSnapshot] = await Promise.all([
-      loadSourceEvents({ onProgress: report, onFailure: recordFailure, onlyRoadmapIds: retryIds }),
-      db.collection('projects').where('roadmapId', '!=', null).get(),
-    ]);
-    const existing = new Map(existingSnapshot.docs.map(snapshot => [String(snapshot.data().roadmapId ?? ''), { ref: snapshot.ref, data: snapshot.data() }]).filter(([id]) => id));
     // The scheduled invocation is 16:00 UTC, which is midnight in Malaysia.
     // Derive the year in the business timezone so New Year's Day includes the new year.
     const currentYear = Number(new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kuala_Lumpur', year: 'numeric' }).format(new Date()));
+    const [sourceEvents, existingSnapshot] = await Promise.all([
+      loadSourceEvents({ onProgress: report, onFailure: recordFailure, onlyRoadmapIds: retryIds, minYear: currentYear, shouldCancel: ensureNotCancelled }),
+      db.collection('projects').where('roadmapId', '!=', null).get(),
+    ]);
+    await ensureNotCancelled();
+    const existing = new Map(existingSnapshot.docs.map(snapshot => [String(snapshot.data().roadmapId ?? ''), { ref: snapshot.ref, data: snapshot.data() }]).filter(([id]) => id));
     const createYears = new Set([String(currentYear), String(currentYear + 1)]); const syncedAt = new Date().toISOString();
     await report({ phase: 'comparing', progressPercent: 72, processed: 0, total: sourceEvents.length });
     const writes = []; let created = 0; let updated = 0; let unchanged = 0; let skipped = 0;
@@ -205,6 +219,7 @@ export async function syncJciMalaysiaProjects({ db, actor, mode, retryRunId } = 
     }
     await report({ phase: 'applying', progressPercent: 80, processed: 0, total: writes.length });
     for (let start = 0; start < writes.length; start += MAX_BATCH_WRITES) {
+      await ensureNotCancelled();
       const batch = db.batch();
       const chunk = writes.slice(start, start + MAX_BATCH_WRITES);
       for (const write of chunk) {
@@ -232,6 +247,10 @@ export async function syncJciMalaysiaProjects({ db, actor, mode, retryRunId } = 
     console.log('[jci-malaysia-project-sync] completed', { runId: runRef.id, ...counts });
     return { runId: runRef.id, ...counts };
   } catch (error) {
+    if (error?.code === 'sync-cancelled') {
+      await runRef.update({ status: 'cancelled', phase: 'finalizing', completedAt: new Date().toISOString(), updatedAt: new Date().toISOString(), errorCode: 'cancelled', errorSummary: 'Stopped by a board or administrator.' }).catch(() => {});
+      return { runId: runRef.id, cancelled: true };
+    }
     await saveFailures().catch(() => {});
     await runRef.update({ status: 'failed', phase: 'finalizing', completedAt: new Date().toISOString(), updatedAt: new Date().toISOString(), errorCode: error?.code ?? 'sync_failed', errorSummary: text(error?.message).slice(0, 500), failed: failureRows.length }).catch(() => {});
     throw error;

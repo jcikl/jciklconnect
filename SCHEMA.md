@@ -1291,13 +1291,14 @@
 |--------|------|:----:|------------|----|----|
 | source | string | ✓ | `jci-malaysia-roadmap` | `jci-malaysia-project-sync-*` | 审计与问题追踪 |
 | mode | enum | ✓ | `scheduled` \| `manual` \| `retry` | 午夜计划任务、Events Management 一键同步或失败项重试 | 运行来源展示/诊断 |
-| status | enum | ✓ | `queued` \| `running` \| `completed` \| `completed_with_errors` \| `failed` | 服务端同步流程 | 可恢复进度与运维诊断 |
+| status | enum | ✓ | `queued` \| `running` \| `completed` \| `completed_with_errors` \| `failed` \| `cancelled` | 服务端同步流程；Board/Admin 可请求协作式终止 | 可恢复进度与运维诊断 |
 | phase | enum | ✓ | `queued` \| `loading_list` \| `loading_details` \| `loading_media` \| `comparing` \| `applying` \| `finalizing` | 服务端同步流程 | 进度面板阶段文案 |
 | progressPercent / processed / total | number | ✓ | `0–100`、当前步骤完成数、当前步骤总数 | 服务端节流写入 | 刷新后恢复实时进度 |
 | startedAt / updatedAt / completedAt | ISO string | ✓ / ✓ / — | 本次运行的起止及最后进度更新时间 | 服务端同步流程 | 运行诊断、停滞判定 |
 | retryOf | string \| null | — | 原失败 run ID | 手动失败项重试 | 运行链路追踪 |
-| source / created / updated / unchanged / skipped / failed | number | — | 来源记录与结果统计 | 服务端同步流程 | 审计摘要、失败重试入口 |
-| errorCode / errorSummary | string | — | 脱敏错误分类及长度上限 500 的说明 | 服务端同步流程 | 面板可读错误提示 |
+| source / created / updated / unchanged / skipped / failed | number | — | 当前及未来年份来源活动与结果统计（历史年份不进入此同步） | 服务端同步流程 | 审计摘要、失败重试入口 |
+| cancelledBy | string | — | 请求终止的 Board/Admin uid | `jci-malaysia-project-sync-cancel` | 审计与终止归属 |
+| errorCode / errorSummary | string | — | 脱敏错误分类及长度上限 500 的说明（含 `cancelled`） | 服务端同步流程 | 面板可读错误提示 |
 | `before/{projectId}` | subcollection | — | 每个被覆盖项目的来源托管字段旧值，仅在 update 前保存 | 服务端同步流程 | 手动回退依据；不含财务、报名、委员会等内部字段 |
 | `failures/{failureId}` | subcollection | — | 单项外部读取或写入失败：`roadmapId`、`phase`、`code`、`summary`、`lastAttemptAt`；客户端不可读 | 服务端同步流程 | 服务端精准重试依据 |
 
