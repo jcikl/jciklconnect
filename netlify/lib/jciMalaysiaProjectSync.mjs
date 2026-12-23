@@ -31,6 +31,13 @@ function datesFromDatetime(datetime) {
   const start = first.match(/\d{4}-\d{2}-\d{2}/)?.[0] ?? '';
   return { start, end: second.match(/\d{4}-\d{2}-\d{2}/)?.[0] ?? start, startTime: parseTime(first), endTime: parseTime(second) };
 }
+function malaysiaToday() {
+  const parts = new Intl.DateTimeFormat('en-US', {
+    timeZone: 'Asia/Kuala_Lumpur', year: 'numeric', month: '2-digit', day: '2-digit',
+  }).formatToParts(new Date());
+  const value = Object.fromEntries(parts.filter(part => part.type !== 'literal').map(part => [part.type, part.value]));
+  return `${value.year}-${value.month}-${value.day}`;
+}
 function projectType(group) {
   const value = text(group).toLowerCase();
   if (value.includes('event')) return 'event';
@@ -67,7 +74,7 @@ async function mapConcurrent(items, limit, worker, onProgress, shouldCancel) {
   return output;
 }
 
-async function loadSourceEvents({ onProgress, onFailure, onlyRoadmapIds, minYear, shouldCancel } = {}) {
+async function loadSourceEvents({ onProgress, onFailure, onlyRoadmapIds, startDateMin, shouldCancel } = {}) {
   await shouldCancel?.();
   await onProgress?.({ phase: 'loading_list', progressPercent: 5, processed: 0, total: 0 });
   const levels = await Promise.all(LEVELS.map(async level => {
@@ -80,8 +87,8 @@ async function loadSourceEvents({ onProgress, onFailure, onlyRoadmapIds, minYear
   }));
   await shouldCancel?.();
   const allEvents = levels.flat().filter(event => text(event?.id));
-  const currentAndFutureEvents = minYear
-    ? allEvents.filter(event => Number(datesFromDatetime(event.datetime).start.slice(0, 4)) >= minYear)
+  const currentAndFutureEvents = startDateMin
+    ? allEvents.filter(event => datesFromDatetime(event.datetime).start >= startDateMin)
     : allEvents;
   const events = onlyRoadmapIds?.size ? currentAndFutureEvents.filter(event => onlyRoadmapIds.has(String(event.id))) : currentAndFutureEvents;
   if (!events.length) throw new Error('JCI Malaysia returned no events');
@@ -194,20 +201,19 @@ export async function syncJciMalaysiaProjects({ db, actor, mode, retryRunId } = 
       if (!retryIds.size) throw new Error('This sync run has no retryable activity failures.');
     }
     // The scheduled invocation is 16:00 UTC, which is midnight in Malaysia.
-    // Derive the year in the business timezone so New Year's Day includes the new year.
-    const currentYear = Number(new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kuala_Lumpur', year: 'numeric' }).format(new Date()));
+    // Use the business date so only activities happening today or later are synchronized.
+    const startDateMin = malaysiaToday();
     const [sourceEvents, existingSnapshot] = await Promise.all([
-      loadSourceEvents({ onProgress: report, onFailure: recordFailure, onlyRoadmapIds: retryIds, minYear: currentYear, shouldCancel: ensureNotCancelled }),
+      loadSourceEvents({ onProgress: report, onFailure: recordFailure, onlyRoadmapIds: retryIds, startDateMin, shouldCancel: ensureNotCancelled }),
       db.collection('projects').where('roadmapId', '!=', null).get(),
     ]);
     await ensureNotCancelled();
     const existing = new Map(existingSnapshot.docs.map(snapshot => [String(snapshot.data().roadmapId ?? ''), { ref: snapshot.ref, data: snapshot.data() }]).filter(([id]) => id));
-    const createYears = new Set([String(currentYear), String(currentYear + 1)]); const syncedAt = new Date().toISOString();
+    const syncedAt = new Date().toISOString();
     await report({ phase: 'comparing', progressPercent: 72, processed: 0, total: sourceEvents.length });
     const writes = []; let created = 0; let updated = 0; let unchanged = 0; let skipped = 0;
     for (const event of sourceEvents) {
       const prior = existing.get(event.roadmapId);
-      if (!prior && !createYears.has(event.eventStartDate.slice(0, 4))) { skipped += 1; continue; }
       const external = managedPayload(event, syncedAt);
       if (prior) {
         const changed = Object.fromEntries(Object.entries(external).filter(([key, value]) => key !== 'jciMalaysiaSync' && !same(prior.data[key], value)));

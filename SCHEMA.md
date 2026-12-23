@@ -1296,7 +1296,7 @@
 | progressPercent / processed / total | number | ✓ | `0–100`、当前步骤完成数、当前步骤总数 | 服务端节流写入 | 刷新后恢复实时进度 |
 | startedAt / updatedAt / completedAt | ISO string | ✓ / ✓ / — | 本次运行的起止及最后进度更新时间 | 服务端同步流程 | 运行诊断、停滞判定 |
 | retryOf | string \| null | — | 原失败 run ID | 手动失败项重试 | 运行链路追踪 |
-| source / created / updated / unchanged / skipped / failed | number | — | 当前及未来年份来源活动与结果统计（历史年份不进入此同步） | 服务端同步流程 | 审计摘要、失败重试入口 |
+| source / created / updated / unchanged / skipped / failed | number | — | Asia/Kuala_Lumpur 当天及未来来源活动与结果统计（过去活动不进入此同步） | 服务端同步流程 | 审计摘要、失败重试入口 |
 | cancelledBy | string | — | 请求终止的 Board/Admin uid | `jci-malaysia-project-sync-cancel` | 审计与终止归属 |
 | errorCode / errorSummary | string | — | 脱敏错误分类及长度上限 500 的说明（含 `cancelled`） | 服务端同步流程 | 面板可读错误提示 |
 | `before/{projectId}` | subcollection | — | 每个被覆盖项目的来源托管字段旧值，仅在 update 前保存 | 服务端同步流程 | 手动回退依据；不含财务、报名、委员会等内部字段 |
