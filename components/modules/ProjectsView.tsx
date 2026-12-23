@@ -23,7 +23,7 @@ import { ProjectActivityDrawer } from './Projects/ProjectActivityDrawer';
 import { ProjectsTemplateModal } from './Projects/ProjectsTemplateModal';
 import { ProjectsDetailHeader } from './Projects/ProjectsDetailHeader';
 import { ProjectsListShell } from './Projects/ProjectsListShell';
-import { involvesLo } from '../../utils/loHosting.mjs';
+import { involvesLo, KL_LO_NAME } from '../../utils/loHosting.mjs';
 import { useJciMalaysiaProjectSync } from '../../hooks/useJciMalaysiaProjectSync';
 import { ProjectsSyncStatusPanel } from './Projects/ProjectsSyncStatusPanel';
 
@@ -51,28 +51,10 @@ export const ProjectsView: React.FC<{ onNavigate?: (view: string) => void; searc
   const [isImportModalOpen, setImportModalOpen] = useState(false);
   const [selectedProjectIds, setSelectedProjectIds] = useState<Set<string>>(new Set());
   const { setIsBatchMode } = useBatchMode();
-  const [selectedYear, setSelectedYear] = useState<number>(new Date().getFullYear());
   const canManageJciMalaysiaSync = isBoard || isAdmin;
   const jciMalaysiaSync = useJciMalaysiaProjectSync(canManageJciMalaysiaSync);
   const handledSyncCompletionRef = useRef<string | null>(null);
   const hasObservedSyncRunRef = useRef(false);
-
-  const availableYears = useMemo(() => {
-    const years = new Set<number>();
-    years.add(new Date().getFullYear());
-    projects.forEach(p => {
-      const dateStr = p.eventStartDate || p.startDate || p.date || p.proposedDate || p.createdAt;
-      if (dateStr) {
-        try {
-          const d = new Date(dateStr);
-          if (!isNaN(d.getTime())) {
-            years.add(d.getFullYear());
-          }
-        } catch { }
-      }
-    });
-    return Array.from(years).sort((a, b) => b - a);
-  }, [projects]);
 
   const [projectAccounts, setProjectAccounts] = useState<ProjectFinancialAccountType[]>([]);
   const [projectTrackerTransactions, setProjectTrackerTransactions] = useState<ProjectTransaction[]>([]);
@@ -116,7 +98,7 @@ export const ProjectsView: React.FC<{ onNavigate?: (view: string) => void; searc
     const today = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Kuala_Lumpur' }); // YYYY-MM-DD in MYT
     const term = (searchQuery || '').toLowerCase();
 
-    let filtered = projects;
+    let filtered = projects.filter(p => involvesLo(p as any, KL_LO_NAME));
 
     if (!isAdmin && member) {
       const loName = (LO_ID_TO_NAME[(member as any).loId ?? ''] ?? '').trim().toLowerCase();
@@ -130,20 +112,6 @@ export const ProjectsView: React.FC<{ onNavigate?: (view: string) => void; searc
     } else {
       return [];
     }
-
-    // Filter by year
-    filtered = filtered.filter(p => {
-      const dateStr = p.eventStartDate || p.startDate || p.date || p.proposedDate || p.createdAt;
-      if (dateStr) {
-        try {
-          const d = new Date(dateStr);
-          if (!isNaN(d.getTime())) {
-            return d.getFullYear() === selectedYear;
-          }
-        } catch { }
-      }
-      return selectedYear === new Date().getFullYear();
-    });
 
     if (term) {
       filtered = filtered.filter(p =>
@@ -159,7 +127,7 @@ export const ProjectsView: React.FC<{ onNavigate?: (view: string) => void; searc
     }
 
     return filtered;
-  }, [projects, activeTab, searchQuery, selectedYear, isAdmin, member]);
+  }, [projects, activeTab, searchQuery, isAdmin, member]);
 
   const handleBatchDelete = () => {
     if (selectedProjectIds.size === 0) return;
@@ -293,8 +261,26 @@ export const ProjectsView: React.FC<{ onNavigate?: (view: string) => void; searc
   const handleImport = useCallback(() => setImportModalOpen(true), []);
 
   const handleSyncJciMalaysia = useCallback(async (retryRunId?: string) => {
-    if (jciMalaysiaSync.activeRun || jciMalaysiaSync.starting) {
-      showToast('A JCI Malaysia sync is already in progress.', 'info');
+    if (jciMalaysiaSync.starting) return;
+    if (jciMalaysiaSync.activeRun) {
+      const activeRun = jciMalaysiaSync.activeRun;
+      setConfirmState({
+        open: true,
+        title: 'Restart JCI Malaysia sync?',
+        message: 'The current sync will be stopped before a new sync starts. Only one sync can run at a time.',
+        confirmLabel: 'Restart sync',
+        variant: 'warning',
+        onConfirm: async () => {
+          setConfirmState(CONFIRM_CLOSED);
+          try {
+            await jciMalaysiaSync.cancel(activeRun.id);
+            await jciMalaysiaSync.start(retryRunId);
+            showToast('JCI Malaysia sync restarted. Progress is saved below.', 'success');
+          } catch (error) {
+            showToast(error instanceof Error ? error.message : 'Could not restart JCI Malaysia sync', 'error');
+          }
+        },
+      });
       return;
     }
     try {
@@ -453,7 +439,6 @@ export const ProjectsView: React.FC<{ onNavigate?: (view: string) => void; searc
         <>
           {canManageJciMalaysiaSync && <ProjectsSyncStatusPanel
             latestRun={jciMalaysiaSync.latestRun}
-            runs={jciMalaysiaSync.runs}
             loading={jciMalaysiaSync.loading}
             error={jciMalaysiaSync.error}
             starting={jciMalaysiaSync.starting}
@@ -463,8 +448,6 @@ export const ProjectsView: React.FC<{ onNavigate?: (view: string) => void; searc
           />}
           <ProjectsListShell
           activeTab={activeTab}
-          availableYears={availableYears}
-          selectedYear={selectedYear}
           projects={displayedProjects}
           loading={loading}
           error={error}
@@ -483,7 +466,6 @@ export const ProjectsView: React.FC<{ onNavigate?: (view: string) => void; searc
             setSelectedProjectId(null);
             setSelectedProjectIds(new Set());
           }}
-          onYearChange={setSelectedYear}
           onSelectProject={setSelectedProjectId}
           onNewProposal={() => setIsCreating(true)}
           onImport={handleImport}

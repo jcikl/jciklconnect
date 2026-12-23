@@ -5,7 +5,6 @@ import type { JciMalaysiaProjectSyncRun } from '../../../services/jciMalaysiaPro
 
 interface ProjectsSyncStatusPanelProps {
   latestRun: JciMalaysiaProjectSyncRun | null;
-  runs: JciMalaysiaProjectSyncRun[];
   loading: boolean;
   error: string | null;
   starting: boolean;
@@ -45,7 +44,7 @@ function displayDate(value?: string) {
 }
 
 /** Board/admin-only durable run status for the JCI Malaysia project importer. */
-export const ProjectsSyncStatusPanel: React.FC<ProjectsSyncStatusPanelProps> = ({ latestRun, runs, loading, error, starting, onStart, onRetry, onCancel }) => {
+export const ProjectsSyncStatusPanel: React.FC<ProjectsSyncStatusPanelProps> = ({ latestRun, loading, error, starting, onStart, onRetry, onCancel }) => {
   const active = latestRun?.status === 'queued' || latestRun?.status === 'running';
   const retryable = latestRun && (latestRun.status === 'failed' || latestRun.status === 'completed_with_errors') && latestRun.failed > 0;
 
@@ -54,7 +53,7 @@ export const ProjectsSyncStatusPanel: React.FC<ProjectsSyncStatusPanelProps> = (
       className="mb-4"
       title="JCI Malaysia Roadmap sync"
       description="Live progress and recent results persist after refresh. External fields overwrite local values."
-      action={<Button size="sm" variant="outline" onClick={onStart} disabled={loading || starting || active} isLoading={starting}><RefreshCw size={15} className="mr-1.5" />Sync now</Button>}
+      action={<Button size="sm" variant="outline" onClick={onStart} disabled={loading || starting} isLoading={starting}><RefreshCw size={15} className="mr-1.5" />{active ? 'Restart sync' : 'Sync now'}</Button>}
     >
       {error ? (
         <div className="flex items-start gap-2 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800"><AlertTriangle size={16} className="mt-0.5 shrink-0" />{error} Check the deployed Firestore rules, then refresh.</div>
@@ -93,14 +92,6 @@ export const ProjectsSyncStatusPanel: React.FC<ProjectsSyncStatusPanelProps> = (
         </div>
       )}
 
-      {runs.length > 1 && (
-        <div className="mt-4 border-t border-slate-100 pt-3">
-          <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-400">Recent runs</p>
-          <div className="space-y-1.5">
-            {runs.slice(1, 5).map(run => <div key={run.id} className="flex items-center justify-between gap-3 text-xs text-slate-600"><span className="truncate">{displayDate(run.startedAt)}</span><span>{run.created} created · {run.updated} updated · {run.failed} failed</span><Badge variant={statusVariant(run.status)}>{statusLabel(run.status)}</Badge>{(run.status === 'queued' || run.status === 'running') && <button type="button" className="text-red-600 hover:underline disabled:opacity-50" disabled={starting} onClick={() => onCancel(run.id)}>Stop</button>}</div>)}
-          </div>
-        </div>
-      )}
       {latestRun?.status === 'completed' && <div className="mt-3 flex items-center gap-1.5 text-xs text-emerald-700"><CheckCircle2 size={14} />Finished {displayDate(latestRun.completedAt)}</div>}
     </Card>
   );

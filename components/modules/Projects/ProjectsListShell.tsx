@@ -12,7 +12,7 @@ import { loRoleIn } from '../../../utils/loHosting.mjs';
 const DEFAULT_PAGE_SIZE = 20;
 
 type ProjectsTab = 'projects' | 'past-projects' | 'templates';
-type HostingFilter = 'all' | 'hosting' | 'cohosting' | 'other';
+type HostingFilter = 'all' | 'hosting' | 'cohosting';
 
 const KL = 'jci kuala lumpur';
 
@@ -20,13 +20,10 @@ const HOSTING_TABS: { key: HostingFilter; label: string; short: string }[] = [
   { key: 'all',       label: 'All Events',                    short: 'All'      },
   { key: 'hosting',   label: 'Hosting: JCI Kuala Lumpur',    short: 'Hosting'  },
   { key: 'cohosting', label: 'Co-hosting: JCI Kuala Lumpur', short: 'Co-host'  },
-  { key: 'other',     label: 'Other Organizers',              short: 'Other'    },
 ];
 
 interface ProjectsListShellProps {
   activeTab: ProjectsTab;
-  availableYears: number[];
-  selectedYear: number;
   projects: Project[];
   loading: boolean;
   error: string | null;
@@ -41,7 +38,6 @@ interface ProjectsListShellProps {
   projectAccounts: ProjectFinancialAccountType[];
   projectTrackerTransactions: ProjectTransaction[];
   onActiveTabChange: (tab: ProjectsTab) => void;
-  onYearChange: (year: number) => void;
   onSelectProject: (projectId: string) => void;
   onNewProposal: () => void;
   onImport: () => void;
@@ -61,8 +57,6 @@ interface ProjectsListShellProps {
 
 export const ProjectsListShell: React.FC<ProjectsListShellProps> = ({
   activeTab,
-  availableYears,
-  selectedYear,
   projects,
   loading,
   error,
@@ -77,7 +71,6 @@ export const ProjectsListShell: React.FC<ProjectsListShellProps> = ({
   projectAccounts,
   projectTrackerTransactions,
   onActiveTabChange,
-  onYearChange,
   onSelectProject,
   onNewProposal,
   onImport,
@@ -112,7 +105,7 @@ export const ProjectsListShell: React.FC<ProjectsListShellProps> = ({
       const { isHosting, isCoHosting: isCo } = loRoleIn(p as any, KL);
       if (hostingFilter === 'hosting') return isHosting;
       if (hostingFilter === 'cohosting') return isCo;
-      return !isHosting && !isCo;
+      return false;
     });
   }, [projects, hostingFilter, searchQuery]);
 
@@ -138,20 +131,6 @@ export const ProjectsListShell: React.FC<ProjectsListShellProps> = ({
     else if (tab === 'Past Events') onActiveTabChange('past-projects');
     else onActiveTabChange('templates');
   };
-
-  const yearFilter = (compact = false) => (
-    <select
-      value={selectedYear}
-      onChange={(e) => onYearChange(Number(e.target.value))}
-      className={compact
-        ? "shrink-0 text-xs font-bold border border-slate-200 rounded-lg px-2 py-1.5 focus:ring-jci-blue focus:border-jci-blue bg-white outline-none transition-all cursor-pointer"
-        : "text-xs font-bold border border-slate-200 rounded-lg px-2.5 py-1.5 focus:ring-jci-blue focus:border-jci-blue bg-white shadow-sm outline-none transition-all cursor-pointer"}
-    >
-      {availableYears.map(year => (
-        <option key={year} value={year}>{year}</option>
-      ))}
-    </select>
-  );
 
   const pagination = filteredByHosting.length > 0 && (
     <Pagination
@@ -216,7 +195,6 @@ export const ProjectsListShell: React.FC<ProjectsListShellProps> = ({
           activeTab={mobileActiveTab}
           onTabChange={handleMobileTabChange}
         />
-        {activeTab !== 'templates' && yearFilter(true)}
       </div>
       {showProjects && (
         <div className="projects-mobile-search md:hidden relative">
@@ -285,8 +263,6 @@ export const ProjectsListShell: React.FC<ProjectsListShellProps> = ({
                       />
                     </div>
                   )}
-                  <span className="text-xs font-semibold text-slate-500">Year:</span>
-                  {yearFilter()}
                 </div>
               )}
             </div>
