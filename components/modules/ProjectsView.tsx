@@ -24,6 +24,7 @@ import { ProjectsTemplateModal } from './Projects/ProjectsTemplateModal';
 import { ProjectsDetailHeader } from './Projects/ProjectsDetailHeader';
 import { ProjectsListShell } from './Projects/ProjectsListShell';
 import { involvesLo } from '../../utils/loHosting.mjs';
+import { JciMalaysiaProjectSyncService } from '../../services/jciMalaysiaProjectSyncService';
 
 // Roadmap template bridge extracted to utils/roadmapUtils.ts
 // All sub-components extracted to Projects/ subdirectory
@@ -47,6 +48,7 @@ export const ProjectsView: React.FC<{ onNavigate?: (view: string) => void; searc
   const [isCreating, setIsCreating] = useState(false);
   const [isStatusUpdating, setIsStatusUpdating] = useState(false);
   const [isImportModalOpen, setImportModalOpen] = useState(false);
+  const [isSyncingJciMalaysia, setIsSyncingJciMalaysia] = useState(false);
   const [selectedProjectIds, setSelectedProjectIds] = useState<Set<string>>(new Set());
   const { setIsBatchMode } = useBatchMode();
   const [selectedYear, setSelectedYear] = useState<number>(new Date().getFullYear());
@@ -286,6 +288,22 @@ export const ProjectsView: React.FC<{ onNavigate?: (view: string) => void; searc
 
   const handleImport = useCallback(() => setImportModalOpen(true), []);
 
+  const handleSyncJciMalaysia = useCallback(async () => {
+    if (isSyncingJciMalaysia) return;
+    setIsSyncingJciMalaysia(true);
+    try {
+      const result = await JciMalaysiaProjectSyncService.start();
+      showToast(result.created !== undefined
+        ? `JCI Malaysia sync complete: ${result.created} added · ${result.updated ?? 0} updated`
+        : 'JCI Malaysia sync started. Refresh shortly for the latest activities.', 'success');
+      await loadProjects();
+    } catch (error) {
+      showToast(error instanceof Error ? error.message : 'JCI Malaysia sync failed', 'error');
+    } finally {
+      setIsSyncingJciMalaysia(false);
+    }
+  }, [isSyncingJciMalaysia, loadProjects, showToast]);
+
   const handleToggleSelection = useCallback((id: string) => {
     setSelectedProjectIds(prev => {
       const next = new Set(prev);
@@ -431,6 +449,8 @@ export const ProjectsView: React.FC<{ onNavigate?: (view: string) => void; searc
           onSelectProject={setSelectedProjectId}
           onNewProposal={() => setIsCreating(true)}
           onImport={handleImport}
+          onSyncJciMalaysia={handleSyncJciMalaysia}
+          isSyncingJciMalaysia={isSyncingJciMalaysia}
           onToggleSelection={handleToggleSelection}
           onSelectAll={handleSelectAll}
           onClearSelection={() => setSelectedProjectIds(new Set())}

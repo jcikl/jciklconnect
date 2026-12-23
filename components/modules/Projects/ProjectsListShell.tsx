@@ -45,6 +45,8 @@ interface ProjectsListShellProps {
   onSelectProject: (projectId: string) => void;
   onNewProposal: () => void;
   onImport: () => void;
+  onSyncJciMalaysia: () => void;
+  isSyncingJciMalaysia: boolean;
   onToggleSelection: (projectId: string) => void;
   onSelectAll: (ids: string[]) => void;
   onClearSelection: () => void;
@@ -79,6 +81,8 @@ export const ProjectsListShell: React.FC<ProjectsListShellProps> = ({
   onSelectProject,
   onNewProposal,
   onImport,
+  onSyncJciMalaysia,
+  isSyncingJciMalaysia,
   onToggleSelection,
   onSelectAll,
   onClearSelection,
@@ -171,6 +175,8 @@ export const ProjectsListShell: React.FC<ProjectsListShellProps> = ({
         onSelect={onSelectProject}
         onNewProposal={onNewProposal}
         onImport={onImport}
+        onSyncJciMalaysia={onSyncJciMalaysia}
+        isSyncingJciMalaysia={isSyncingJciMalaysia}
         isAdminOrBoard={isAdminOrBoard}
         selectedIds={selectedProjectIds}
         onToggleSelection={onToggleSelection}

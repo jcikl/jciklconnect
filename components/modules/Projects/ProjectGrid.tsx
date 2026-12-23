@@ -1,5 +1,5 @@
 import React from 'react';
-import { Zap, CheckCircle, Copy } from 'lucide-react';
+import { Zap, CheckCircle, Copy, RefreshCw } from 'lucide-react';
 import { Badge } from '../../ui/Common';
 import { Checkbox } from '../../ui/Form';
 import { LoadingState } from '../../ui/Loading';
@@ -14,6 +14,8 @@ interface ProjectGridProps {
   onSelect: (id: string) => void;
   onNewProposal: () => void;
   onImport: () => void;
+  onSyncJciMalaysia: () => void;
+  isSyncingJciMalaysia: boolean;
   isAdminOrBoard?: boolean;
   selectedIds?: Set<string>;
   onToggleSelection?: (id: string) => void;
@@ -29,6 +31,8 @@ const ProjectGridBase: React.FC<ProjectGridProps> = ({
   onSelect,
   onNewProposal,
   onImport,
+  onSyncJciMalaysia,
+  isSyncingJciMalaysia,
   isAdminOrBoard = false,
   selectedIds,
   onToggleSelection,
@@ -106,10 +110,16 @@ const ProjectGridBase: React.FC<ProjectGridProps> = ({
               </td>
               <td className="px-3 py-3">
                 {isAdminOrBoard && (
-                  <button onClick={(e) => { e.stopPropagation(); onImport(); }}
-                    className="inline-flex items-center gap-1 text-xs font-semibold text-slate-400 hover:text-jci-blue transition-colors">
-                    <Copy size={12} /> Import
-                  </button>
+                  <div className="flex items-center justify-end gap-3">
+                    <button onClick={(e) => { e.stopPropagation(); onSyncJciMalaysia(); }} disabled={isSyncingJciMalaysia}
+                      className="inline-flex items-center gap-1 text-xs font-semibold text-jci-blue hover:text-jci-navy disabled:opacity-50 transition-colors">
+                      <RefreshCw size={12} className={isSyncingJciMalaysia ? 'animate-spin' : ''} /> {isSyncingJciMalaysia ? 'Syncing…' : 'Sync JCI Malaysia'}
+                    </button>
+                    <button onClick={(e) => { e.stopPropagation(); onImport(); }}
+                      className="inline-flex items-center gap-1 text-xs font-semibold text-slate-400 hover:text-jci-blue transition-colors">
+                      <Copy size={12} /> Import
+                    </button>
+                  </div>
                 )}
               </td>
             </tr>

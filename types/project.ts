@@ -86,6 +86,8 @@ export interface Project {
   /** Co-hosting LO names. Legacy docs / old clients may hold one comma-separated string — read via utils/loHosting.mjs parseCoHosting. */
   coHosting?: string[];
   area?: string;
+  /** Provenance for fields managed by the JCI Malaysia Roadmap sync. */
+  jciMalaysiaSync?: { source: 'jci-malaysia-roadmap'; syncedAt: string };
   createdAt?: string;
   updatedAt?: string;
 }

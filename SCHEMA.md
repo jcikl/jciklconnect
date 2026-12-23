@@ -1221,6 +1221,7 @@
 | description | string | — | | 角色: B+；系统: 项目表单 | 项目详情与报告上下文 |
 | logoUrl | string | — | | 角色: B+；系统: 项目表单/媒体上传 | 项目展示 |
 | roadmapUrl | string | — | | 角色: B+；系统: 项目表单/媒体上传 | 项目路线图展示 |
+| jciMalaysiaSync | map | — | `{ source: 'jci-malaysia-roadmap', syncedAt: ISO string }`。仅 `jci-malaysia-project-sync-*` 服务端函数写入；标识 Roadmap 托管字段的最后来源同步。每日 MYT 00:00 自动运行，Board/Admin/Super Admin 也可在 Events Management 一键触发。 | 同步 run、审计及问题追踪；不作为前端权限依据 |
 | galleryUrls | string[] | — | | 角色: B+；系统: 项目媒体上传 | 项目图库展示 |
 | lead | string | — | | 角色: B+ / Board；系统: 项目表单 | 项目负责人展示 |
 | organizerId | string \| null | — | | 系统: `createProject(currentUserId)` / 当前 `auth.uid` | 项目负责人识别与权限 |
@@ -1280,6 +1281,21 @@
 | trainers[].durationHours | number | — | | 角色: Project Lead；系统: 项目表单 | 培训时长展示 |
 | createdAt | string | — | | 系统: 项目创建时写入 | 排序与审计 |
 | updatedAt | string | — | | 系统: 每次项目更新时写入 | 排序与审计 |
+
+---
+
+## `jciMalaysiaProjectSyncRuns`
+> **TS Interface:** server-only | **Access:** Admin SDK only
+
+| 字段路径 | 类型 | 必填 | 枚举值 / 说明 | 来 | 往 |
+|--------|------|:----:|------------|----|----|
+| source | string | ✓ | `jci-malaysia-roadmap` | `jci-malaysia-project-sync-*` | 审计与问题追踪 |
+| mode | enum | ✓ | `scheduled` \| `manual` | 午夜计划任务或 Events Management 一键同步 | 运行来源展示/诊断 |
+| status | enum | ✓ | `running` \| `completed` \| `failed` | 服务端同步流程 | 运维诊断 |
+| startedAt / completedAt | ISO string | ✓ / — | 本次运行的起止时间 | 服务端同步流程 | 运行诊断 |
+| source / created / updated / unchanged / failed | number | — | 来源记录与结果统计 | 服务端同步流程 | 审计摘要 |
+| error | string | — | 脱敏、长度上限 500 的失败原因 | 服务端同步流程 | 运行诊断 |
+| `before/{projectId}` | subcollection | — | 每个被覆盖项目的来源托管字段旧值，仅在 update 前保存 | 服务端同步流程 | 手动回退依据；不含财务、报名、委员会等内部字段 |
 
 ---
 
