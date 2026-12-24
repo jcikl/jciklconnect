@@ -4,8 +4,7 @@ import { Card, Badge, Drawer, useToast } from '../../ui/Common';
 import { MultiSelectDropdown } from '../../ui/MultiSelectDropdown';
 import type { Member, SpecialOffer } from '../../../types';
 import { getSpecialOfferSummary, hasSpecialOffer } from '../../../types/member';
-import { INDUSTRY_OPTIONS, IDEAL_REFERRAL_OPTIONS, BUSINESS_CATEGORIES_OPTIONS } from '../../../config/constants';
-import { normalizeIdealReferrals, joinIdealReferralIndustries } from '../../../utils/idealReferrals.mjs';
+import { INDUSTRY_OPTIONS, BUSINESS_CATEGORIES_OPTIONS } from '../../../config/constants';
 import { uploadMemberOfferLogoToCloudinary, uploadMemberOfferBannerToCloudinary } from '../../../services/cloudinaryService';
 import { RedeemAudienceFields } from '../../shared/RedeemAudienceFields';
 
@@ -258,22 +257,12 @@ const MemberDetailProfessionalTabBase: React.FC<MemberDetailProfessionalTabProps
                   />
                 </div>
                 <div>
-                  <label className="text-slate-500 block text-xs uppercase font-medium mb-1">Ideal Referral Industry</label>
-                  <MultiSelectDropdown
-                    options={INDUSTRY_OPTIONS}
-                    selected={normalizeIdealReferrals(inlineValues.idealReferralIndustry)}
-                    onChange={selected => setInlineValues({ ...inlineValues, idealReferralIndustry: joinIdealReferralIndustries(selected) })}
-                    placeholder="Select industries..."
-                  />
+                  <label className="text-slate-500 block text-xs uppercase font-medium mb-1">What I have</label>
+                  <textarea value={inlineValues.whatIHave ?? ''} onChange={e => setInlineValues({ ...inlineValues, whatIHave: e.target.value })} placeholder="People or resources I can offer" className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white" />
                 </div>
                 <div>
-                  <label className="text-slate-500 block text-xs uppercase font-medium mb-1">Ideal Referral</label>
-                  <MultiSelectDropdown
-                    options={IDEAL_REFERRAL_OPTIONS.map(opt => opt.label)}
-                    selected={normalizeIdealReferrals(inlineValues.idealReferral)}
-                    onChange={selected => setInlineValues({ ...inlineValues, idealReferral: selected })}
-                    placeholder="Select referrals..."
-                  />
+                  <label className="text-slate-500 block text-xs uppercase font-medium mb-1">What I need</label>
+                  <textarea value={inlineValues.whatINeed ?? ''} onChange={e => setInlineValues({ ...inlineValues, whatINeed: e.target.value })} placeholder="Collaboration or resources I need" className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white" />
                 </div>
               </div>
 
@@ -360,25 +349,21 @@ const MemberDetailProfessionalTabBase: React.FC<MemberDetailProfessionalTabProps
 
               {/* Divider */}
               <div className="border-t border-slate-100 pt-4 space-y-4">
-                {/* Ideal Referral — 2-col on sm+, stacked on mobile */}
+                {/* Business connections and resources */}
                 <div className="space-y-4">
                   <div>
-                    <span className="text-slate-500 text-xs uppercase font-medium">Ideal Referral Industry</span>
+                    <span className="text-slate-500 text-xs uppercase font-medium">What I have</span>
                     <div className="mt-1 text-slate-700 font-medium leading-snug">
-                      {member.idealReferralIndustry
-                        ? <span className="text-xs leading-relaxed">{normalizeIdealReferrals(member.idealReferralIndustry).join(', ')}</span>
+                      {member.business?.whatIHave
+                        ? <span className="text-sm whitespace-pre-wrap">{member.business.whatIHave}</span>
                         : <span className="text-slate-400 italic font-normal">None</span>}
                     </div>
                   </div>
                   <div>
-                    <span className="text-slate-500 text-xs uppercase font-medium">Ideal Referral</span>
+                    <span className="text-slate-500 text-xs uppercase font-medium">What I need</span>
                     <div className="flex flex-wrap gap-1 mt-1.5">
-                      {Array.isArray(member.business?.idealReferrals) && member.business?.idealReferrals.length > 0 ? (
-                        member.business?.idealReferrals.map((type, idx) => (
-                          <Badge key={idx} variant="info" className="text-[10px] bg-sky-50 text-sky-600 border-sky-100">{type}</Badge>
-                        ))
-                      ) : member.business?.idealReferrals ? (
-                        <span className="text-sm text-slate-700 font-medium">{member.business?.idealReferrals}</span>
+                      {member.business?.whatINeed ? (
+                        <span className="text-sm text-slate-700 font-medium whitespace-pre-wrap">{member.business.whatINeed}</span>
                       ) : (
                         <span className="text-slate-400 italic font-normal">None</span>
                       )}

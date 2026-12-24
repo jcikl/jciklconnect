@@ -1,5 +1,5 @@
 import { applyMemberUpdates, buildMemberCard, shouldHaveCard } from '../../utils/memberCard.mjs';
-import { normalizeIdealReferrals } from '../../utils/idealReferrals.mjs';
+import { FieldValue } from 'firebase-admin/firestore';
 import { getLiveOffers, todayIso } from '../../utils/specialOffers.mjs';
 import {
   businessProfileUpdates, cancelZoomMeeting, createZoomMeeting, personalProfileUpdates,
@@ -53,8 +53,8 @@ function businessSummary(member) {
     `**Logo:** ${business.companyLogoUrl ? 'Available' : 'Not set'}`,
     `**Categories:** ${list(business.businessCategory)}`,
     `**Products & services:** ${list(business.productsAndServices)}`,
-    `**Referral industries:** ${list(String(member?.idealReferralIndustry ?? '').split('||').filter(Boolean))}`,
-    `**Referral types:** ${list(normalizeIdealReferrals(business.idealReferralTypes))}`,
+    `**What I have:** ${business.whatIHave || 'Not set'}`,
+    `**What I need:** ${business.whatINeed || 'Not set'}`,
     `**International business:** ${business.acceptInternationalBusiness || 'Not set'}`,
     `**Live offers:** ${offers.length ? offers.map(offer => offer.description).join('; ') : 'None'}`,
   ].join('\n');
@@ -86,11 +86,11 @@ async function syncPublicBusinessListing(db, memberId, member) {
     logo: business.companyLogoUrl ?? '',
     businessCategory: Array.isArray(business.businessCategory) ? business.businessCategory.join(', ') : '',
     acceptsInternationalBusiness: business.acceptInternationalBusiness ?? 'No',
-    idealReferralTypes: normalizeIdealReferrals(business.idealReferralTypes),
+    whatIHave: business.whatIHave ?? '',
+    whatINeed: business.whatINeed ?? '',
     productsAndServices: Array.isArray(business.productsAndServices) ? business.productsAndServices : [],
     levelOfManagement: business.levelOfManagement ?? '',
     departmentAndPosition: business.departmentAndPosition ?? business.position ?? '',
-    interestedIndustries: String(member?.idealReferralIndustry ?? '').split('||').filter(Boolean),
     updatedAt: new Date().toISOString(),
   }, { merge: true });
 }
@@ -199,7 +199,10 @@ export async function executeFlowAction({ db, memberId, phone, flowKey, action, 
     if (!Object.keys(updates).length) throw new Error('No permitted profile changes');
     await db.collection('members').doc(memberId).update({ ...updates, updatedAt: new Date().toISOString(), updatedBy: memberId, updatedVia: 'whatsapp-flow' });
     const after = applyMemberUpdates(member, updates);
-    if (shouldHaveCard(after)) await db.collection('memberCards').doc(memberId).set(buildMemberCard(after), { merge: true });
+    if (shouldHaveCard(after)) {
+      const card = buildMemberCard(after);
+      await db.collection('memberCards').doc(memberId).set({ ...card, whatIHave: card.whatIHave ?? FieldValue.delete(), whatINeed: card.whatINeed ?? FieldValue.delete() }, { merge: true });
+    }
     await writeCommandAudit(db, { memberId, command: '/profile', outcome: 'personal_updated' });
     return { type: 'profile', message: 'Your personal profile was updated.' };
   }
@@ -211,7 +214,10 @@ export async function executeFlowAction({ db, memberId, phone, flowKey, action, 
     // Keep the existing public member-card projection aligned using its shared pure mapper.
     // No public identity, sharing or role fields are accepted from the Flow payload.
     const after = applyMemberUpdates(member, updates);
-    if (shouldHaveCard(after)) await db.collection('memberCards').doc(memberId).set(buildMemberCard(after), { merge: true });
+    if (shouldHaveCard(after)) {
+      const card = buildMemberCard(after);
+      await db.collection('memberCards').doc(memberId).set({ ...card, whatIHave: card.whatIHave ?? FieldValue.delete(), whatINeed: card.whatINeed ?? FieldValue.delete() }, { merge: true });
+    }
     await syncPublicBusinessListing(db, memberId, after);
     await writeCommandAudit(db, { memberId, command: '/profile', outcome: 'business_updated' });
     return { type: 'profile', message: 'Your business profile was updated and will be reflected in Business Connect shortly.' };
@@ -255,8 +261,10 @@ export async function getFlowData({ db, token, flowToken, action, screen, data }
           industry: member.business?.industry ?? '', companyDescription: member.business?.companyDescription ?? member.business?.introduction ?? '', companyLogoUrl: member.business?.companyLogoUrl ?? '',
           businessCategories: Array.isArray(member.business?.businessCategory) ? member.business.businessCategory.join('\n') : '',
           productsAndServices: Array.isArray(member.business?.productsAndServices) ? member.business.productsAndServices.join('\n') : '',
-          idealReferralIndustries: String(member.idealReferralIndustry ?? '').split('||').filter(Boolean).join('\n'),
-          idealReferralTypes: normalizeIdealReferrals(member.business?.idealReferralTypes).join('\n'),
+          whatIHave: member.business?.whatIHave ?? '',
+          whatINeed: member.business?.whatINeed ?? '',
+          // Existing published Flow may still request these keys during rollout; never expose old values.
+          idealReferralIndustries: '', idealReferralTypes: '',
           openToInternationalBusiness: member.business?.acceptInternationalBusiness === 'Yes' ? 'yes' : member.business?.acceptInternationalBusiness === 'Willing to Explore' ? 'explore' : 'no',
           businessConnectInfo: businessSummary(member), specialOffersInfo: getLiveOffers(member, todayIso()).length ? getLiveOffers(member, todayIso()).map(offer => `• ${offer.description}${offer.terms ? ` — ${offer.terms}` : ''}`).join('\n') : 'No live offers',
         },

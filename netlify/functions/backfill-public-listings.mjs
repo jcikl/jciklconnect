@@ -5,7 +5,6 @@
 // POST → execute.
 import { db, auth, hasAdminCredentials } from '../lib/firebaseAdmin.mjs';
 import { getLiveOffers, todayIso } from '../../utils/specialOffers.mjs';
-import { normalizeIdealReferrals } from '../../utils/idealReferrals.mjs';
 import { Timestamp } from 'firebase-admin/firestore';
 
 const ALLOWED_ORIGINS = ['https://app.jcikl.cc', 'http://localhost:3000', 'http://localhost:3001', 'http://localhost:3002'];
@@ -30,7 +29,6 @@ function mapMember(id, data) {
   if (!companyName?.trim()) return null;
 
   const businessCategory = data.businessCategory ?? business.businessCategory;
-  const idealReferralTypes = normalizeIdealReferrals(business.idealReferralTypes);
   const liveOffer = getLiveOffers(data, todayIso())[0];
 
   return {
@@ -48,11 +46,11 @@ function mapMember(id, data) {
     businessCategory: Array.isArray(businessCategory) ? businessCategory.join(', ') : (businessCategory || ''),
     acceptsInternationalBusiness: data.acceptInternationalBusiness ?? business.acceptInternationalBusiness ?? false,
     globalNetworkEnabled: data.globalNetworkEnabled || false,
-    idealReferralTypes,
+    whatIHave: business.whatIHave ?? '',
+    whatINeed: business.whatINeed ?? '',
     productsAndServices: Array.isArray(business.productsAndServices) ? business.productsAndServices : [],
     levelOfManagement: business.levelOfManagement || '',
     departmentAndPosition: business.departmentAndPosition || business.position || '',
-    interestedIndustries: Array.isArray(business.interestedIndustries) ? business.interestedIndustries : [],
   };
 }
 

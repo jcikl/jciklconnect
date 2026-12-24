@@ -9,15 +9,15 @@ import type { SisterChapterCard } from '../../utils/internationalCards';
 
 const item = (o: Partial<DirectoryItem> & { id: string }): DirectoryItem => ({
   key: `local:${o.id}`, source: 'local', name: o.id, avatarUrl: '', company: '', position: '',
-  chapter: 'JCI Kuala Lumpur', country: 'Malaysia', industry: '', categories: [], idealReferrals: [],
+  chapter: 'JCI Kuala Lumpur', country: 'Malaysia', industry: '', categories: [],
   hasDeal: false, dealSummary: '', acceptsInternationalBusiness: false, description: '', website: '', ...o,
 });
 
 const items: DirectoryItem[] = [
-  item({ id: 'a', industry: 'IT', categories: ['Service Provider'], idealReferrals: ['Banks'], hasDeal: true, acceptsInternationalBusiness: true }),
-  item({ id: 'b', industry: 'Finance', categories: ['Service Provider', 'Retailer'], idealReferrals: ['Lawyers'] }),
+  item({ id: 'a', industry: 'IT', categories: ['Service Provider'], whatIHave: 'A network', hasDeal: true, acceptsInternationalBusiness: true }),
+  item({ id: 'b', industry: 'Finance', categories: ['Service Provider', 'Retailer'], whatINeed: 'Technology partners' }),
   item({ id: 'c', source: 'sister', key: 'sister:c', chapter: 'JCI Singapore', country: 'Singapore', industry: 'IT', categories: ['Retailer'], hasDeal: true }),
-  item({ id: 'd', source: 'sister', key: 'sister:d', chapter: 'JCI Penang', country: 'Malaysia', industry: 'Food', idealReferrals: ['Banks'], acceptsInternationalBusiness: true }),
+  item({ id: 'd', source: 'sister', key: 'sister:d', chapter: 'JCI Penang', country: 'Malaysia', industry: 'Food', acceptsInternationalBusiness: true }),
 ];
 
 const f = (o: Partial<DirectoryFilters>): DirectoryFilters => ({ ...EMPTY_DIRECTORY_FILTERS, ...o });
@@ -37,9 +37,9 @@ describe('filterDirectoryItems', () => {
     expect(ids(filterDirectoryItems(items, f({ acceptsIntl: true }), ''))).toEqual(['a', 'd']);
     expect(ids(filterDirectoryItems(items, f({ hasDeal: true, acceptsIntl: true }), ''))).toEqual(['a']);
   });
-  it('matches multi-value sections (categories, ideal referrals) on any value', () => {
+  it('matches categories and searches the new free-text fields', () => {
     expect(ids(filterDirectoryItems(items, f({ categories: ['Retailer'] }), ''))).toEqual(['b', 'c']);
-    expect(ids(filterDirectoryItems(items, f({ idealReferrals: ['Banks'] }), ''))).toEqual(['a', 'd']);
+    expect(ids(filterDirectoryItems(items, f({}), 'technology partners'))).toEqual(['b']);
   });
   it('applies the search together with the filters', () => {
     expect(ids(filterDirectoryItems(items, f({ industries: ['IT'] }), 'singapore'))).toEqual(['c']);
@@ -66,7 +66,6 @@ describe('computeDirectoryFacets', () => {
     expect(counts(facets.chapters)).toEqual({ 'JCI Kuala Lumpur': 2, 'JCI Penang': 1, 'JCI Singapore': 1 });
     expect(counts(facets.industries)).toEqual({ Finance: 1, Food: 1, IT: 2 });
     expect(counts(facets.categories)).toEqual({ Retailer: 2, 'Service Provider': 2 });
-    expect(counts(facets.idealReferrals)).toEqual({ Banks: 2, Lawyers: 1 });
   });
 
   it('a section ignores its own selection but applies the others (facet behaviour)', () => {
@@ -114,7 +113,7 @@ describe('computeDirectoryFacets', () => {
 describe('countActiveDirectoryFilters / toggleFacetValue', () => {
   it('counts flags and selected values', () => {
     expect(countActiveDirectoryFilters(EMPTY_DIRECTORY_FILTERS)).toBe(0);
-    expect(countActiveDirectoryFilters(f({ hasDeal: true, countries: ['A', 'B'], idealReferrals: ['X'] }))).toBe(4);
+    expect(countActiveDirectoryFilters(f({ hasDeal: true, countries: ['A', 'B'] }))).toBe(3);
   });
   it('adds and removes a value without mutating the input', () => {
     const on = toggleFacetValue(EMPTY_DIRECTORY_FILTERS, 'chapters', 'JCI Penang');
@@ -133,7 +132,7 @@ describe('normalisers', () => {
     } as BusinessProfile;
     expect(businessToDirectoryItem(biz, { avatarUrl: 'av', position: 'CEO' })).toMatchObject({
       key: 'local:b1', source: 'local', name: 'Ali', company: 'Acme', position: 'CEO', chapter: 'JCI Kuala Lumpur',
-      country: 'Malaysia', categories: ['Service Provider', 'Retailer'], idealReferrals: ['Banks'], hasDeal: true,
+      country: 'Malaysia', categories: ['Service Provider', 'Retailer'], hasDeal: true,
       acceptsInternationalBusiness: true,
     });
     expect(businessToDirectoryItem({ ...biz, offer: '', acceptsInternationalBusiness: 'Willing to Explore' }, { avatarUrl: '', position: '' }))
@@ -148,7 +147,7 @@ describe('normalisers', () => {
     } as unknown as SisterChapterCard;
     expect(cardToDirectoryItem(card, n => `svg:${n}`)).toMatchObject({
       key: 'sister:c1', source: 'sister', name: 'Mei', avatarUrl: 'svg:Mei', company: 'Lion', chapter: 'JCI Singapore',
-      country: 'Singapore', categories: ['Retailer'], idealReferrals: ['Lawyers'], hasDeal: true, dealSummary: 'free',
+      country: 'Singapore', categories: ['Retailer'], hasDeal: true, dealSummary: 'free',
       acceptsInternationalBusiness: true,
     });
   });

@@ -211,7 +211,7 @@ Locked values are intentionally absent: legal / ID name, NRIC, date of birth, na
 | Screen | Components | Dynamic data / validation | Primary action |
 | --- | --- | --- | --- |
 | `BUSINESS_CORE` | Text inputs, company description multi-line input, industry dropdown | industry choices supplied by the canonical referral options list | Continue |
-| `BUSINESS_OFFERING` | Products/services multi-line input; business-category and ideal-referral multi-selects | choices supplied from canonical options; maximum selections set server-side | Continue |
+| `BUSINESS_OFFERING` | Products/services and business-category inputs; separate free-text What I have and What I need | resource fields represent connections/resources and desired collaboration, not products/services | Continue |
 | `BUSINESS_CONNECT` | International-business radio group; website input | URL validation | Review |
 | `BUSINESS_REVIEW` | Changed-field summary and Business Connect publication notice | required consent only if changing public visibility | Save business profile |
 | `BUSINESS_RESULT` | success / pending-review status | none | Done |
@@ -230,8 +230,8 @@ Locked values are intentionally absent: legal / ID name, NRIC, date of birth, na
     "industry": "Travel & Tourism",
     "businessCategories": ["Service Provider"],
     "productsAndServices": "Services offered",
-    "idealReferralIndustries": ["Event & Hospitality"],
-    "idealReferralTypes": ["Technology Partners"],
+    "whatIHave": "A network of event organizers",
+    "whatINeed": "Technology partners",
     "openToInternationalBusiness": true,
   }
 }

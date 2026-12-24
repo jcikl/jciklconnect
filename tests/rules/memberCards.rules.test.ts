@@ -135,11 +135,18 @@ describe.skipIf(!HOST)('firestore.rules — buildMemberCard output (emulator)', 
     expect(await commit('klMember', [{ path: 'memberCards/klMember', data: buildMemberCard(klMember) as unknown as Doc }])).toBe(OK);
   });
 
-  it('card with idealReferrals (from business.idealReferrals) is accepted', async () => {
-    const withReferrals = { ...aff1, business: { ...aff1.business, idealReferrals: ['Banks', 'Lawyers'] } };
-    const card = buildMemberCard(withReferrals) as unknown as Doc;
-    expect(card.idealReferrals).toEqual(['Banks', 'Lawyers']);
-    expect(await commit('aff1', [{ path: 'memberCards/aff1', data: card }])).toBe(OK);
+  it('allows resource text on shared cards and rejects it on unshared cards', async () => {
+    const sharing = { ...klMember, business: { ...klMember.business, whatIHave: 'A network', whatINeed: 'A partner' }, privacy: { shareCardInternationally: true } };
+    const { id: _id, ...doc } = sharing;
+    expect(await commit('klMember', [{ path: 'members/klMember', data: doc as Doc }])).toBe(OK);
+    const card = buildMemberCard(sharing) as unknown as Doc;
+    expect(card.whatIHave).toBe('A network');
+    expect(await commit('klMember', [{ path: 'memberCards/klMember', data: card }])).toBe(OK);
+    expect(await commit('klMember', [{ path: 'memberCards/klMember', data: { ...card, whatIHave: 123 } }])).toBe(DENIED);
+    const { id: _notSharedId, ...unshared } = { ...sharing, privacy: { shareCardInternationally: false } };
+    expect(await commit('klMember', [{ path: 'members/klMember', data: unshared as Doc }])).toBe(OK);
+    const privateCard = buildMemberCard(unshared) as unknown as Doc;
+    expect(await commit('klMember', [{ path: 'memberCards/klMember', data: { ...privateCard, whatINeed: 'A partner' } }])).toBe(DENIED);
   });
 
   it('card with idealReferrals plus another extra key is still rejected', async () => {

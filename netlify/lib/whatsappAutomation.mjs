@@ -167,12 +167,10 @@ export function businessProfileUpdates(payload) {
   if (logoUrl && !/^https:\/\/[^\s]+$/i.test(logoUrl)) delete updates['business.companyLogoUrl'];
   const categories = cleanLines(payload?.businessCategories, 12, 100);
   const products = cleanLines(payload?.productsAndServices, 20, 160);
-  const idealIndustries = cleanLines(payload?.idealReferralIndustries, 26, 100);
-  const idealTypes = cleanLines(payload?.idealReferralTypes, 20, 100);
   if (categories.length) updates['business.businessCategory'] = categories;
   if (products.length) updates['business.productsAndServices'] = products;
-  if (idealIndustries.length) updates.idealReferralIndustry = idealIndustries.join('||');
-  if (idealTypes.length) updates['business.idealReferralTypes'] = idealTypes;
+  if (typeof payload?.whatIHave === 'string') updates['business.whatIHave'] = cleanText(payload.whatIHave, 1200);
+  if (typeof payload?.whatINeed === 'string') updates['business.whatINeed'] = cleanText(payload.whatINeed, 1200);
   const international = cleanText(payload?.openToInternationalBusiness, 24);
   if (international === 'yes') updates['business.acceptInternationalBusiness'] = 'Yes';
   if (international === 'no') updates['business.acceptInternationalBusiness'] = 'No';

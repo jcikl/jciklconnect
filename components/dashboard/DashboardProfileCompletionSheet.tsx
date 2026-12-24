@@ -6,7 +6,6 @@ import { CheckCircle } from 'lucide-react';
 import { useToast } from '../ui/Common';
 import { Input, Select, Textarea } from '../ui/Form';
 import { MembersService } from '../../services/membersService';
-import { normalizeIdealReferrals } from '../../utils/idealReferrals.mjs';
 import {
   PROFILE_BASIC_LABELS,
   PROFILE_CONTACT_LABELS,
@@ -242,7 +241,8 @@ export const DashboardProfileCompletionSheet: React.FC<DashboardProfileCompletio
                 { label: 'Position / Title', value: member?.business?.departmentAndPosition },
                 { label: 'Business Categories', value: Array.isArray(member?.business?.businessCategory) && member.business.businessCategory.length > 0 ? member.business.businessCategory.join(', ') : undefined },
                 { label: 'Company Description', value: member?.business?.companyDescription },
-                { label: 'Ideal Referral', value: (normalizeIdealReferrals(member?.business?.idealReferrals).join(', ') || normalizeIdealReferrals(member?.idealReferralIndustry).join(', ')) || undefined },
+                { label: 'What I have', value: member?.business?.whatIHave },
+                { label: 'What I need', value: member?.business?.whatINeed },
                 { label: 'International Business', value: member?.business?.acceptInternationalBusiness },
                 { label: 'Level of Management', value: member?.business?.levelOfManagement },
               ].filter(row => row.value).map(row => (
@@ -277,11 +277,8 @@ export const DashboardProfileCompletionSheet: React.FC<DashboardProfileCompletio
                         value={val('companyDescription', member?.business?.companyDescription ?? '')}
                         onChange={e => set('companyDescription', e.target.value)} />
                     )}
-                    {missing.find(field => field.label === 'Ideal referral') && (
-                      <Input label="Ideal Referral" placeholder="e.g. SME owners in F&B industry"
-                        value={val('idealReferral', Array.isArray(member?.business?.idealReferrals) ? member.business.idealReferrals.join(', ') : '')}
-                        onChange={e => set('idealReferral', e.target.value)} />
-                    )}
+                    {missing.find(field => field.label === 'What I have') && <Textarea label="What I have" rows={2} value={val('whatIHave', member?.business?.whatIHave ?? '')} onChange={e => set('whatIHave', e.target.value)} />}
+                    {missing.find(field => field.label === 'What I need') && <Textarea label="What I need" rows={2} value={val('whatINeed', member?.business?.whatINeed ?? '')} onChange={e => set('whatINeed', e.target.value)} />}
                     {missing.find(field => field.label === 'International business') && (
                       <Select label="International Business"
                         value={val('acceptInternationalBusiness', member?.business?.acceptInternationalBusiness ?? '')}

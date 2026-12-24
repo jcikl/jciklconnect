@@ -38,12 +38,8 @@ export const SisterMemberDetailModal: React.FC<SisterMemberDetailModalProps> = (
             ))}
           </div>
         )}
-        {item.idealReferrals.length > 0 && (
-          <div>
-            <p className="mb-1 text-[10px] font-black uppercase tracking-wider text-slate-400">Ideal Referrals</p>
-            <p className="text-sm text-slate-700">{item.idealReferrals.join(', ')}</p>
-          </div>
-        )}
+        {item.whatIHave && <div><p className="mb-1 text-[10px] font-black uppercase tracking-wider text-slate-400">What I have</p><p className="text-sm text-slate-700 whitespace-pre-wrap">{item.whatIHave}</p></div>}
+        {item.whatINeed && <div><p className="mb-1 text-[10px] font-black uppercase tracking-wider text-slate-400">What I need</p><p className="text-sm text-slate-700 whitespace-pre-wrap">{item.whatINeed}</p></div>}
         {item.hasDeal && (
           <div className="rounded-xl border border-amber-100 bg-amber-50 p-3">
             <span className="mb-1 flex items-center gap-1 text-[10px] font-black uppercase tracking-wider text-amber-700"><Gift size={11} /> Sister Deal</span>

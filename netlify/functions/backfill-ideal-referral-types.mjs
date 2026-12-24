@@ -35,6 +35,7 @@ export default async (req) => {
 
   const callerUid = await verifyAdmin(req);
   if (!callerUid) return Response.json({ error: 'Forbidden' }, { status: 403, headers: cors });
+  return Response.json({ error: 'This legacy referral backfill has been retired.' }, { status: 410, headers: cors });
 
   const dryRun = req.method === 'GET';
 

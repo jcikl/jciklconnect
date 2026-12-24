@@ -391,7 +391,6 @@ export class DataImportExportService {
       'departmentandposition': 'departmentAndPosition',
       'industry': 'industry',
       'businesscategory': 'businessCategory',
-      'interestedindustries': 'interestedIndustries',
       'acceptinternationalbusiness': 'acceptInternationalBusiness',
       'specialoffer': 'specialOffer',
       'companylogourl': 'companyLogoUrl',
@@ -420,7 +419,7 @@ export class DataImportExportService {
       'skills': 'skills'
     };
 
-    const arrayFields = ['skills', 'hobbies', 'businessCategory', 'interestedIndustries'];
+    const arrayFields = ['skills', 'hobbies', 'businessCategory'];
 
     // Pre-fetch all existing member emails in one Firestore read to avoid O(n) per-row queries.
     // Map: normalised email → member id, used by checkIfRecordExists below.
@@ -438,6 +437,7 @@ export class DataImportExportService {
     const normalizedRows: Array<{ row: any; originalIndex: number }> = data.map((row, index) => {
       const normalizedRow: any = {};
       Object.keys(row).forEach(header => {
+        if (['interestedindustries', 'business.interestedindustries'].includes(header.toLowerCase())) return;
         const normalizedHeader = headerMapping[header.toLowerCase()] || header;
         let value = row[header];
 
@@ -847,7 +847,7 @@ export class DataImportExportService {
         // Basic Info
         'name', 'fullName', 'idNumber', 'email', 'dateOfBirth', 'gender', 'ethnicity', 'nationality', 'role', 'status', 'tier', 'points', 'joinDate', 'introducer', 'membershipType', 'duesYear', 'duesPaidDate', 'senatorCertified', 'bio', 'avatar',
         // 2. Professional & Business Information
-        'companyName', 'companyWebsite', 'companyDescription', 'departmentAndPosition', 'industry', 'businessCategory', 'interestedIndustries', 'acceptInternationalBusiness', 'specialOffer', 'companyLogoUrl',
+        'companyName', 'companyWebsite', 'companyDescription', 'departmentAndPosition', 'industry', 'businessCategory', 'acceptInternationalBusiness', 'specialOffer', 'companyLogoUrl',
         // 3. Contact Information (Personal & Emergency)
         'phone', 'alternatePhone', 'whatsappGroup', 'address', 'linkedin', 'facebook', 'instagram', 'wechat', 'emergencyContactName', 'emergencyContactPhone', 'emergencyContactRelationship',
         // 4. Apparel & Items

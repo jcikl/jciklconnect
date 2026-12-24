@@ -402,11 +402,19 @@ export class MembersService {
     if (data.business?.levelOfManagement !== undefined) business.levelOfManagement = data.business?.levelOfManagement;
     else if (data['business.levelOfManagement'] !== undefined) business.levelOfManagement = data['business.levelOfManagement'];
     else if (data.levelOfManagement !== undefined) business.levelOfManagement = data.levelOfManagement;
-    if (data.business?.interestedIndustries !== undefined) business.interestedIndustries = data.business?.interestedIndustries;
+    delete business.interestedIndustries;
+    delete result.interestedIndustries;
+    delete result['business.interestedIndustries'];
     if (data.business?.idealReferralTypes !== undefined) business.idealReferralTypes = normalizeIdealReferrals(data.business?.idealReferralTypes);
     else if (data['business.idealReferralTypes'] !== undefined) business.idealReferralTypes = normalizeIdealReferrals(data['business.idealReferralTypes']);
     if (data.business?.productsAndServices !== undefined) business.productsAndServices = data.business?.productsAndServices;
     else if (data['business.productsAndServices'] !== undefined) business.productsAndServices = data['business.productsAndServices'];
+    if (data.business?.whatIHave !== undefined) business.whatIHave = data.business.whatIHave;
+    else if (data['business.whatIHave'] !== undefined) business.whatIHave = data['business.whatIHave'];
+    if (data.business?.whatINeed !== undefined) business.whatINeed = data.business.whatINeed;
+    else if (data['business.whatINeed'] !== undefined) business.whatINeed = data['business.whatINeed'];
+    delete result['business.whatIHave'];
+    delete result['business.whatINeed'];
     if (data.business?.bookmarkedBusinessIds !== undefined) business.bookmarkedBusinessIds = data.business?.bookmarkedBusinessIds;
     else if (data.bookmarkedBusinessIds !== undefined) business.bookmarkedBusinessIds = data.bookmarkedBusinessIds;
 

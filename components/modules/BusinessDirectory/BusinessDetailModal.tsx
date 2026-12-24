@@ -4,7 +4,6 @@ import type { BusinessProfile, Member, SpecialOffer } from '../../../types';
 import { Button, Modal } from '../../ui/Common';
 import { useSheetGestures } from '../../../hooks/useSheetGestures';
 import { getInitialsSvg } from './businessDirectoryUtils';
-import { normalizeIdealReferrals } from '../../../utils/idealReferrals.mjs';
 
 interface BusinessDetailModalProps {
   isOpen: boolean;
@@ -40,11 +39,8 @@ export const BusinessDetailModal: React.FC<BusinessDetailModalProps> = ({
   const intlStatus = ownerMember?.business?.acceptInternationalBusiness ?? business.acceptsInternationalBusiness;
   const businessCategories = ownerMember?.business?.businessCategory ?? [];
   const productsAndServices = ownerMember?.business?.productsAndServices ?? [];
-  const idealReferralIndustries = normalizeIdealReferrals(ownerMember?.idealReferralIndustry);
-  const idealReferralTypes: string[] = ownerMember?.business?.idealReferralTypes
-    ?? ownerMember?.business?.idealReferrals
-    ?? business.idealReferralTypes
-    ?? [];
+  const whatIHave = ownerMember?.business?.whatIHave ?? business.whatIHave;
+  const whatINeed = ownerMember?.business?.whatINeed ?? business.whatINeed;
 
   const rawOffers: SpecialOffer[] = ownerMember?.business?.specialOffers
     ?? (ownerMember?.business?.specialOffer
@@ -59,7 +55,6 @@ export const BusinessDetailModal: React.FC<BusinessDetailModalProps> = ({
       ? [{ description: business.offer, terms: business.offerTerms, expiryDate: business.offerExpiry }]
       : [];
 
-  const hasReferralSection = idealReferralIndustries.length > 0 || idealReferralTypes.length > 0;
   const hasCategoriesSection = businessCategories.length > 0 || productsAndServices.length > 0;
 
   return (
@@ -159,34 +154,10 @@ export const BusinessDetailModal: React.FC<BusinessDetailModalProps> = ({
           </div>
         )}
 
-        {/* Ideal referrals */}
-        {hasReferralSection && (
-          <div className="directory-detail-section">
-            <div>
-              <p className="text-[10px] font-black text-slate-400 uppercase tracking-wider mb-2">Looking for referrals in</p>
-              {idealReferralIndustries.length > 0 && (
-                <div className="mb-2">
-                  <p className="text-[10px] text-slate-400 uppercase font-medium tracking-wide mb-1">Industries</p>
-                  <div className="flex flex-wrap gap-1.5">
-                    {idealReferralIndustries.map(ind => (
-                      <span key={ind} className="px-2 py-1 bg-blue-50 text-blue-700 rounded-full text-[11px] font-semibold border border-blue-100">{ind}</span>
-                    ))}
-                  </div>
-                </div>
-              )}
-              {idealReferralTypes.length > 0 && (
-                <div>
-                  <p className="text-[10px] text-slate-400 uppercase font-medium tracking-wide mb-1">Referral types</p>
-                  <div className="flex flex-wrap gap-1.5">
-                    {idealReferralTypes.map(ref => (
-                      <span key={ref} className="px-2 py-1 bg-blue-50 text-blue-700 rounded-full text-[11px] font-semibold border border-blue-100">{ref}</span>
-                    ))}
-                  </div>
-                </div>
-              )}
-            </div>
-          </div>
-        )}
+        {(whatIHave || whatINeed) && <div className="directory-detail-section space-y-4">
+          {whatIHave && <div><p className="text-[10px] font-black text-slate-400 uppercase tracking-wider mb-1">What I have</p><p className="text-sm text-slate-600 whitespace-pre-wrap">{whatIHave}</p></div>}
+          {whatINeed && <div><p className="text-[10px] font-black text-slate-400 uppercase tracking-wider mb-1">What I need</p><p className="text-sm text-slate-600 whitespace-pre-wrap">{whatINeed}</p></div>}
+        </div>}
 
         {/* Offers */}
         {offersToShow.length > 0 && (

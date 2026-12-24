@@ -110,7 +110,6 @@ const MIGRATIONS = [
   { flatField: 'connections',      nestedPath: 'business.connections',      existsFn: (d) => d.business?.connections != null,      deleteFlat: true  },
   { flatField: 'levelOfManagement',     nestedPath: 'business.levelOfManagement',     existsFn: (d) => d.business?.levelOfManagement != null,     deleteFlat: true  },
   { flatField: 'departmentAndPosition', nestedPath: 'business.departmentAndPosition', existsFn: (d) => d.business?.departmentAndPosition != null, deleteFlat: true  },
-  { flatField: 'interestedIndustries',  nestedPath: 'business.interestedIndustries',  existsFn: (d) => d.business?.interestedIndustries != null,  deleteFlat: true  },
   { flatField: 'idealReferralTypes',    nestedPath: 'business.idealReferralTypes',    existsFn: (d) => d.business?.idealReferralTypes != null,    deleteFlat: true  },
   {
     flatField: 'profession',

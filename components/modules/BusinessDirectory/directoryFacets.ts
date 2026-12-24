@@ -22,7 +22,8 @@ export interface DirectoryItem {
   country: string;
   industry: string;
   categories: string[];
-  idealReferrals: string[];
+  whatIHave?: string;
+  whatINeed?: string;
   hasDeal: boolean;
   dealSummary: string;
   acceptsInternationalBusiness: boolean;
@@ -34,7 +35,7 @@ export interface DirectoryItem {
 }
 
 /** Multi-value sections: OR inside a section, AND across sections. */
-export type FacetSection = 'countries' | 'chapters' | 'industries' | 'categories' | 'idealReferrals';
+export type FacetSection = 'countries' | 'chapters' | 'industries' | 'categories';
 export type FacetFlag = 'hasDeal' | 'acceptsIntl';
 
 export interface DirectoryFilters {
@@ -44,15 +45,14 @@ export interface DirectoryFilters {
   chapters: string[];
   industries: string[];
   categories: string[];
-  idealReferrals: string[];
 }
 
 export const EMPTY_DIRECTORY_FILTERS: DirectoryFilters = {
-  hasDeal: false, acceptsIntl: false, countries: [], chapters: [], industries: [], categories: [], idealReferrals: [],
+  hasDeal: false, acceptsIntl: false, countries: [], chapters: [], industries: [], categories: [],
 };
 
 /** Display order of the multi-value sections (after Quick Filters). */
-export const FACET_SECTIONS: FacetSection[] = ['countries', 'chapters', 'industries', 'categories', 'idealReferrals'];
+export const FACET_SECTIONS: FacetSection[] = ['countries', 'chapters', 'industries', 'categories'];
 
 export interface FacetOption { value: string; count: number }
 
@@ -63,7 +63,6 @@ export interface DirectoryFacets {
   chapters: FacetOption[];
   industries: FacetOption[];
   categories: FacetOption[];
-  idealReferrals: FacetOption[];
 }
 
 const splitList = (v: string | undefined): string[] =>
@@ -88,7 +87,8 @@ export function businessToDirectoryItem(
     country: KL_CHAPTER.country ?? 'Malaysia',
     industry: biz.industry ?? '',
     categories: splitList(biz.businessCategory),
-    idealReferrals: biz.idealReferralTypes ?? [],
+    whatIHave: biz.whatIHave,
+    whatINeed: biz.whatINeed,
     hasDeal: !!biz.offer,
     dealSummary: biz.offer ?? '',
     acceptsInternationalBusiness: intl === 'Yes' || intl === true,
@@ -117,7 +117,8 @@ export function cardToDirectoryItem(card: SisterChapterCard, fallbackAvatar: (na
     country: card.sisterChapter?.country || card.country || '',
     industry: card.industry ?? '',
     categories: card.businessCategory ?? [],
-    idealReferrals: card.idealReferrals ?? [],
+    whatIHave: card.whatIHave,
+    whatINeed: card.whatINeed,
     hasDeal: !!cardDeal,
     dealSummary: cardDeal,
     acceptsInternationalBusiness: card.acceptInternationalBusiness === 'Yes',
@@ -135,7 +136,6 @@ function valuesOf(item: DirectoryItem, section: FacetSection): string[] {
     case 'chapters': return item.chapter ? [item.chapter] : [];
     case 'industries': return item.industry ? [item.industry] : [];
     case 'categories': return item.categories;
-    case 'idealReferrals': return item.idealReferrals;
   }
 }
 
@@ -143,7 +143,7 @@ function valuesOf(item: DirectoryItem, section: FacetSection): string[] {
 export function matchesDirectorySearch(item: DirectoryItem, term: string): boolean {
   const q = term.trim().toLowerCase();
   if (!q) return true;
-  return [item.name, item.chineseName, item.company, item.chapter, item.industry, ...item.categories]
+  return [item.name, item.chineseName, item.company, item.chapter, item.industry, item.whatIHave, item.whatINeed, ...item.categories]
     .some(v => !!v && v.toLowerCase().includes(q));
 }
 
@@ -193,7 +193,6 @@ export function computeDirectoryFacets(items: DirectoryItem[], filters: Director
     chapters: section('chapters'),
     industries: section('industries'),
     categories: section('categories'),
-    idealReferrals: section('idealReferrals'),
   };
 }
 

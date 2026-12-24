@@ -46,7 +46,6 @@ export function mapMemberToBusinessProfile(id: string, data: Record<string, unkn
   }
 
   const businessCategory = business.businessCategory;
-  const idealReferralTypes = normalizeIdealReferrals(business.idealReferralTypes);
   // First live (active, not expired) offer across both formats (business.specialOffers / legacy specialOffer).
   const liveOffer = getLiveOffers(data, todayIso())[0];
 
@@ -72,11 +71,11 @@ export function mapMemberToBusinessProfile(id: string, data: Record<string, unkn
     businessCategory: Array.isArray(businessCategory) ? businessCategory.join(', ') : ((businessCategory as string) || ''),
     acceptsInternationalBusiness: (business.acceptInternationalBusiness as boolean | undefined) ?? false,
     globalNetworkEnabled: (data.globalNetworkEnabled as boolean | undefined) || false,
-    idealReferralTypes,
     productsAndServices: (business.productsAndServices as string[] | undefined) || [],
+    whatIHave: (business.whatIHave as string | undefined) || '',
+    whatINeed: (business.whatINeed as string | undefined) || '',
     levelOfManagement: (business.levelOfManagement as string | undefined) || '',
     departmentAndPosition: (business.departmentAndPosition as string | undefined) || (business.position as string | undefined) || '',
-    interestedIndustries: (business.interestedIndustries as string[] | undefined) || [],
   };
 }
 
@@ -97,9 +96,10 @@ function mapListingDoc(id: string, data: Record<string, unknown>): BusinessProfi
     globalNetworkEnabled: (data.globalNetworkEnabled as boolean | undefined) || false,
     idealReferralTypes: normalizeIdealReferrals(data.idealReferralTypes as string[] | undefined),
     productsAndServices: (data.productsAndServices as string[] | undefined) || [],
+    whatIHave: (data.whatIHave as string | undefined) || '',
+    whatINeed: (data.whatINeed as string | undefined) || '',
     levelOfManagement: (data.levelOfManagement as string | undefined) || '',
     departmentAndPosition: (data.departmentAndPosition as string | undefined) || '',
-    interestedIndustries: (data.interestedIndustries as string[] | undefined) || [],
   };
 }
 

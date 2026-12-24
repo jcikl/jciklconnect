@@ -5,8 +5,7 @@ import { MultiSelectDropdown } from '../ui/MultiSelectDropdown';
 import { Combobox } from '../ui/Combobox';
 import { Member, Project, UserRole, MemberTier, MembershipType, MembershipDues, MembershipRuleConfig } from '../../types';
 import { usePermissions } from '../../hooks/usePermissions';
-import { MEMBER_SELF_EDITABLE_FIELDS, INDUSTRY_OPTIONS, IDEAL_REFERRAL_OPTIONS, BUSINESS_CATEGORIES_OPTIONS, nationalityOptionsForValue } from '../../config/constants';
-import { normalizeIdealReferrals, joinIdealReferralIndustries } from '../../utils/idealReferrals.mjs';
+import { MEMBER_SELF_EDITABLE_FIELDS, INDUSTRY_OPTIONS, BUSINESS_CATEGORIES_OPTIONS, nationalityOptionsForValue } from '../../config/constants';
 import {
   MembershipConfigService,
   computeMembershipTypeFromMember,
@@ -78,13 +77,12 @@ function initFormValues(member: Member) {
     companyDescription: member.business?.companyDescription ?? '',
     departmentAndPosition: member.business?.departmentAndPosition ?? '',
     levelOfManagement: member.business?.levelOfManagement ?? '',
-    idealReferralIndustry: member.idealReferralIndustry || '',
-    idealReferral: member.business?.idealReferralTypes || [],
     acceptInternationalBusiness: member.business?.acceptInternationalBusiness || '',
     businessCategory: Array.isArray(member.business?.businessCategory) ? member.business?.businessCategory : (member.business?.businessCategory ? [member.business?.businessCategory] : []),
     industry: member.industry || '',
-    interestedIndustries: (() => { const v = member.business?.interestedIndustries; return Array.isArray(v) ? v : (v ? [v as string] : []); })(),
     productsAndServices: Array.isArray(member.business?.productsAndServices) ? member.business.productsAndServices : [],
+    whatIHave: member.business?.whatIHave ?? '',
+    whatINeed: member.business?.whatINeed ?? '',
 
     // Contact Information
     phone: member.contact?.phone || '',
@@ -194,7 +192,6 @@ export const MemberEditForm: React.FC<MemberEditFormProps> = ({ member, onSubmit
       .split(',')
       .map(s => s.trim())
       .filter(s => s.length > 0);
-    const interestedIndustriesArr = formValues.interestedIndustries;
 
     const senatorshipLocked = member.jciCareer?.senatorship?.boardValidated === true;
     const senatorshipIdValue = senatorshipLocked
@@ -241,11 +238,8 @@ export const MemberEditForm: React.FC<MemberEditFormProps> = ({ member, onSubmit
       companyDescription: formValues.companyDescription || undefined,
       departmentAndPosition: formValues.departmentAndPosition || undefined,
       levelOfManagement: formValues.levelOfManagement || undefined,
-      idealReferralIndustry: formValues.idealReferralIndustry || undefined,
-      'business.idealReferralTypes': formValues.idealReferral || undefined,
       businessCategory: formValues.businessCategory.length > 0 ? formValues.businessCategory : undefined,
       industry: formValues.industry || undefined,
-      interestedIndustries: interestedIndustriesArr.length > 0 ? interestedIndustriesArr : undefined,
       alternatePhone: formValues.alternatePhone || member.contact?.alternatePhone,
       address: formValues.address || undefined,
       linkedin: formValues.linkedin || undefined,
@@ -274,8 +268,9 @@ export const MemberEditForm: React.FC<MemberEditFormProps> = ({ member, onSubmit
       'business.companyDescription': formValues.companyDescription || undefined,
       'business.departmentAndPosition': formValues.departmentAndPosition || undefined,
       'business.levelOfManagement': formValues.levelOfManagement || undefined,
-      'business.interestedIndustries': interestedIndustriesArr.length > 0 ? interestedIndustriesArr : undefined,
       'business.productsAndServices': (formValues.productsAndServices as string[]).length > 0 ? formValues.productsAndServices : undefined,
+      'business.whatIHave': formValues.whatIHave,
+      'business.whatINeed': formValues.whatINeed,
       'business.acceptInternationalBusiness': formValues.acceptInternationalBusiness || undefined,
       'others.shirtStyle': formValues.cutStyle || undefined,
       'others.tshirtSize': formValues.tshirtSize || undefined,
@@ -639,23 +634,13 @@ export const MemberEditForm: React.FC<MemberEditFormProps> = ({ member, onSubmit
               </div>
 
               <div className="mt-2">
-                <label className="text-slate-500 block text-xs uppercase font-medium mb-1">Ideal Referral Industry</label>
-                <MultiSelectDropdown
-                  options={INDUSTRY_OPTIONS}
-                  selected={normalizeIdealReferrals(formValues.idealReferralIndustry)}
-                  onChange={selected => handleChange('idealReferralIndustry', joinIdealReferralIndustries(selected))}
-                  placeholder="Select industries..."
-                />
+                <label className="text-slate-500 block text-xs uppercase font-medium mb-1">What I have</label>
+                <textarea value={formValues.whatIHave} onChange={e => handleChange('whatIHave', e.target.value)} placeholder="People or resources I can offer" className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
               </div>
 
               <div className="mt-2">
-                <label className="text-slate-500 block text-xs uppercase font-medium mb-1">Ideal Referral</label>
-                <MultiSelectDropdown
-                  options={IDEAL_REFERRAL_OPTIONS.map(opt => opt.label)}
-                  selected={normalizeIdealReferrals(formValues.idealReferral)}
-                  onChange={selected => handleChange('idealReferral', selected)}
-                  placeholder="Select referrals..."
-                />
+                <label className="text-slate-500 block text-xs uppercase font-medium mb-1">What I need</label>
+                <textarea value={formValues.whatINeed} onChange={e => handleChange('whatINeed', e.target.value)} placeholder="Collaboration or resources I need" className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
               </div>
             </div>
 
@@ -692,27 +677,6 @@ export const MemberEditForm: React.FC<MemberEditFormProps> = ({ member, onSubmit
                 onChange={selected => handleChange('businessCategory', selected)}
                 placeholder="Select categories..."
               />
-            </div>
-            <div className="col-span-1 md:col-span-2 pt-2">
-              <label className="text-slate-500 block text-xs uppercase font-medium mb-1">Interested Industries</label>
-              <div className="flex flex-wrap gap-2 p-2 border border-slate-200 rounded-lg bg-slate-50/30">
-                {INDUSTRY_OPTIONS.map(opt => (
-                  <label key={opt} className="cursor-pointer">
-                    <input
-                      type="checkbox"
-                      checked={formValues.interestedIndustries.includes(opt)}
-                      onChange={(e) => {
-                        const newIndustries = e.target.checked
-                          ? [...formValues.interestedIndustries, opt]
-                          : formValues.interestedIndustries.filter(i => i !== opt);
-                        handleChange('interestedIndustries', newIndustries);
-                      }}
-                      className="hidden"
-                    />
-                    <span className={`inline-block px-3 py-1.5 rounded-lg text-[10px] md:text-xs font-bold md:font-medium transition-colors border-2 ${formValues.interestedIndustries.includes(opt) ? 'bg-sky-500 text-white border-sky-500 shadow-sm' : 'bg-white text-slate-700 border-slate-300 hover:border-sky-500'}`}>{opt}</span>
-                  </label>
-                ))}
-              </div>
             </div>
             <div className="col-span-1 md:col-span-2 pt-2">
               <label className="text-slate-500 block text-xs uppercase font-medium mb-1">Products &amp; Services</label>

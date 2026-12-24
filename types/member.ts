@@ -233,6 +233,8 @@ export interface Member {
     idealReferralTypes?: string[];
     bookmarkedBusinessIds?: string[];
     productsAndServices?: string[];
+    whatIHave?: string;
+    whatINeed?: string;
   };
   jciCareer?: {
     membershipType: MembershipType;
@@ -409,6 +411,8 @@ export interface MemberCard {
   specialOffers?: MemberCardOffer[];
   /** Same source, order and normalisation as the local directory's idealReferralTypes (business.idealReferralTypes, else business.idealReferrals ?? idealReferral ?? idealReferrals); omitted when empty. */
   idealReferrals?: string[];
+  whatIHave?: string;
+  whatINeed?: string;
   /** Primary phone (contact.phone). Present only when international is true. */
   phone?: string;
   /** Non-empty social links (linkedin / facebook / instagram / wechat). Present only when international is true. */
@@ -457,6 +461,8 @@ export interface BusinessProfile {
   acceptsInternationalBusiness?: 'Yes' | 'No' | 'Willing to Explore' | boolean;
   idealReferralTypes?: string[];
   productsAndServices?: string[];
+  whatIHave?: string;
+  whatINeed?: string;
   interestedIndustries?: string[];
   jciChapters?: string[];
   levelOfManagement?: string;

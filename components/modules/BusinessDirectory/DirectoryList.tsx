@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Bookmark, Gift, Globe, Info, LayoutList, Lock, Search, Send, SlidersHorizontal, Star } from 'lucide-react';
+import { Bookmark, Gift, Globe, Info, LayoutList, Lock, Search, Send, SlidersHorizontal } from 'lucide-react';
 import { Button } from '../../ui/Common';
 import { LoadingState } from '../../ui/Loading';
 import { ShareCardNotice } from './ShareCardNotice';
@@ -7,7 +7,7 @@ import type { DirectoryItem } from './directoryFacets';
 
 /** 0 = bookmarked, 1 = ideal match, 2 = everything else (list order and mobile tabs). */
 export type DirectoryScore = 0 | 1 | 2;
-type DirectoryQuickFilter = 'all' | 'bookmarked' | 'ideal' | 'global';
+type DirectoryQuickFilter = 'all' | 'bookmarked' | 'global';
 
 interface IndustryGroup {
   industry: string;
@@ -119,7 +119,6 @@ const DirectoryProfileCard: React.FC<DirectoryProfileCardProps> = ({
       <div className="directory-profile-person">
         <div className="directory-profile-name-row">
           <h3>{item.name}</h3>
-          {!isGuest && score === 1 && <span className="directory-ideal-mark">Ideal</span>}
         </div>
         {item.chineseName && <p className="directory-profile-chinese">{item.chineseName}</p>}
         {item.position && <p className="directory-profile-position">{item.position}</p>}
@@ -184,14 +183,13 @@ export const DirectoryList: React.FC<DirectoryListProps> = ({
   onBookmarkToggle,
 }) => {
   const [quickFilter, setQuickFilter] = useState<DirectoryQuickFilter>('all');
+  const [selectedIndustry, setSelectedIndustry] = useState<string | null>(null);
 
   const mobileItems = isGuest ? items : quickFilter === 'bookmarked'
     ? items.filter(i => getScore(i) === 0)
-    : quickFilter === 'ideal'
-      ? items.filter(i => getScore(i) === 1)
-      : quickFilter === 'global'
+    : quickFilter === 'global'
         ? items.filter(i => i.source === 'sister')
-        : items.filter(i => getScore(i) === 2);
+        : items;
   const mobileIndustryGroups = groupByIndustry(mobileItems);
   const desktopIndustryGroups = groupByIndustry(items);
 
@@ -208,6 +206,43 @@ export const DirectoryList: React.FC<DirectoryListProps> = ({
   );
 
   const shareBanner = showShareNotice && <ShareCardNotice compact onShare={onShare} sharing={sharing} />;
+
+  const renderIndustryNavigation = (groups: IndustryGroup[], count: number) => selectedIndustry === null ? (
+    <section className="directory-catalogue" aria-label="Browse by industry">
+      <button type="button" className="directory-catalogue-card directory-catalogue-all" onClick={() => setSelectedIndustry('__all__')}>
+        <strong>All</strong><span>{count} {count === 1 ? 'member' : 'members'}</span><b aria-hidden="true">›</b>
+      </button>
+      {groups.map(group => (
+        <button type="button" className="directory-catalogue-card" key={group.industry} onClick={() => setSelectedIndustry(group.industry)}>
+          <strong>{group.industry}</strong><span>{group.items.length} {group.items.length === 1 ? 'member' : 'members'}</span><b aria-hidden="true">›</b>
+        </button>
+      ))}
+    </section>
+  ) : (
+    <div className="directory-catalogue-controls">
+      <button type="button" onClick={() => setSelectedIndustry(null)}>← Categories</button>
+      <select aria-label="Select industry" value={selectedIndustry} onChange={event => setSelectedIndustry(event.target.value)}>
+        <option value="__all__">All industries</option>
+        {selectedIndustry !== '__all__' && !groups.some(group => group.industry === selectedIndustry) && <option value={selectedIndustry}>{selectedIndustry}</option>}
+        {groups.map(group => <option key={group.industry} value={group.industry}>{group.industry}</option>)}
+      </select>
+    </div>
+  );
+
+  const renderIndustryGroups = (groups: IndustryGroup[], mobile: boolean) => {
+    const visible = selectedIndustry === '__all__' ? groups : groups.filter(group => group.industry === selectedIndustry);
+    if (!visible.length) return <p className="directory-catalogue-empty">No members match this industry and filter.</p>;
+    return <div className={mobile ? 'directory-mobile-cards' : 'directory-industry-groups'}>
+      {visible.map(group => (
+        <section className="directory-industry-group" key={group.industry} aria-label={`${group.industry}, ${group.items.length} members`}>
+          <header className="directory-industry-heading"><span>{group.industry}</span><strong>{group.items.length} {group.items.length === 1 ? 'member' : 'members'}</strong></header>
+          <div className={mobile ? 'directory-industry-members' : 'directory-industry-members directory-cards grid grid-cols-2 lg:grid-cols-3 gap-4'}>
+            {group.items.map(item => <DirectoryProfileCard key={item.key} item={item} score={getScore(item)} isGuest={isGuest} homeChapter={homeChapter} bookmark={bookmarkButton(item, mobile ? 16 : 15, '')} onOpen={() => onItemOpen(item)} onGuestCta={onGuestCta} />)}
+          </div>
+        </section>
+      ))}
+    </div>;
+  };
 
   return (
     <>
@@ -245,13 +280,11 @@ export const DirectoryList: React.FC<DirectoryListProps> = ({
           const TAB_CONFIG = [
             { id: 'all' as const, label: 'All', Icon: LayoutList },
             { id: 'bookmarked' as const, label: 'Bookmarked', Icon: Bookmark },
-            { id: 'ideal' as const, label: 'Ideal', Icon: Star },
             { id: 'global' as const, label: 'Global', Icon: Globe },
           ];
           const counts = {
-            all: items.filter(i => getScore(i) === 2).length,
+            all: items.length,
             bookmarked: items.filter(i => getScore(i) === 0).length,
-            ideal: items.filter(i => getScore(i) === 1).length,
             global: items.filter(i => i.source === 'sister').length,
           };
           return (
@@ -265,7 +298,7 @@ export const DirectoryList: React.FC<DirectoryListProps> = ({
                         key={tab.id}
                         title={tab.label}
                         aria-pressed={isActive}
-                        onClick={() => setQuickFilter(tab.id)}
+                        onClick={() => { setQuickFilter(tab.id); setSelectedIndustry(null); }}
                         className={`relative flex items-center justify-center py-5 w-full transition-all ${i > 0 ? 'border-t border-slate-200' : ''} ${isActive ? 'bg-white text-jci-blue' : 'text-slate-400 hover:text-slate-600 hover:bg-white/60'}`}
                       >
                         {isActive && <span className="directory-tab-indicator" />}
@@ -278,31 +311,9 @@ export const DirectoryList: React.FC<DirectoryListProps> = ({
                 </div>
               )}
               <div className="flex-1 min-w-0">
+                {!loading && !error && (mobileItems.length > 0 || selectedIndustry !== null) && renderIndustryNavigation(mobileIndustryGroups, mobileItems.length)}
                 <LoadingState loading={loading} error={error} empty={mobileItems.length === 0} emptyMessage="No results found matching this category">
-                  <div className="directory-mobile-cards">
-                    {mobileIndustryGroups.map((group) => (
-                      <section className="directory-industry-group" key={group.industry} aria-label={`${group.industry}, ${group.items.length} members`}>
-                        <header className="directory-industry-heading">
-                          <span>{group.industry}</span>
-                          <strong>{group.items.length} {group.items.length === 1 ? 'member' : 'members'}</strong>
-                        </header>
-                        <div className="directory-industry-members">
-                          {group.items.map((item) => (
-                            <DirectoryProfileCard
-                              key={item.key}
-                              item={item}
-                              score={getScore(item)}
-                              isGuest={isGuest}
-                              homeChapter={homeChapter}
-                              bookmark={bookmarkButton(item, 16, '')}
-                              onOpen={() => onItemOpen(item)}
-                              onGuestCta={onGuestCta}
-                            />
-                          ))}
-                        </div>
-                      </section>
-                    ))}
-                  </div>
+                  {selectedIndustry !== null && renderIndustryGroups(mobileIndustryGroups, true)}
                 </LoadingState>
               </div>
             </div>
@@ -346,31 +357,9 @@ export const DirectoryList: React.FC<DirectoryListProps> = ({
 
           {shareBanner}
 
+          {!loading && !error && (items.length > 0 || selectedIndustry !== null) && renderIndustryNavigation(desktopIndustryGroups, items.length)}
           <LoadingState loading={loading} error={error} empty={items.length === 0} emptyMessage="No results found matching this filter">
-            <div className="directory-industry-groups">
-              {desktopIndustryGroups.map((group) => (
-                <section className="directory-industry-group" key={group.industry} aria-label={`${group.industry}, ${group.items.length} members`}>
-                  <header className="directory-industry-heading">
-                    <span>{group.industry}</span>
-                    <strong>{group.items.length} {group.items.length === 1 ? 'member' : 'members'}</strong>
-                  </header>
-                  <div className="directory-industry-members directory-cards grid grid-cols-2 lg:grid-cols-3 gap-4">
-                    {group.items.map((item) => (
-                      <DirectoryProfileCard
-                        key={item.key}
-                        item={item}
-                        score={getScore(item)}
-                        isGuest={isGuest}
-                        homeChapter={homeChapter}
-                        bookmark={bookmarkButton(item, 15, '')}
-                        onOpen={() => onItemOpen(item)}
-                        onGuestCta={onGuestCta}
-                      />
-                    ))}
-                  </div>
-                </section>
-              ))}
-            </div>
+            {selectedIndustry !== null && renderIndustryGroups(desktopIndustryGroups, false)}
           </LoadingState>
         </div>
       </div>

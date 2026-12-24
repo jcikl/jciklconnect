@@ -416,7 +416,7 @@ service cloud.firestore {
     function memberCardKeys() {
       return ['displayName', 'avatarUrl', 'loId', 'country', 'companyName', 'position', 'department',
               'industry', 'businessCategory', 'companyDescription', 'website',
-              'acceptInternationalBusiness', 'specialOfferSummary', 'idealReferrals', 'phone', 'socials',
+              'acceptInternationalBusiness', 'specialOfferSummary', 'idealReferrals', 'whatIHave', 'whatINeed', 'phone', 'socials',
               'specialOffers', 'international', 'updatedAt'];
     }
 
@@ -431,7 +431,9 @@ service cloud.firestore {
              card.loId == owner.get('loId', klLoId()) &&
              card.international == owner.get('privacy', {}).get('shareCardInternationally', false) &&
              // Contact details and full offers only on a card that is shared (international == true).
-             (card.international == true || !card.keys().hasAny(['phone', 'socials', 'specialOffers'])) &&
+             (card.international == true || !card.keys().hasAny(['phone', 'socials', 'specialOffers', 'whatIHave', 'whatINeed'])) &&
+             (!('whatIHave' in card) || card.whatIHave is string) &&
+             (!('whatINeed' in card) || card.whatINeed is string) &&
              (!('phone' in card) || card.phone is string) &&
              (!('socials' in card) || card.socials is map) &&
              (!('specialOffers' in card) || (card.specialOffers is list && card.specialOffers.size() <= 20));

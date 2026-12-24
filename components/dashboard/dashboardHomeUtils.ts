@@ -1,5 +1,4 @@
 import { UserRole } from '../../types';
-import { normalizeIdealReferrals } from '../../utils/idealReferrals.mjs';
 
 export type DashboardMembershipKind = 'probation' | 'full' | 'guest';
 
@@ -22,6 +21,8 @@ interface DashboardMemberLike {
     businessCategory?: unknown[];
     companyDescription?: string;
     idealReferrals?: string | unknown[];
+    whatIHave?: string;
+    whatINeed?: string;
     acceptInternationalBusiness?: string; // 'Yes' | 'No' | 'Willing to Explore' (types/member.ts)
     levelOfManagement?: string;
   };
@@ -62,7 +63,8 @@ export const PROFILE_PROFESSIONAL_LABELS = [
   'Position / title',
   'Business categories',
   'Company description',
-  'Ideal referral',
+  'What I have',
+  'What I need',
   'International business',
   'Level of management',
 ];
@@ -105,12 +107,8 @@ export const getProfileCompleteness = (member: DashboardMemberLike | null): Prof
         { label: 'Position / title', done: !!member.business?.departmentAndPosition },
         { label: 'Business categories', done: Array.isArray(member.business?.businessCategory) && member.business.businessCategory.length > 0 },
         { label: 'Company description', done: !!member.business?.companyDescription },
-        {
-          label: 'Ideal referral',
-          done:
-            normalizeIdealReferrals(member.idealReferralIndustry).length > 0 ||
-            normalizeIdealReferrals(member.business?.idealReferrals).length > 0,
-        },
+        { label: 'What I have', done: !!member.business?.whatIHave?.trim() },
+        { label: 'What I need', done: !!member.business?.whatINeed?.trim() },
         { label: 'International business', done: !!member.business?.acceptInternationalBusiness },
         { label: 'Level of management', done: !!member.business?.levelOfManagement },
       ],
@@ -147,7 +145,8 @@ export const buildProfileUpdatePayload = (profileDraft: Record<string, string>):
   if ('companyName' in profileDraft) updates.companyName = profileDraft.companyName;
   if ('industry' in profileDraft) updates.industry = profileDraft.industry;
   if ('companyDescription' in profileDraft) updates['business.companyDescription'] = profileDraft.companyDescription;
-  if ('idealReferral' in profileDraft) updates['business.idealReferrals'] = normalizeIdealReferrals(profileDraft.idealReferral);
+  if ('whatIHave' in profileDraft) updates['business.whatIHave'] = profileDraft.whatIHave;
+  if ('whatINeed' in profileDraft) updates['business.whatINeed'] = profileDraft.whatINeed;
   if ('address' in profileDraft) updates['contact.address'] = profileDraft.address;
   if ('emergencyContactName' in profileDraft) updates['contact.emergency.name'] = profileDraft.emergencyContactName;
   if ('emergencyContactRelationship' in profileDraft) updates['contact.emergency.relationship'] = profileDraft.emergencyContactRelationship;

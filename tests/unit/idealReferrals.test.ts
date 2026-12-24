@@ -101,13 +101,15 @@ describe('MembersService.normalizeMemberData — ideal referral fields', () => {
     expect(MembersService.normalizeMemberData({ idealReferralIndustry: '' }).idealReferralIndustry).toBe('');
   });
 
-  it('stores referral types as a clean array from any input shape', () => {
-    expect(MembersService.normalizeMemberData({ idealReferral: 'Investors, Resellers' }).business.idealReferrals)
-      .toEqual(['Investors', 'Resellers']);
-    expect(MembersService.normalizeMemberData({ idealReferral: ['Investors', ' '] }).business.idealReferrals)
-      .toEqual(['Investors']);
-    expect(MembersService.normalizeMemberData({ business: { idealReferrals: PETER_YU } }).business.idealReferrals)
-      .toEqual(PETER_YU_CLEAN);
-    expect(MembersService.normalizeMemberData({ idealReferral: [] }).business.idealReferrals).toEqual([]);
+  it('writes resource text independently without converting legacy referrals', () => {
+    const out = MembersService.normalizeMemberData({ 'business.whatIHave': 'A network', 'business.whatINeed': '' });
+    expect(out.business.whatIHave).toBe('A network');
+    expect(out.business.whatINeed).toBe('');
+    expect(Object.keys(out)).not.toContain('business.whatIHave');
+    expect(Object.keys(out)).not.toContain('business.whatINeed');
+    expect(out.business.idealReferrals).toBeUndefined();
+    const legacy = MembersService.normalizeMemberData({ idealReferral: 'Investors' });
+    expect(legacy.business?.whatIHave).toBeUndefined();
+    expect(legacy.business?.whatINeed).toBeUndefined();
   });
 });

@@ -54,15 +54,17 @@ test('personal and business profile updates expose only explicit allow-lists', (
     companyName: 'JCI KL', website: 'https://jcikl.cc', role: 'SUPER_ADMIN', openToInternationalBusiness: 'explore',
     departmentAndPosition: '4HR Manager', levelOfManagement: 'Middle', companyLogoUrl: 'https://cdn.example/logo.png',
     businessCategories: 'Service Provider\nRetailer', productsAndServices: 'Consulting\nTraining',
-    idealReferralIndustries: 'Travel & Tourism', idealReferralTypes: 'Investors',
+    idealReferralIndustries: 'Travel & Tourism', idealReferralTypes: 'Investors', whatIHave: 'Professional network', whatINeed: 'Technology partners',
   });
   assert.deepEqual(business, {
     'business.companyName': 'JCI KL', 'business.companyWebsite': 'https://jcikl.cc',
     'business.departmentAndPosition': '4HR Manager', 'business.levelOfManagement': 'Middle',
     'business.companyLogoUrl': 'https://cdn.example/logo.png', 'business.businessCategory': ['Service Provider', 'Retailer'],
-    'business.productsAndServices': ['Consulting', 'Training'], idealReferralIndustry: 'Travel & Tourism',
-    'business.idealReferralTypes': ['Investors'], 'business.acceptInternationalBusiness': 'Willing to Explore',
+    'business.productsAndServices': ['Consulting', 'Training'], 'business.whatIHave': 'Professional network',
+    'business.whatINeed': 'Technology partners', 'business.acceptInternationalBusiness': 'Willing to Explore',
   });
+  assert.deepEqual(businessProfileUpdates({ whatIHave: '', whatINeed: '' }), { 'business.whatIHave': '', 'business.whatINeed': '' });
+  assert.deepEqual(businessProfileUpdates({ idealReferralIndustries: 'IT', idealReferralTypes: 'Investors' }), {});
 });
 
 test('requires a future Zoom slot and an allow-listed duration', () => {

@@ -4,7 +4,6 @@
 //  - never emit undefined / null / empty values for the optional keys;
 //  - `loId` and `international` must equal the member doc's values after the write.
 
-import { normalizeIdealReferrals } from './idealReferrals.mjs';
 import { getLiveOffers, todayIso } from './specialOffers.mjs';
 
 /** KL's own chapter id (same as DEFAULT_LO_ID in config/constants.ts). */
@@ -84,12 +83,6 @@ export function buildMemberCard(member, nowIso = new Date().toISOString()) {
   const categories = Array.isArray(b.businessCategory)
     ? b.businessCategory.filter(c => typeof c === 'string' && c.trim() !== '')
     : [];
-  // Ideal referral types, read exactly like the local directory's idealReferralTypes
-  // (businessDirectoryService mapMemberToBusinessProfile) so one person shows the same values in both.
-  const referralTypes = normalizeIdealReferrals(b.idealReferralTypes);
-  const idealReferrals = referralTypes.length > 0
-    ? referralTypes
-    : normalizeIdealReferrals(b.idealReferrals ?? member?.idealReferral ?? member?.idealReferrals);
   // Live offers (active, not expired) across both formats; the summary is the first one's description.
   const nowDate = new Date(nowIso);
   const liveOffers = getLiveOffers(member, todayIso(Number.isNaN(nowDate.getTime()) ? new Date() : nowDate));
@@ -110,7 +103,8 @@ export function buildMemberCard(member, nowIso = new Date().toISOString()) {
     website: str(b.companyWebsite),
     acceptInternationalBusiness: str(b.acceptInternationalBusiness),
     specialOfferSummary: offerSummary,
-    idealReferrals: idealReferrals.length > 0 ? idealReferrals : undefined,
+    whatIHave: sharing ? str(b.whatIHave) : undefined,
+    whatINeed: sharing ? str(b.whatINeed) : undefined,
     // Contact details travel on the card only while the member shares it (firestore.rules enforces the same).
     phone: sharing ? str(member?.contact?.phone) : undefined,
     socials: sharing ? socialsMap(member?.contact?.socials) : undefined,

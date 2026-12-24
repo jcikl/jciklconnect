@@ -1,5 +1,4 @@
-// A member card's idealReferrals must equal the local directory's idealReferralTypes for the same member
-// (utils/memberCard.mjs buildMemberCard vs services/businessDirectoryService mapMemberToBusinessProfile).
+// New free-text resource fields have the same values in the shared card and local directory.
 import { describe, it, expect, vi } from 'vitest';
 
 // Only the pure mapper is under test: stub the Firestore-backed modules the service imports.
@@ -9,21 +8,14 @@ vi.mock('../../services/membersService', () => ({ MembersService: {} }));
 import { buildMemberCard } from '../../utils/memberCard.mjs';
 import { mapMemberToBusinessProfile } from '../../services/businessDirectoryService';
 
-describe('idealReferrals parity with the local directory', () => {
-  const cases: Record<string, unknown>[] = [
-    { business: { companyName: 'Co', idealReferralTypes: ['Banks', 'HR'], idealReferrals: ['X'] } },
-    { business: { companyName: 'Co', idealReferralTypes: [], idealReferrals: ['HR', ' ', 'IT'] } },
-    { business: { companyName: 'Co', idealReferrals: 'Banks||HR, IT' } },
-    { business: { companyName: 'Co' }, idealReferral: 'Lawyers, Doctors' },
-    { business: { companyName: 'Co' }, idealReferrals: ['Doctors'] },
-    { business: { companyName: 'Co', idealReferrals: [] }, idealReferral: 'Lawyers' },
-    { business: { companyName: 'Co' }, idealReferralIndustry: 'IT' },
-    // Production shapes (PETER YU / JCI KL, 2026-10-26)
-    { business: { companyName: 'Co', idealReferrals: ['Event & Hospitality||Crypto||Blockchain||Finance & Insurance||Real Estate & Property Services||Travel & Tourism||Architecture', 'Engineering & Construction'] } },
-    { business: { companyName: 'Co', idealReferrals: ['Suppliers / Vendors', 'Marketing / Branding Partners'] } },
-  ];
-  it.each(cases.map((m, i) => [i, m] as const))('case %i', (_i, m) => {
-    const card = buildMemberCard({ role: 'MEMBER', general: { name: 'A' }, ...m }, '') as { idealReferrals?: string[] };
-    expect(card.idealReferrals ?? []).toEqual(mapMemberToBusinessProfile('x', m)!.idealReferralTypes);
+describe('resource fields in the local directory and member card', () => {
+  it('shares independent resource fields without interpreting old referrals', () => {
+    const member = { role: 'MEMBER', general: { name: 'A' }, privacy: { shareCardInternationally: true }, business: { companyName: 'Co', whatIHave: 'A network', whatINeed: 'A partner', idealReferralTypes: ['Banks'] } };
+    const card = buildMemberCard(member, '');
+    const listing = mapMemberToBusinessProfile('x', member)!;
+    expect(card.whatIHave).toBe(listing.whatIHave);
+    expect(card.whatINeed).toBe(listing.whatINeed);
+    expect(card).not.toHaveProperty('idealReferrals');
+    expect(listing).not.toHaveProperty('idealReferralTypes');
   });
 });

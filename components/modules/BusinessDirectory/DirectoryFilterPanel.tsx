@@ -8,7 +8,6 @@ const SECTION_LABELS: Record<FacetSection, string> = {
   chapters: 'JCI Chapter',
   industries: 'Industry',
   categories: 'Business Categories',
-  idealReferrals: 'Ideal Referral Type',
 };
 
 type PanelState = Pick<DirectoryFiltersState, 'filters' | 'facets' | 'toggleValue' | 'toggleFlag' | 'clearSection'>;

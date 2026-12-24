@@ -41,7 +41,6 @@ export const MemberCreateModal: React.FC<MemberCreateModalProps> = ({
   chapterOptions,
 }) => {
   const [hobbies, setHobbies] = useState<string[]>([]);
-  const [interestedIndustries, setInterestedIndustries] = useState<string[]>([]);
   const [introducer, setIntroducer] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   // FORM-009: per-field error state for custom validation (e.g. duplicate email)
@@ -51,7 +50,6 @@ export const MemberCreateModal: React.FC<MemberCreateModalProps> = ({
 
   const handleClose = () => {
     setHobbies([]);
-    setInterestedIndustries([]);
     setIntroducer('');
     setFieldErrors({});
     setSelectedLoId(chapterOptions?.[0]?.value ?? 'jcikl');
@@ -91,8 +89,6 @@ export const MemberCreateModal: React.FC<MemberCreateModalProps> = ({
       badges: [],
       skills,
       hobbies: hobbies.length > 0 ? hobbies : undefined,
-      interestedIndustries: interestedIndustries.length > 0 ? interestedIndustries : undefined,
-      'business.interestedIndustries': interestedIndustries.length > 0 ? interestedIndustries : undefined,
 
       fullName: formData.get('fullName') as string || undefined,
       idNumber: formData.get('idNumber') as string || undefined,
@@ -129,9 +125,6 @@ export const MemberCreateModal: React.FC<MemberCreateModalProps> = ({
 
   const toggleHobby = (opt: string, checked: boolean) =>
     setHobbies(prev => checked ? [...prev, opt] : prev.filter(h => h !== opt));
-
-  const toggleIndustry = (opt: string, checked: boolean) =>
-    setInterestedIndustries(prev => checked ? [...prev, opt] : prev.filter(i => i !== opt));
 
   return (
     <Modal
@@ -243,17 +236,6 @@ export const MemberCreateModal: React.FC<MemberCreateModalProps> = ({
                 />
                 <div className="col-span-2">
                   <Input name="skills" label="Skills (comma-separated)" placeholder="Leadership, Networking, Marketing..." />
-                </div>
-                <div className="col-span-2">
-                  <label className="block text-sm font-medium text-slate-700 mb-2">Interested Industries</label>
-                  <div className="flex flex-wrap gap-2 p-3 bg-slate-50 rounded-lg border border-slate-200">
-                    {INDUSTRY_OPTIONS.map(opt => (
-                      <label key={opt} className="cursor-pointer">
-                        <input type="checkbox" checked={interestedIndustries.includes(opt)} onChange={e => toggleIndustry(opt, e.target.checked)} className="hidden" />
-                        <span className={`inline-block px-3 py-1.5 rounded-lg text-[10px] font-bold uppercase tracking-wider transition-all border-2 ${interestedIndustries.includes(opt) ? 'bg-sky-500 text-white border-sky-500 shadow-sm' : 'bg-white text-slate-500 border-slate-200 hover:border-sky-500/30'}`}>{opt}</span>
-                      </label>
-                    ))}
-                  </div>
                 </div>
               </div>
             </section>
