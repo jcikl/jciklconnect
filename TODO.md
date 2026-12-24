@@ -28,8 +28,8 @@
 
 ## 进行中
 
-- [ ] What I have / What I need 替代旧引荐字段：已更新本地会员编辑、目录、公开投影及 WhatsApp `/profile`，两个字段独立于 Products & Services；旧数据不转换。生产库旧引荐字段已按用户确认清理：members 21 条、memberCards 1 条、publicBusinessListings 1 条；随后按用户要求删除 interestedIndustries：members 7 条、publicBusinessListings 1 条。再次扫描指定字段均为零。应用、服务端和 Firestore rules 尚需部署；Meta Flow JSON 尚需验证／发布并验收。旧客户端和旧迁移脚本仍可能重新写入旧字段，部署后需复查并停用相关旧入口。
-  - 本地验证：WhatsApp 相关 Node 测试 11 项通过；全量测试 492 项通过、254 项跳过，`pointsRule.properties.test.ts` 因 Firebase 空路径失败；Flow JSON 可解析，尚未通过 Meta 验证或端到端验收。Firestore rules 模拟器测试未执行。
+- [ ] What I have / What I need 替代旧引荐字段：已更新会员编辑、目录、公开投影及 WhatsApp `/profile`，两个字段独立于 Products & Services；旧数据不转换。生产库旧引荐字段已按用户确认清理：members 21 条、memberCards 1 条、publicBusinessListings 1 条；随后按用户要求删除 interestedIndustries：members 7 条、publicBusinessListings 1 条。再次扫描指定字段均为零。Firestore rules 已发布至 `jci-lo-management-app`；应用和服务端的 Netlify 部署状态尚需确认，Meta Flow JSON 尚需验证／发布并验收。旧客户端和旧迁移脚本仍可能重新写入旧字段，部署后需复查并停用相关旧入口。
+  - 本地验证：WhatsApp 相关 Node 测试 11 项通过；全量测试 492 项通过、254 项跳过，`pointsRule.properties.test.ts` 因 Firebase 空路径失败；Flow JSON 可解析，尚未通过 Meta 验证或端到端验收。Firestore rules 编译通过，memberCards 模拟器测试 18 项通过；编译器对现有未使用的辅助函数报告 3 条警告。
 - [ ] Zoom 历史会议同步与 `meeting.created` 自动建档（2026-11-29，用户确认）：Board 可执行一次 Zoom 历史同步，新增或更新仍在 Zoom 的排程会议；后续 webhook 自动建档。待用户部署 Netlify functions，并在 Zoom 应用订阅 `meeting.created` 后，用非生产会议验收成员匹配、未匹配回退、重复 webhook 去重与历史同步。不会自动将 Zoom 不存在的旧系统记录标记取消，避免误删历史。
 - [x] WhatsApp × Whapi × YCloud 指令自动化代码（2026-12-01，用户要求实施）：已新增 Whapi 指令 webhook、YCloud Flow data / response endpoint、受签名 Flow token、同一 Flow nonce/action 的服务端幂等保护；`/zoom` 只管理 `createdByMemberId` 为本人的会议（取消仅更新状态）、`/profile` 资料 RU allow-list，以及 `/event` Roadmap 外链文字/Carousel 返回。系统内新建 Zoom 会议也开始写入创建者。验证：6 项 Node 单元测试、语法检查、`npm run typecheck`、`npm run build` 与 `git diff --check` 通过。
 - [ ] WhatsApp × Whapi × YCloud 指令自动化上线验收（2026-12-01）：还需在 YCloud 创建 / 发布实际 Flow，配置 Netlify 服务端变量、配置 Whapi/YCloud webhook 并以测试会员完成端到端验收。未部署、未写入生产数据。注意当前以会员电话投影作唯一匹配；会员量显著上升前应确认是否新增规范化电话号码字段与迁移方案。
