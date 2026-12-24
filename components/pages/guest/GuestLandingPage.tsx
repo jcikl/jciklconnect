@@ -3,7 +3,9 @@ import { Helmet } from 'react-helmet-async';
 import { ArrowUpRight, ChevronRight, Users } from 'lucide-react';
 import { Button } from '@/components/ui/Common';
 import { useEvents } from '@/hooks/useEvents';
-import { EventRow } from '@/components/modules/Events/EventRow';
+import { Swiper, SwiperSlide } from 'swiper/react';
+import { Autoplay } from 'swiper/modules';
+import 'swiper/css';
 import { useNavigate } from 'react-router-dom';
 import { isKlRelevantEvent } from '@/utils/loHosting.mjs';
 import { BoardManagementService } from '@/services/boardManagementService';
@@ -22,6 +24,7 @@ export const GuestLandingPage = ({ onLogin, onRegister, onPageChange }: {
   const numbersSection = useRef<HTMLParagraphElement>(null);
   const [chapterNumbers, setChapterNumbers] = useState({ years: chapterYears, countries: 100, communities: 5000 });
   const [activePillar, setActivePillar] = useState(0);
+  const [reduceMotion, setReduceMotion] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   const pillarSection = useRef<HTMLElement>(null);
   const pillarRail = useRef<HTMLDivElement>(null);
   const [president, setPresident] = useState<{ name: string; avatar: string; company: string } | null>(null);
@@ -29,6 +32,12 @@ export const GuestLandingPage = ({ onLogin, onRegister, onPageChange }: {
   // Retain the existing public, upcoming-only query and KL relevance rules.
   const { events } = useEvents({ publicMode: true, scope: 'upcoming' });
   const navigate = useNavigate();
+  useEffect(() => {
+    const preference = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const update = () => setReduceMotion(preference.matches);
+    preference.addEventListener('change', update);
+    return () => preference.removeEventListener('change', update);
+  }, []);
   const openEvent = (eventId: string) => {
     window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
     navigate(`/events?event=${encodeURIComponent(eventId)}`);
@@ -209,7 +218,13 @@ export const GuestLandingPage = ({ onLogin, onRegister, onPageChange }: {
               <div><p className="home-context">Make your next connection</p><h2 id="home-events-title">Coming up at JCI KL.</h2></div>
               <button onClick={() => onPageChange('events')} className="home-text-link">All activities <ArrowUpRight size={17} aria-hidden="true" /></button>
             </div>
-            <div className="home-events-list">{upcomingEvents.map(event => <EventRow key={event.id} event={event} horizontal onClick={() => openEvent(event.id)} onRegister={() => openEvent(event.id)} />)}</div>
+            <Swiper key={String(reduceMotion)} className="home-events-swiper" modules={[Autoplay]} slidesPerView="auto" spaceBetween={16} watchOverflow rewind autoplay={reduceMotion ? false : { delay: 3000, disableOnInteraction: false, pauseOnMouseEnter: true }} aria-label="Upcoming activity posters">
+              {upcomingEvents.map(event => <SwiperSlide className="swiper-slide-brands" key={event.id}>
+                <button type="button" className={`home-event-poster${event.imageUrl ? '' : ' home-event-poster-placeholder'}`} onClick={() => openEvent(event.id)} aria-label={`View ${event.title}`}>
+                  {event.imageUrl ? <img src={event.imageUrl} alt={event.title} loading="lazy" /> : <span>{event.title}</span>}
+                </button>
+              </SwiperSlide>)}
+            </Swiper>
           </section>
         )}
         <section className="home-organization" aria-labelledby="home-organization-title">

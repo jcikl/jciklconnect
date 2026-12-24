@@ -29,10 +29,13 @@
 .connect-home .home-section-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:30px;margin-bottom:30px}
 .connect-home .home-section-heading .home-context{margin-bottom:10px}
 .connect-home .home-section-heading>p{font-size:15px;color:var(--home-muted)}
-.connect-home .home-events-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
-.connect-home .home-events-list>div{border-radius:3px;box-shadow:none;border-color:var(--home-line)}
-.connect-home .home-events-list h3{font-size:17px;line-height:1.45;letter-spacing:-.025em}
-.connect-home .home-events-list>div>div:last-child{padding:18px;gap:10px}
+.connect-home .home-events-swiper{width:100%;padding-bottom:8px}
+.connect-home .home-events-swiper .swiper-slide-brands{width:150px;height:auto}
+.connect-home .home-event-poster{display:flex;width:150px;height:150px;align-items:center;justify-content:center;overflow:hidden;border:1px solid var(--home-line);border-radius:14px;background:#eef4fa;color:#1c4281;cursor:pointer}
+.connect-home .home-event-poster img{display:block;width:100%;height:100%;object-fit:contain}
+@media(min-width:768px){.connect-home .home-events-swiper .swiper-slide-brands{width:200px}.connect-home .home-event-poster{width:200px;height:200px;aspect-ratio:auto}.connect-home .home-event-poster img{width:100%;height:100%;object-fit:contain}}
+.connect-home .home-event-poster span{padding:20px;text-align:center;font-weight:700}
+.connect-home .home-event-poster:focus-visible{outline:3px solid #0099db;outline-offset:2px}
 .connect-home .home-business{background:var(--home-paper);padding-block:64px}
 .connect-home .home-business-grid{display:grid;grid-template-columns:1.15fr 1fr;gap:90px;align-items:center}
 .connect-home .home-business-copy>p:not(.home-context):not(.home-small){font-size:17px;color:var(--home-muted);line-height:1.8;max-width:450px;margin-block:24px 28px}
@@ -66,8 +69,8 @@
 .connect-home .home-business{border-radius:30px;margin:12px 20px;background:#edf5fa}
 .connect-home .home-pillars img{border-radius:12px;transition:transform .45s ease}
 .connect-home .home-pillars article:hover img{transform:translateY(-5px)}
-.connect-home .home-events-list>div{border-radius:14px;transition:transform .25s ease,box-shadow .25s ease}
-.connect-home .home-events-list>div:hover{transform:translateY(-3px);box-shadow:0 10px 28px #130f2d0b}
+.connect-home .home-event-poster{transition:transform .25s ease,box-shadow .25s ease}
+.connect-home .home-event-poster:hover{transform:translateY(-3px);box-shadow:0 10px 28px #130f2d0b}
 .connect-home .home-next-links>button{border-radius:12px;transition:transform .2s ease,background-color .2s ease}
 .connect-home .home-next-links>button:hover{transform:translateX(4px)}
 .connect-home .home-primary svg,.connect-home .home-text-link svg{transition:transform .2s ease}
