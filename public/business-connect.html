@@ -46,6 +46,10 @@ button,select{cursor:pointer}:focus-visible{outline:3px solid var(--blue);outlin
 .member-masthead{display:flex;justify-content:space-between;gap:16px;margin:0 40px;padding:20px 0 15px;border-bottom:1px solid var(--line);font-size:11px;font-weight:600;color:var(--navy)}
 .member-masthead span:last-child{font-variant-numeric:tabular-nums;color:var(--muted)}
 .card-identity{display:flex;gap:26px;align-items:center;padding:30px 40px;background:var(--paper)}
+.identity-avatar-column{display:flex;flex:0 0 106px;min-width:0;flex-direction:column;align-items:center}.identity-avatar-column .avatar-wrap{flex:none}.identity-avatar-column .hero-contacts{justify-content:center;max-width:100%;gap:4px}.identity-avatar-column .contact-status{text-align:center;line-height:1.35;overflow-wrap:anywhere}
+@media(max-width:760px){.identity-avatar-column{flex-basis:88px}}
+@media(max-width:540px){.identity-avatar-column{flex-basis:80px}}
+@media print{.identity-avatar-column{flex-basis:68pt}}
 .avatar-wrap{width:106px;height:120px;flex:0 0 106px;background:#e7f3f8;border-radius:5px;display:flex;align-items:center;justify-content:center;overflow:hidden}
 .avatar-wrap img{width:100%;height:100%;object-fit:cover}.avatar-mono{font-size:34px;font-weight:700;color:var(--navy)}
 .id-info{flex:1;min-width:0}.id-name{margin:0 0 5px;font-size:30px;line-height:1.25;font-weight:800;overflow-wrap:anywhere}
@@ -327,7 +331,14 @@ function renderPage(p, idx, total) {
 <article class="card" aria-labelledby="member-heading-${idx}">
   <div class="member-masthead"><span>JCI Kuala Lumpur &middot; Business Connect</span><span>${String(idx + 1).padStart(3, '0')} / ${total}</span></div>
   <div class="card-identity">
+    <div class="identity-avatar-column">
     <div class="avatar-wrap" aria-label="${esc(p.ownerName)}">${avatarHtml}</div>
+      <div class="hero-contacts" aria-label="Contact information">
+        <div class="contact-details" data-contact-id="${esc(p.listingId)}" aria-live="polite">${/^[A-Za-z0-9_-]{1,128}$/.test(p.listingId) ? '<span class="hero-contact-loading" role="status" aria-label="Loading email contact"></span>' : ''}</div>
+        ${webDisplay && webHref ? `<a class="hero-contact" href="${esc(webHref)}" target="_blank" rel="noopener noreferrer" aria-label="Visit website" title="Visit website"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg></a>` : ''}
+        ${webDisplay && !webHref ? `<span class="hero-contact-text">${esc(webDisplay)}</span>` : ''}
+      </div>
+    </div>
     <div class="id-info">
       <h3 class="id-name" id="member-heading-${idx}">${esc(p.ownerName)}</h3>
       ${p.departmentAndPosition ? `<p class="id-pos">${esc(p.departmentAndPosition)}</p>` : ''}
@@ -336,11 +347,6 @@ function renderPage(p, idx, total) {
         ${p.industry ? `<span class="industry-label">${esc(p.industry)}</span>` : ''}
         ${p.openToIntl === 'Yes' ? '<span class="intl-label">International business</span>' : ''}
         ${p.openToIntl === 'Willing to Explore' ? '<span>Exploring international business</span>' : ''}
-      </div>
-      <div class="hero-contacts" aria-label="Contact information">
-        <div class="contact-details" data-contact-id="${esc(p.listingId)}" aria-live="polite">${/^[A-Za-z0-9_-]{1,128}$/.test(p.listingId) ? '<span class="hero-contact-loading" role="status" aria-label="Loading email contact"></span>' : ''}</div>
-        ${webDisplay && webHref ? `<a class="hero-contact" href="${esc(webHref)}" target="_blank" rel="noopener noreferrer" aria-label="Visit website" title="Visit website"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg></a>` : ''}
-        ${webDisplay && !webHref ? `<span class="hero-contact-text">${esc(webDisplay)}</span>` : ''}
       </div>
     </div>
   </div>
