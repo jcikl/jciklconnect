@@ -126,7 +126,13 @@ export const ProjectsView: React.FC<{ onNavigate?: (view: string) => void; searc
       );
     }
 
-    return filtered;
+    return filtered.sort((a, b) => {
+      const dateA = activeTab === 'past-projects' ? (a.eventEndDate || a.eventStartDate) : a.eventStartDate;
+      const dateB = activeTab === 'past-projects' ? (b.eventEndDate || b.eventStartDate) : b.eventStartDate;
+      if (!dateA) return dateB ? 1 : 0;
+      if (!dateB) return -1;
+      return activeTab === 'past-projects' ? dateB.localeCompare(dateA) : dateA.localeCompare(dateB);
+    });
   }, [projects, activeTab, searchQuery, isAdmin, member]);
 
   const handleBatchDelete = () => {
