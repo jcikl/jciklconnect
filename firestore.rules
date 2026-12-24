@@ -7,10 +7,6 @@ service cloud.firestore {
       return request.auth != null;
     }
     
-    function isOwner(userId) {
-      return isAuthenticated() && request.auth.uid == userId;
-    }
-    
     function getUserRole() {
       return exists(/databases/$(database)/documents/members/$(request.auth.uid)) ? 
              get(/databases/$(database)/documents/members/$(request.auth.uid)).data.role : 
@@ -132,10 +128,6 @@ service cloud.firestore {
     // KL's own chapter id (config/constants.ts DEFAULT_LO_ID). External users can never belong to it.
     function klLoId() {
       return 'jcikl';
-    }
-
-    function isAffiliate() {
-      return isAuthenticated() && getUserRole() == 'AFFILIATE';
     }
 
     function isChapterAdmin() {
