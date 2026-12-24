@@ -53,6 +53,7 @@ button,select{cursor:pointer}:focus-visible{outline:3px solid var(--blue);outlin
 .id-company{font-size:19px;line-height:1.5;font-weight:600;margin:0;color:var(--navy)}
 .item-meta{display:flex;gap:6px 16px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-top:12px}
 .hero-contacts,.contact-details{display:flex;align-items:center;flex-wrap:wrap;gap:8px}.hero-contacts{margin-top:14px}.contact-details:empty{display:none}.hero-contact{display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;border:1px solid #cbdce9;border-radius:9px;color:var(--navy);background:#fff}.hero-contact:hover{color:var(--blue);border-color:var(--blue)}.hero-contact:focus-visible{outline:2px solid var(--blue);outline-offset:2px}.hero-contact svg{width:18px;height:18px}.hero-contact-text{font-size:12px;color:var(--muted);overflow-wrap:anywhere}
+.hero-contact-loading{display:inline-block;width:38px;height:38px;border-radius:9px;background:#e7f1f7}
 .industry-label{color:var(--muted)}.intl-label{color:#37665e}
 .profile-content{padding:0 40px}
 .handbook-columns{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:36px;padding:28px 0 4px;border-top:1px solid var(--line)}
@@ -337,7 +338,7 @@ function renderPage(p, idx, total) {
         ${p.openToIntl === 'Willing to Explore' ? '<span>Exploring international business</span>' : ''}
       </div>
       <div class="hero-contacts" aria-label="Contact information">
-        <div class="contact-details" data-contact-id="${esc(p.listingId)}" aria-live="polite"></div>
+        <div class="contact-details" data-contact-id="${esc(p.listingId)}" aria-live="polite">${/^[A-Za-z0-9_-]{1,128}$/.test(p.listingId) ? '<span class="hero-contact-loading" role="status" aria-label="Loading email contact"></span>' : ''}</div>
         ${webDisplay && webHref ? `<a class="hero-contact" href="${esc(webHref)}" target="_blank" rel="noopener noreferrer" aria-label="Visit website" title="Visit website"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg></a>` : ''}
         ${webDisplay && !webHref ? `<span class="hero-contact-text">${esc(webDisplay)}</span>` : ''}
       </div>
@@ -365,12 +366,9 @@ let _headerObserver;
 let _contactObserver;
 
 function renderContactDetails(data) {
-  const phoneHref = /^\+[1-9]\d{7,14}$/.test(data.phoneHref) ? data.phoneHref : '';
   const email = typeof data.email === 'string' && /^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(data.email) ? data.email : '';
-  const phoneIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7l.4 2.8a2 2 0 0 1-.6 1.7L7.6 9.5a16 16 0 0 0 6.9 6.9l1.3-1.3a2 2 0 0 1 1.7-.6l2.8.4a2 2 0 0 1 1.7 2z"/></svg>';
   const emailIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 7L2 7"/></svg>';
-  return (phoneHref ? `<a class="hero-contact" href="tel:${phoneHref}" aria-label="Call" title="Call">${phoneIcon}</a>` : '')
-    + (email ? `<a class="hero-contact" href="mailto:${esc(encodeURIComponent(email))}" aria-label="Email ${esc(email)}" title="Email ${esc(email)}">${emailIcon}</a>` : '');
+  return email ? `<a class="hero-contact" href="mailto:${esc(encodeURIComponent(email))}" aria-label="Email ${esc(email)}" title="Email ${esc(email)}">${emailIcon}</a>` : '';
 }
 
 async function loadContactDetails(node) {
@@ -380,7 +378,7 @@ async function loadContactDetails(node) {
     const response = await fetch(`/.netlify/functions/public-directory-photo?mode=contact&id=${encodeURIComponent(id)}`, {
       cache: 'no-store', signal: AbortSignal.timeout(10000),
     });
-    if (response.status === 404) return;
+    if (response.status === 404) { if (node.isConnected) node.innerHTML = ''; return; }
     if (!response.ok) throw new Error('Contact unavailable');
     const data = await response.json();
     if (node.isConnected) node.innerHTML = renderContactDetails(data);
@@ -474,16 +472,18 @@ function renderAll(list) {
       pagesEl.innerHTML = renderProfileGroups([[industry, members]], members.length);
     }
   }
+  _contactObserver?.disconnect();
+  const contactNodes = [...pagesEl.querySelectorAll('[data-contact-id]')];
+  if (contactNodes.length) loadContactDetails(contactNodes[0]);
   if (typeof IntersectionObserver !== 'undefined') {
-    _contactObserver?.disconnect();
     _contactObserver = new IntersectionObserver(entries => {
       for (const entry of entries) if (entry.isIntersecting) {
         _contactObserver.unobserve(entry.target);
-        loadContactDetails(entry.target.querySelector('[data-contact-id]'));
+        loadContactDetails(entry.target);
       }
     }, { rootMargin: '300px' });
-    pagesEl.querySelectorAll('[data-contact-id]').forEach(node => _contactObserver.observe(node.parentElement));
-  }
+    contactNodes.slice(1).forEach(node => _contactObserver.observe(node));
+  } else contactNodes.slice(1).forEach(loadContactDetails);
 }
 
 function filterProfiles(profiles, query, industry, international, sort) {

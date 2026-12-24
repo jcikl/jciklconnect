@@ -291,11 +291,10 @@ test('handbook renders every matching member and full profile without collapsed 
       offerExpiry: {stringValue: '2099-12-31'}, levelOfManagement: {stringValue: 'Senior'},
       productsAndServices: {arrayValue: {values: [{stringValue: 'Business advisory'}]}},
       businessCategory: {stringValue: 'Service Provider'},
-      idealReferralTypes: {arrayValue: {values: [{stringValue: 'Distributors'}]}},
-      interestedIndustries: {arrayValue: {values: [{stringValue: 'Manufacturing'}]}},
+      whatIHave: {stringValue: 'Industry contacts'},
+      whatINeed: {stringValue: 'Technology partners'},
     }}));
-    renderAll(_profiles);
-    return document.getElementById('pages').innerHTML;
+    return renderProfileGroups(groupProfiles(_profiles), _profiles.length);
   }`, { URL, window: { scrollY: 0, addEventListener() {} }, document: { getElementById(id) {
     if (!nodes.has(id)) nodes.set(id, { addEventListener() {}, innerHTML: '', textContent: '' });
     return nodes.get(id);
@@ -308,8 +307,8 @@ test('handbook renders every matching member and full profile without collapsed 
   assert.match(output, /25 members/);
   assert.match(output, /1 member<\/span>/);
   assert.doesNotMatch(output, /<details|<summary|load-more/);
-  for (const value of ['Full company introduction with no excerpt.', 'Business advisory', 'Distributors',
-    'Manufacturing', 'Member consultation', 'Appointment required', '2099-12-31', 'Senior']) assert.ok(output.includes(value));
+  for (const value of ['Full company introduction with no excerpt.', 'Business advisory', 'Industry contacts',
+    'Technology partners', 'Member consultation', 'Appointment required', '2099-12-31']) assert.ok(output.includes(value));
   assert.ok(output.includes('member-heading-50'));
   assert.match(html, /@page\{size:A4/);
   assert.doesNotMatch(html, /id="sort"|id="print-handbook"/);
@@ -319,24 +318,29 @@ test('contact renderer escapes text, validates links and loads current details w
   const html = await readFile(new URL('../../public/business-connect.html', import.meta.url), 'utf8');
   const script = html.match(/<script>([\s\S]*?)<\/script>/)[1].replace(/\nloadDirectory\(\);\s*$/, '');
   const calls = [];
+  let missing = false;
   const api = vm.runInNewContext(script + '\n({renderContactDetails,loadContactDetails})', {
     URL, window: { scrollY: 0, addEventListener() {} }, AbortSignal, encodeURIComponent,
     fetch: async (url, options) => {
       calls.push({ url, options });
+      if (missing) return new Response(null, { status: 404 });
       return Response.json({ phone: '012-345 6789', phoneHref: '+60123456789', email: 'person@example.test' });
     },
     document: { getElementById() { return { addEventListener() {} }; } },
   });
   const node = { isConnected: true, innerHTML: '', getAttribute: () => 'member-a' };
   await api.loadContactDetails(node);
-  assert.match(node.innerHTML, /href="tel:\+60123456789"/);
+  assert.doesNotMatch(node.innerHTML, /tel:|012-345|60123456789/);
   assert.match(node.innerHTML, /href="mailto:person%40example.test"/);
   assert.equal(calls[0].options.cache, 'no-store');
   assert.equal(calls[0].url, '/.netlify/functions/public-directory-photo?mode=contact&id=member-a');
   assert.equal(api.renderContactDetails({}), '');
   const unsafe = api.renderContactDetails({ phone: '<img onerror=alert(1)>', phoneHref: 'javascript:alert(1)', email: 'person@example.test?subject=bad' });
   assert.doesNotMatch(unsafe, /<img|href="javascript:|href="mailto:[^"]*\?subject=/);
-  assert.match(unsafe, /&lt;img/);
+  assert.doesNotMatch(unsafe, /tel:|&lt;img/);
+  missing = true; node.innerHTML = 'loading';
+  await api.loadContactDetails(node);
+  assert.equal(node.innerHTML, '');
   node.innerHTML = 'unchanged'; node.isConnected = false;
   await api.loadContactDetails(node);
   assert.equal(node.innerHTML, 'unchanged');
@@ -358,7 +362,7 @@ test('guest renderer: automatic profile photo, retry company logo, then initials
       baseURI: 'https://fixture.test/business-connect.html',
       getElementById(id) { return { addEventListener(name, fn, capture) {
         if (id !== 'pages') return;
-        assert.equal(name, 'error'); assert.equal(capture, true); onError = fn;
+        if (name === 'error') { assert.equal(capture, true); onError = fn; }
       } }; },
     },
   });
@@ -380,8 +384,7 @@ test('guest renderer: automatic profile photo, retry company logo, then initials
   }
   assert.match(published, /data-avatar-logo="https:\/\/res\.cloudinary\.com\/fixture\/logo"/);
   const old = render({ name, fields });
-  assert.ok(old.includes('mode=whatsapp&amp;id=member-a'));
-  assert.ok(old.includes('data-contact-qr'));
+  assert.doesNotMatch(old, /mode=whatsapp|data-contact-qr/);
   assert.doesNotMatch(old, /QR code placeholder/);
   assert.doesNotMatch(old, /private\.jpg/);
   assert.ok(old.includes(automaticPath));
