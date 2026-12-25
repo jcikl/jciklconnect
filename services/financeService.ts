@@ -56,6 +56,17 @@ import { apiCache, CACHE_TTL_3MIN } from './cacheService';
 import { SponsorshipsService } from './sponsorshipService';
 import { AuditLogService } from './auditLogService';
 
+const MEMBERSHIP_RECEIVED_STATUSES = new Set(['Cleared', 'Reconciled', 'Partially Reconciled']);
+
+function membershipReceivedAmount(transaction: Transaction): number {
+  if (!MEMBERSHIP_RECEIVED_STATUSES.has(transaction.status ?? '')) return 0;
+  if (transaction.status === 'Partially Reconciled') {
+    const matched = transaction.reconciliation?.matchedBankAmount;
+    if (typeof matched === 'number' && Number.isFinite(matched)) return Math.max(0, matched);
+  }
+  return Math.max(0, Number(transaction.amount) || 0);
+}
+
 /** Typed shape for raw Firestore transaction/split documents (avoids `as any` escapes). */
 interface RawTransactionDoc {
   amount?: number;
@@ -2212,6 +2223,7 @@ export class FinanceService {
           const operatorId = reversedBy || auth?.currentUser?.uid || 'unknown';
           const originalRef = doc(db, COLLECTIONS.TRANSACTIONS, transactionId);
           const reversalRef = doc(collection(db, COLLECTIONS.TRANSACTIONS));
+          let originalForSync: Transaction | null = null;
 
           // P1-fix: wrap status check + reversal writes inside runTransaction so a concurrent
           // void call can't race — only one caller can read 'not Voided' and commit the patch.
@@ -2219,6 +2231,7 @@ export class FinanceService {
             const originalSnap = await txn.get(originalRef);
             if (!originalSnap.exists()) throw new Error('Transaction not found');
             const original = { id: originalSnap.id, ...originalSnap.data() } as Transaction & { date: any };
+            originalForSync = original;
 
             // Normalise Firestore Timestamp → ISO string for date comparisons
             const dateStr: string = original.date?.toDate
@@ -2265,6 +2278,13 @@ export class FinanceService {
           });
 
           invalidateFinanceCache();
+
+          // A reversal is the backward transition of a membership payment.
+          // Recompute the member only after both the original and reversal
+          // records are committed, so the next state is derived from reality.
+          if (originalForSync?.category === 'Membership' && originalForSync.memberId) {
+            await this.syncMemberMembership(originalForSync.memberId, originalForSync.projectId);
+          }
         } catch (error) {
           errorLoggingService.logError(error instanceof Error ? error : new Error(String(error)), { component: 'financeService', action: 'reverseTransaction' });
           throw error;
@@ -2558,7 +2578,10 @@ export class FinanceService {
         }
         for (const splitDoc of splitSnapshot.docs) {
           const split = { id: splitDoc.id, ...splitDoc.data() } as TransactionSplit;
-          const parent = parentMap.get(split.parentTransactionId) ?? {};
+          const parent = parentMap.get(split.parentTransactionId);
+          // Never let an orphan split become a payment. It has no status/date or
+          // bank movement to prove that money was received.
+          if (!parent) continue;
           splitTransactions.push({
             id: split.id,
             date: this.normalizeTransactionDate((parent as any).date),
@@ -2577,16 +2600,15 @@ export class FinanceService {
 
       const allMembershipTransactions = [...transactions, ...splitTransactions];
 
-      // 3. Calculate total amount — all transactions in the transactions collection represent
-      // real bank movements (actual money in/out). Status only reflects reconciliation progress,
-      // not whether money was received. Only Voided transactions are excluded (reversed/cancelled).
-      const totalAmount = allMembershipTransactions
-        .filter((tx) => tx.status !== 'Voided')
-        .reduce((sum, tx) => sum + (tx.amount || 0), 0);
-      const latestTx = [...allMembershipTransactions].sort(
+      // 3. Only confirmed receipts affect dues. Pending/failed/settling invoices
+      // are not money received; a partial reconciliation contributes only the
+      // bank amount confirmed by reconciliation.
+      const receivedTransactions = allMembershipTransactions.filter(tx => membershipReceivedAmount(tx) > 0);
+      const totalAmount = receivedTransactions.reduce((sum, tx) => sum + membershipReceivedAmount(tx), 0);
+      const latestTx = [...receivedTransactions].sort(
         (a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()
       )[0];
-      const transactionIds = allMembershipTransactions.map(t => t.id).filter(Boolean) as string[];
+      const transactionIds = receivedTransactions.map(t => t.id).filter(Boolean) as string[];
       const membershipPurpose = latestTx
         ? (latestTx.purpose || latestTx.description || undefined)
         : undefined;
@@ -3130,7 +3152,7 @@ export class FinanceService {
       const allMembershipTransactions = await this.getTransactionsByCategory('Membership');
       const previousYearPaid = allMembershipTransactions.filter(t => {
         const transactionYear = new Date(t.date).getFullYear();
-        return transactionYear === year - 1 && t.type === 'Income' && t.status === 'Cleared';
+        return transactionYear === year - 1 && t.type === 'Income' && membershipReceivedAmount(t) > 0;
       });
 
       const memberIds = [...new Set(previousYearPaid.map(t => t.memberId).filter(Boolean))];
@@ -5176,11 +5198,6 @@ export class FinanceService {
           await InventoryService.deleteStockMovementForRef(transactionId);
         }
 
-        // Sync membership if applicable
-        if (tx.category === 'Membership' && tx.memberId) {
-          await this.syncMemberMembership(tx.memberId as string, tx.projectId);
-        }
-
         // All cleanup succeeded — now commit the status change + balance reversal atomically.
         // SYNC-004: voiding a transaction must undo its balance impact, exactly as deleteTransaction does.
         const voidBatch = writeBatch(db);
@@ -5200,6 +5217,12 @@ export class FinanceService {
           voidBatch.update(bankAccountRef, { currentBalance: increment(-amountDelta) });
         }
         await voidBatch.commit();
+
+        // Recalculate only after the transaction is actually Voided. Syncing
+        // before this commit would still count the old Cleared amount.
+        if (tx.category === 'Membership' && tx.memberId) {
+          await this.syncMemberMembership(tx.memberId as string, tx.projectId);
+        }
 
         invalidateFinanceCache();
       }

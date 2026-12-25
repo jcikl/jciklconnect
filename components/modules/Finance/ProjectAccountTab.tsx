@@ -10,6 +10,8 @@ import type { Transaction, ProjectFinancialAccount, Project } from '../../../typ
 interface ProjectAccountTabProps {
   loadingProjectAccounts: boolean;
   filteredProjectAccounts: ProjectFinancialAccount[];
+  cardProjectAccounts: ProjectFinancialAccount[];
+  projectCardAccountsError: string | null;
   uncategorizedProjectTxCount: number;
   selectedProjectFilter: string | null;
   setSelectedProjectFilter: (id: string | null) => void;
@@ -33,6 +35,8 @@ interface ProjectAccountTabProps {
 const ProjectAccountTabBase: React.FC<ProjectAccountTabProps> = ({
   loadingProjectAccounts,
   filteredProjectAccounts,
+  cardProjectAccounts,
+  projectCardAccountsError,
   uncategorizedProjectTxCount,
   selectedProjectFilter,
   setSelectedProjectFilter,
@@ -67,8 +71,8 @@ const ProjectAccountTabBase: React.FC<ProjectAccountTabProps> = ({
   };
 
   const monthFilteredAccounts = selectedMonth === 0
-    ? filteredProjectAccounts
-    : filteredProjectAccounts.filter(acc => getProjectMonth(acc.projectId) === selectedMonth);
+    ? cardProjectAccounts
+    : cardProjectAccounts.filter(acc => getProjectMonth(acc.projectId) === selectedMonth);
 
   const cardList = [
     ...(uncategorizedProjectTxCount > 0 ? [{
@@ -90,7 +94,7 @@ const ProjectAccountTabBase: React.FC<ProjectAccountTabProps> = ({
   const txTitle = selectedProjectFilter === UNASSIGNED_PROJECT_ID
     ? 'Unassigned Transactions'
     : selectedProjectFilter
-      ? `${projectAccounts.find(p => p.projectId === selectedProjectFilter)?.projectName || selectedProjectFilter}`
+      ? `${cardProjectAccounts.find(p => p.projectId === selectedProjectFilter)?.projectName || projectAccounts.find(p => p.projectId === selectedProjectFilter)?.projectName || selectedProjectFilter}`
       : 'All Project Transactions';
 
   const renderCard = (acc: typeof cardList[number]) => {
@@ -192,7 +196,7 @@ const ProjectAccountTabBase: React.FC<ProjectAccountTabProps> = ({
         </button>
         {MONTHS.map((label, i) => {
           const m = i + 1;
-          const hasItems = filteredProjectAccounts.some(acc => getProjectMonth(acc.projectId) === m);
+          const hasItems = cardProjectAccounts.some(acc => getProjectMonth(acc.projectId) === m);
           return (
             <button
               key={m}
@@ -213,7 +217,7 @@ const ProjectAccountTabBase: React.FC<ProjectAccountTabProps> = ({
       </div>
 
       {/* Project Account Cards */}
-      <LoadingState loading={loadingProjectAccounts} error={null} empty={cardList.length === 0 && uncategorizedProjectTxCount === 0} emptyMessage="No project accounts found. Create a project in the 'Projects' section and set up its financial account.">
+      <LoadingState loading={loadingProjectAccounts} error={projectCardAccountsError} empty={cardList.length === 0 && uncategorizedProjectTxCount === 0} emptyMessage="No project accounts with transactions found for this selection.">
         {/* Mobile: horizontal scroll */}
         <div className={`md:hidden flex gap-2.5 overflow-x-auto pb-1 no-scrollbar -mx-1 px-1 ${mobileTab !== 'projects' ? 'hidden' : ''}`}>
           {cardList.map(renderCard)}

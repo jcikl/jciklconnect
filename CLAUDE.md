@@ -127,8 +127,14 @@ npm run dev:a11y   # 开启 axe 无障碍扫描
 
 ### 5.1 分层
 ```
-components → hooks → services → Firestore
+读取：components → hooks → services → Firestore
+写入：components → hooks → services → Netlify Function → Firestore
 ```
+- **新功能的写入**一律经 Netlify Function：验证身份（ID token）、检查权限、校验资料，并记录谁在什么时候改了什么。
+- **旧功能**：任务改到「写入资料」的逻辑时，把该动作的所有写入入口（单项、批量、后台）一起迁到 Netlify Function，再在 `firestore.rules` 关闭对应的直接写入。
+- 迁移前先说明会多改哪些地方，等我确认。只改文案、样式或读取时不触发迁移。
+- 紧急修复可以先修，把迁移登记到 `TODO.md`。
+- 5.2 和 5.3 的写入要求（batch、缓存清理、错误记录、联动写）迁移后仍然适用。
 - 元件**不得**直接 import `firebase/firestore`（现有 10 处违规见 CAPABILITIES §1.3，不要新增）。
 - 元件调用 hook，不直接调用 service；hook 不持有业务规则；service 是无 React state 的 static class。
 - 全局状态只有 AuthContext + Firestore 监听；不引入 Redux / Zustand。

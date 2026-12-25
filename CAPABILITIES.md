@@ -19,7 +19,7 @@
 |---|---|---|
 | Service（業務邏輯與資料存取） | 77 | `services/` |
 | Hook（React 資料綁定） | 48 | `hooks/` |
-| Util（純函數工具） | 27 | `utils/` |
+| Util（純函數工具） | 28 | `utils/` |
 | UI 元件（通用） | 34 | `components/ui/` |
 | 共用業務元件 | 10 | `components/shared/` |
 | Context | 2 | `contexts/` |
@@ -76,8 +76,8 @@
 |---|---|
 | `services/financeService.ts` | 5,325 |
 | `services/pointsService.ts` | 2,492 |
-| `services/membersService.ts` | 2,276 |
-| `hooks/useFinanceData.ts` | 2,034 |
+| `services/membersService.ts` | 2,284 |
+| `hooks/useFinanceData.ts` | 2,063 |
 | `services/inventoryService.ts` | 1,638 |
 
 ## 2. Service 層（按業務領域）
@@ -95,7 +95,7 @@
 | `memberCardsService.ts` | 136 | 9 | Member Cards Service — keeps `memberCards/{memberId}` (the public directory card, Phase 0 WP2) in sync with `members`. The card is written A… | MEMBER_CARDS |
 | `memberJourneyService.ts` | 155 | 2 | Leadership Journey + Trainer Pathway derivation (dashboard journey card for pre-2025 members) | — |
 | `memberStatsService.ts` | 319 | 2 | Member Statistics Service - Generates comprehensive member statistics and reports | — |
-| `membersService.ts` | 2,276 | 43 | Members Service - CRUD Operations | BOARD_MEMBERS, EVENT_REGISTRATIONS, MEMBERS, MEMBER_EMAILS, NOTIFICATIONS, PAYMENT_REQUESTS … |
+| `membersService.ts` | 2,284 | 43 | Members Service - CRUD Operations | BOARD_MEMBERS, EVENT_REGISTRATIONS, MEMBERS, MEMBER_EMAILS, NOTIFICATIONS, PAYMENT_REQUESTS … |
 | `membershipConfigService.ts` | 373 | 17 | ⚠️ 無說明 | SYSTEM_SETTINGS |
 | `promotionService.ts` | 1,191 | 4 | ⚠️ 無說明 | MANUAL_PROMOTION_REQUESTS, MEMBERS, PROMOTION_HISTORY, SYSTEM |
 | `senatorshipSyncService.ts` | 88 | 2 | Developer-only back-fill of JCI Malaysia senator numbers onto members. Runs in the Netlify function jci-malaysia-regcode (Admin SDK) so the … | — |
@@ -191,31 +191,31 @@
 | `getMemberById` | 181 | Get member by ID |
 | `recalculateIntroducerStats` | 203 | Helper to recalculate radar stats for an introducer (dynamic import to avoid circular dependency) |
 | `normalizeMemberData` | 250 | Helper to map flat properties to standard nested sub-objects (general, contact, etc.) for database consistency… |
-| `createMember` | 558 | Create new member. Caller should pass loId (or use DEFAULT_LO_ID for single-LO). |
-| `updateMember` | 639 | Update member. Sets updatedAt and optionally updatedBy (audit). |
-| `validateSenatorshipByBoard` | 860 | Board of Directors validates a member's senatorship number (locks future edits). |
-| `revokeSenatorshipValidation` | 886 | Revoke board validation (admin / board only). Clears certification. |
-| `deleteMember` | 980 | Delete member |
-| `searchMembers` | 1084 | Search members |
-| `getMembersByRole` | 1103 | Get members by role |
-| `getMemberByEmail` | 1134 | Get member by email (for account linking) |
-| `getMembersAtRisk` | 1175 | Get members at risk (churn prediction) |
-| `computeAttendanceMonths` | 1196 | 当年应计月份数：入会年份从入会月起算，否则从 1 月起算 |
-| `recalculateAttendance` | 1210 | 按当年 checked_in 记录重算出席对比（签到次数 vs 已过月份），写回会员档案 |
-| `updateMemberRole` | 1242 |  |
-| `batchUpdateMembers` | 1312 | Batch update members — uses writeBatch for atomicity (E01) |
-| `batchDeleteMembers` | 1492 | Batch delete members — uses writeBatch for atomicity (E02) |
-| `getFirstMembershipYearKey` | 1639 | Earliest year key on member.jciCareer?.membershipDuesHistory (e.g. "2024"). |
-| `statusFromMembershipAmount` | 1652 |  |
-| `fixFirstMembershipDuesTo350` | 1670 | Set dues on each member's first membership year to RM350 and recalculate status from paid amount. SYNC-004 NOT… |
-| `getEffectiveJoinYear` | 1777 | Effective membership start year (calendar Oct rollover or first payment year). |
-| `inferMembershipType` | 1808 | Infer membershipType from role, senatorship, and membership[year].dues (Config rules). |
-| `batchSyncMembershipTypes` | 1831 | Batch-sync members.jciCareer?.membershipType from membership dues + role + Config. Does not modify members.jci… |
-| `batchSyncMembershipRecords` | 1943 | Batch-sync members.jciCareer?.membershipDuesHistory[year] from each member's membershipType + Membership Confi… |
-| `syncMembershipFromMembershipType` | 2159 |  |
-| `migrateMembershipTypeFullToOfficial` | 2166 | TEMP MIGRATION: membershipType 'Full' → 'Official' |
-| `migrateDobToGeneralDob` | 2201 | TEMP MIGRATION: copy root-level dateOfBirth/dob into general.dob for members missing it |
-| `getMembersPaginated` | 2243 | Cursor-based paginated member fetch (ordered by name). Pass `lastDoc` from the previous page's result to advan… |
+| `createMember` | 566 | Create new member. Caller should pass loId (or use DEFAULT_LO_ID for single-LO). |
+| `updateMember` | 647 | Update member. Sets updatedAt and optionally updatedBy (audit). |
+| `validateSenatorshipByBoard` | 868 | Board of Directors validates a member's senatorship number (locks future edits). |
+| `revokeSenatorshipValidation` | 894 | Revoke board validation (admin / board only). Clears certification. |
+| `deleteMember` | 988 | Delete member |
+| `searchMembers` | 1092 | Search members |
+| `getMembersByRole` | 1111 | Get members by role |
+| `getMemberByEmail` | 1142 | Get member by email (for account linking) |
+| `getMembersAtRisk` | 1183 | Get members at risk (churn prediction) |
+| `computeAttendanceMonths` | 1204 | 当年应计月份数：入会年份从入会月起算，否则从 1 月起算 |
+| `recalculateAttendance` | 1218 | 按当年 checked_in 记录重算出席对比（签到次数 vs 已过月份），写回会员档案 |
+| `updateMemberRole` | 1250 |  |
+| `batchUpdateMembers` | 1320 | Batch update members — uses writeBatch for atomicity (E01) |
+| `batchDeleteMembers` | 1500 | Batch delete members — uses writeBatch for atomicity (E02) |
+| `getFirstMembershipYearKey` | 1647 | Earliest year key on member.jciCareer?.membershipDuesHistory (e.g. "2024"). |
+| `statusFromMembershipAmount` | 1660 |  |
+| `fixFirstMembershipDuesTo350` | 1678 | Set dues on each member's first membership year to RM350 and recalculate status from paid amount. SYNC-004 NOT… |
+| `getEffectiveJoinYear` | 1785 | Effective membership start year (calendar Oct rollover or first payment year). |
+| `inferMembershipType` | 1816 | Infer membershipType from role, senatorship, and membership[year].dues (Config rules). |
+| `batchSyncMembershipTypes` | 1839 | Batch-sync members.jciCareer?.membershipType from membership dues + role + Config. Does not modify members.jci… |
+| `batchSyncMembershipRecords` | 1951 | Batch-sync members.jciCareer?.membershipDuesHistory[year] from each member's membershipType + Membership Confi… |
+| `syncMembershipFromMembershipType` | 2167 |  |
+| `migrateMembershipTypeFullToOfficial` | 2174 | TEMP MIGRATION: membershipType 'Full' → 'Official' |
+| `migrateDobToGeneralDob` | 2209 | TEMP MIGRATION: copy root-level dateOfBirth/dob into general.dob for members missing it |
+| `getMembersPaginated` | 2251 | Cursor-based paginated member fetch (ordered by name). Pass `lastDoc` from the previous page's result to advan… |
 
 </details>
 
@@ -270,7 +270,7 @@
 | `incentiveCalculatorService.ts` | 385 | 1 | ⚠️ 無說明 | BANK_ACCOUNTS, EVENTS, EVENT_REGISTRATIONS, INCENTIVE_SUBMISSIONS, MEMBERS, PROJECTS … |
 | `paymentRequestService.ts` | 999 | 4 | Payment Request Service (Story 2.1) | BANK_ACCOUNTS, COUNTERS, NOTIFICATIONS, PAYMENT_REQUESTS, TRANSACTIONS |
 | `projectAccountsService.ts` | 236 | 0 | Project Financial Accounts Service | PROJECTS |
-| `projectFinancialService.ts` | 949 | 7 | Project Financial Service Feature: platform-enhancements Provides project-specific financial account management capabilities. Validates: Req… | PROJECTS, PROJECT_TRANSACTIONS, TRANSACTIONS, TRANSACTION_SPLITS |
+| `projectFinancialService.ts` | 974 | 7 | Project Financial Service Feature: platform-enhancements Provides project-specific financial account management capabilities. Validates: Req… | PROJECTS, PROJECT_TRANSACTIONS, TRANSACTIONS, TRANSACTION_SPLITS |
 | `reconciliationService.ts` | 861 | 0 | Reconciliation Service - Auto-matching & splitting bank transactions with project transactions | TRANSACTIONS, TRANSACTION_SPLITS |
 | `sponsorshipService.ts` | 214 | 3 | ⚠️ 無說明 | SPONSORSHIPS |
 | `toyyibService.ts` | 829 | 10 | ⚠️ 無說明 | TOYYIB_BILLS, TOYYIB_CATEGORIES, TRANSACTIONS |
@@ -1368,7 +1368,7 @@
 | `useEventRegcodeSync.ts` | 56 | 1 | `useEventRegcodeSync` | eventRegcodeService | Developer-only back-fill of JCI Malaysia regcodes onto eventRegistrations: preview then apply. The server enforces developer-only. |
 | `useEvents.ts` | 191 | 8 | `useEvents` | errorLoggingService, eventsService, membersService | Events Data Hook |
 | `useExternalAccounts.ts` | 52 | 1 | `useExternalAccounts` | externalAccountsService, membersService | External (sister-chapter) account actions for components: create chapter admins, invite, status, resend. |
-| `useFinanceData.ts` | 2,034 | 4 | `useFinanceData` | errorLoggingService, financeService, inventoryService, membersService, membershipConfigService, paymentRequestService, projectFinancialService, projectsService | TODO (PERF-A-004): This hook has ~90 useState declarations, causing full FinanceView re-renders on any state update. Planned refactor: split… |
+| `useFinanceData.ts` | 2,063 | 4 | `useFinanceData` | errorLoggingService, financeService, inventoryService, membersService, membershipConfigService, paymentRequestService, projectFinancialService, projectsService | TODO (PERF-A-004): This hook has ~90 useState declarations, causing full FinanceView re-renders on any state update. Planned refactor: split… |
 | `useFirestoreCollection.ts` | 171 | 18 | `useFirestoreCollection` | — | ⚠️ 無說明 |
 | `useGamification.ts` | 148 | 1 | `useGamification` | gamificationService | useGamification.ts - Unified Hook for Awards (Achievements + Badges) |
 | `useGuestAnalytics.ts` | 21 | 0 | `useGuestAnalytics` | guestAnalyticsService | ⚠️ 無說明 |
@@ -1602,6 +1602,12 @@
 | `resolveAreaFromAddress` | 814 | Resolve area and state from a free-text Malaysian address. Returns null when no match is found. |
 | `getSeedEntries` | 853 |  |
 
+### `utils/projectAccountVisibility.ts` （20 行，1 處引用）
+
+| 函數 | 行 | 說明 |
+|---|---|---|
+| `projectIdsWithTransactions` | 4 | A split belongs to the year of its parent bank transaction. |
+
 ### `utils/retryOnPermissionDenied.ts` （22 行，2 處引用）
 > Run `read`; if Firestore answers permission-denied, refresh the auth credential and try again. On a page reload Firebase Auth can report the…
 
@@ -1706,6 +1712,6 @@
 
 ## 8. 文件債：缺少檔頭說明的檔案
 
-共 62 個。請在檔案第一行補上 `/** 一句話說明此檔案職責 */`，下次重新生成時就會自動帶入本文件。
+共 63 個。請在檔案第一行補上 `/** 一句話說明此檔案職責 */`，下次重新生成時就會自動帶入本文件。
 
-`services/auditLogService.ts`, `services/contractService.ts`, `services/dataImportExportService.ts`, `services/engagementAutoSuggestService.ts`, `services/errorLoggingService.ts`, `services/financeService.ts`, `services/flagshipProjectsService.ts`, `services/guestAnalyticsService.ts`, `services/incentiveCalculatorService.ts`, `services/inquiryService.ts`, `services/larkSyncService.ts`, `services/membershipConfigService.ts`, `services/mockData.ts`, `services/notificationService.ts`, `services/partnershipsService.ts`, `services/permissionConfigService.ts`, `services/postcodeService.ts`, `services/promotionService.ts`, `services/reportService.ts`, `services/sisterChaptersService.ts`, `services/socialPersonaService.ts`, `services/socialPostService.ts`, `services/sponsorshipService.ts`, `services/toyyibService.ts`, `services/zoomBookingService.ts`, `hooks/useActivityPlans.ts`, `hooks/useAppNavigation.ts`, `hooks/useBusinessDirectory.ts`, `hooks/useFirestoreCollection.ts`, `hooks/useGuestAnalytics.ts`, `hooks/useHobbyClubs.ts`, `hooks/useInstallPrompt.ts`, `hooks/useJciMalaysiaProjectSync.ts`, `hooks/useKnowledge.ts`, `hooks/useMemberMutations.ts`, `hooks/useMemberSearch.ts`, `hooks/useNotifications.ts`, `hooks/usePushNotifications.ts`, `hooks/useSheetGestures.ts`, `hooks/useSisterChapterMembers.ts`, `hooks/useSisterChapters.ts`, `hooks/useSocialPersonas.ts`, `hooks/useSocialPosts.ts`, `hooks/useSurveys.ts`, `hooks/useToyyibMode.ts`, `hooks/useToyyibPay.ts`, `hooks/useToyyibPayment.ts`, `hooks/useZoomBookings.ts`, `utils/activityPhase.ts`, `utils/administrativeProjectsStorage.ts`, `utils/benefitEligibility.ts`, `utils/boardMembership.ts`, `utils/cardAccess.ts`, `utils/clubLink.ts`, `utils/configAccess.ts`, `utils/externalAccess.ts`, `utils/financeUtils.ts`, `utils/gamificationUtils.ts`, `utils/internationalCards.ts`, `utils/memberScope.ts`, `utils/roadmapUtils.ts`, `utils/rolePermissions.ts`
+`services/auditLogService.ts`, `services/contractService.ts`, `services/dataImportExportService.ts`, `services/engagementAutoSuggestService.ts`, `services/errorLoggingService.ts`, `services/financeService.ts`, `services/flagshipProjectsService.ts`, `services/guestAnalyticsService.ts`, `services/incentiveCalculatorService.ts`, `services/inquiryService.ts`, `services/larkSyncService.ts`, `services/membershipConfigService.ts`, `services/mockData.ts`, `services/notificationService.ts`, `services/partnershipsService.ts`, `services/permissionConfigService.ts`, `services/postcodeService.ts`, `services/promotionService.ts`, `services/reportService.ts`, `services/sisterChaptersService.ts`, `services/socialPersonaService.ts`, `services/socialPostService.ts`, `services/sponsorshipService.ts`, `services/toyyibService.ts`, `services/zoomBookingService.ts`, `hooks/useActivityPlans.ts`, `hooks/useAppNavigation.ts`, `hooks/useBusinessDirectory.ts`, `hooks/useFirestoreCollection.ts`, `hooks/useGuestAnalytics.ts`, `hooks/useHobbyClubs.ts`, `hooks/useInstallPrompt.ts`, `hooks/useJciMalaysiaProjectSync.ts`, `hooks/useKnowledge.ts`, `hooks/useMemberMutations.ts`, `hooks/useMemberSearch.ts`, `hooks/useNotifications.ts`, `hooks/usePushNotifications.ts`, `hooks/useSheetGestures.ts`, `hooks/useSisterChapterMembers.ts`, `hooks/useSisterChapters.ts`, `hooks/useSocialPersonas.ts`, `hooks/useSocialPosts.ts`, `hooks/useSurveys.ts`, `hooks/useToyyibMode.ts`, `hooks/useToyyibPay.ts`, `hooks/useToyyibPayment.ts`, `hooks/useZoomBookings.ts`, `utils/activityPhase.ts`, `utils/administrativeProjectsStorage.ts`, `utils/benefitEligibility.ts`, `utils/boardMembership.ts`, `utils/cardAccess.ts`, `utils/clubLink.ts`, `utils/configAccess.ts`, `utils/externalAccess.ts`, `utils/financeUtils.ts`, `utils/gamificationUtils.ts`, `utils/internationalCards.ts`, `utils/memberScope.ts`, `utils/projectAccountVisibility.ts`, `utils/roadmapUtils.ts`, `utils/rolePermissions.ts`

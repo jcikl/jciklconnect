@@ -61,6 +61,8 @@ const membershipTypeBadgeVariant = (
   return 'neutral';
 };
 
+const DESKTOP_COLUMNS = { selection: 44, memberMin: 168, role: 112, age: 52, membership: 140, engagement: 148, action: 72 } as const;
+
 // Desktop Row — memoized to avoid re-rendering non-visible rows when siblings change
 const DesktopMemberRow = React.memo(function DesktopMemberRow({
   member,
@@ -83,7 +85,7 @@ const DesktopMemberRow = React.memo(function DesktopMemberRow({
       style={{ height: 72 }}
     >
       {/* Checkbox */}
-      <div className="px-6 flex-none" style={{ width: 56 }}>
+      <div className="px-3 flex-none" style={{ width: DESKTOP_COLUMNS.selection }}>
         <input
           type="checkbox"
           className="rounded border-slate-300 text-jci-blue focus:ring-jci-blue"
@@ -92,7 +94,7 @@ const DesktopMemberRow = React.memo(function DesktopMemberRow({
         />
       </div>
       {/* Member */}
-      <div className="px-6 flex-1 min-w-0">
+      <div className="px-3 flex-1 min-w-0" style={{ minWidth: DESKTOP_COLUMNS.memberMin }}>
         <div className="flex items-center space-x-3">
           <img src={member.general?.avatarUrl || undefined} alt={member.general?.name} className="w-10 h-10 rounded-full bg-slate-200 shrink-0" onError={(e) => { e.currentTarget.src = getInitialsSvg(member.general?.name, 40); }} />
           <div className="min-w-0">
@@ -102,26 +104,26 @@ const DesktopMemberRow = React.memo(function DesktopMemberRow({
         </div>
       </div>
       {/* Role */}
-      <div className="px-6 flex-none" style={{ width: 120 }}>
+      <div className="px-2 flex-none" style={{ width: DESKTOP_COLUMNS.role }}>
         <Badge variant={member.role === 'BOARD' as UserRole ? 'info' : 'neutral'}>{member.role}</Badge>
       </div>
       {/* Age */}
-      <div className="px-6 flex-none text-sm text-slate-600" style={{ width: 72 }}>
+      <div className="px-2 flex-none text-sm text-slate-600" style={{ width: DESKTOP_COLUMNS.age }}>
         {getMemberAge(member) ?? <span className="text-slate-300">—</span>}
       </div>
       {/* Membership Type */}
-      <div className="px-6 flex-none" style={{ width: 160 }}>
+      <div className="px-2 flex-none" style={{ width: DESKTOP_COLUMNS.membership }}>
         <Badge variant={membershipTypeBadgeVariant(displayType)}>{displayType}</Badge>
       </div>
       {/* Engagement */}
-      <div className="px-6 flex-none" style={{ width: 192 }}>
+      <div className="px-2 flex-none" style={{ width: DESKTOP_COLUMNS.engagement }}>
         <div className="flex items-center space-x-2">
           <ProgressBar progress={att.ratio} color={att.checkins < att.months ? 'bg-amber-500' : 'bg-green-500'} />
           <span className="text-xs font-medium text-slate-600 whitespace-nowrap">{att.text}</span>
         </div>
       </div>
       {/* Action */}
-      <div className="px-6 flex-none" style={{ width: 80 }}>
+      <div className="px-2 flex-none" style={{ width: DESKTOP_COLUMNS.action }}>
         <Button variant="ghost" size="sm" onClick={() => onSelect(member.id)}>View</Button>
       </div>
     </div>
@@ -223,7 +225,7 @@ const MobileMemberRow = React.memo(function MobileMemberRow({
 });
 
 // Desktop virtual header minimum width (sum of all column widths + flex member col)
-const DESKTOP_MIN_WIDTH = 56 + 120 + 72 + 160 + 140 + 192 + 120 + 80 + 240; // ~1180px
+const DESKTOP_MIN_WIDTH = Object.values(DESKTOP_COLUMNS).reduce((sum, width) => sum + width, 0);
 const DESKTOP_ROW_HEIGHT = 72;
 const MOBILE_ROW_HEIGHT = 80;
 
@@ -287,7 +289,7 @@ const MemberTableBase: React.FC<{
           {/* Sticky header */}
           <div style={{ minWidth: DESKTOP_MIN_WIDTH }}>
             <div className="flex items-center bg-slate-50/50 border-b border-slate-100 sticky top-0 z-10">
-              <div className="px-6 flex-none" style={{ width: 56 }}>
+              <div className="px-3 flex-none" style={{ width: DESKTOP_COLUMNS.selection }}>
                 <input
                   type="checkbox"
                   className="rounded border-slate-300 text-jci-blue focus:ring-jci-blue"
@@ -295,8 +297,8 @@ const MemberTableBase: React.FC<{
                   onChange={onToggleAll}
                 />
               </div>
-              <div className="px-6 py-4 flex-1 text-sm font-semibold text-slate-500">Member</div>
-              <div className="px-6 py-4 flex-none overflow-visible" style={{ width: 120 }}>
+              <div className="px-3 py-4 flex-1 text-sm font-semibold text-slate-500" style={{ minWidth: DESKTOP_COLUMNS.memberMin }}>Member</div>
+              <div className="px-2 py-4 flex-none overflow-visible" style={{ width: DESKTOP_COLUMNS.role }}>
                 <ColumnFilterHeader
                   label="Role"
                   options={roleCounts ? ROLE_FILTER_OPTIONS.map(o => ({ ...o, count: roleCounts[o.value] ?? 0 })) : ROLE_FILTER_OPTIONS}
@@ -304,8 +306,8 @@ const MemberTableBase: React.FC<{
                   onChange={(vals) => onRoleFiltersChange(vals as UserRole[])}
                 />
               </div>
-              <div className="px-6 py-4 flex-none text-sm font-semibold text-slate-500" style={{ width: 72 }}>Age</div>
-              <div className="px-6 py-4 flex-none overflow-visible" style={{ width: 160 }}>
+              <div className="px-2 py-4 flex-none text-sm font-semibold text-slate-500" style={{ width: DESKTOP_COLUMNS.age }}>Age</div>
+              <div className="px-2 py-4 flex-none overflow-visible" style={{ width: DESKTOP_COLUMNS.membership }}>
                 <ColumnFilterHeader
                   label="Membership Type"
                   options={membershipTypeCounts ? MEMBERSHIP_TYPE_FILTER_OPTIONS.map(o => ({ ...o, count: membershipTypeCounts[o.value as MembershipType] ?? 0 })) : MEMBERSHIP_TYPE_FILTER_OPTIONS}
@@ -313,9 +315,9 @@ const MemberTableBase: React.FC<{
                   onChange={(vals) => onMembershipTypeFiltersChange(vals as MembershipType[])}
                 />
               </div>
-              <div className="px-6 py-4 flex-none text-sm font-semibold text-slate-500" style={{ width: 192 }}>Engagement</div>
+              <div className="px-2 py-4 flex-none text-sm font-semibold text-slate-500" style={{ width: DESKTOP_COLUMNS.engagement }}>Engagement</div>
 
-              <div className="px-6 py-4 flex-none text-sm font-semibold text-slate-500" style={{ width: 80 }}>Action</div>
+              <div className="px-2 py-4 flex-none text-sm font-semibold text-slate-500" style={{ width: DESKTOP_COLUMNS.action }}>Action</div>
             </div>
 
             {/* Desktop: Add New row */}

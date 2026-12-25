@@ -64,6 +64,24 @@ const NEW_MEMBERSHIP_DUES = 350;
 
 type RenewalWithTargetDues = DuesRenewalTransaction & { targetDues: number };
 
+const RECEIVED_MEMBERSHIP_STATUSES = new Set(['Cleared', 'Reconciled', 'Partially Reconciled']);
+
+const receivedMembershipAmount = (tx: Transaction): number => {
+  if (!RECEIVED_MEMBERSHIP_STATUSES.has(tx.status ?? '')) return 0;
+  if (tx.status === 'Partially Reconciled') {
+    const matched = tx.reconciliation?.matchedBankAmount;
+    if (typeof matched === 'number' && Number.isFinite(matched)) return Math.max(0, matched);
+  }
+  return Math.max(0, Number(tx.amount) || 0);
+};
+
+const membershipTransactionYear = (tx: Transaction): number => {
+  const yearFromProjectId = tx.projectId?.match(/^(\d{4})\s/)?.[1];
+  return yearFromProjectId
+    ? Number(yearFromProjectId)
+    : ((tx as any).year ? Number((tx as any).year) : new Date(tx.date).getFullYear());
+};
+
 /** Fuzzy-match a transaction to a member via description / referenceNumber */
 const findMatchingMember = (
   tx: Transaction,
@@ -485,12 +503,20 @@ export const DuesRenewalDashboard: React.FC<DuesRenewalDashboardProps> = ({
       // First-year: use rawType directly — resolveTypeFromDues(350) would incorrectly
       // match Guest (duesAmount=350) and mislabel Probation first-year members as Guest.
       const resolvedType = isFirstYear ? rawType : resolveTypeFromDues(duesVal, rawType);
-      const paidAmount = Number(membershipData?.amount ?? 0);
+      const liveTransactions = membershipTransactions.filter(tx =>
+        tx.memberId === m.id && tx.category === 'Membership' && membershipTransactionYear(tx) === year
+      );
+      // A live transaction set is authoritative, even when its confirmed amount
+      // is zero (for example a Pending invoice). This prevents a stale paid flag
+      // in the compatibility membership projection from showing Paid.
+      const paidAmount = liveTransactions.reduce((sum, tx) => sum + receivedMembershipAmount(tx), 0);
       // For first-year members, recompute status from live dues vs paid amount so stale
       // "over paid" stored values (written when dues was incorrectly 300) don't persist.
-      const computedStatus: MembershipStatus = isFirstYear
-        ? (paidAmount <= 0 ? 'pending' : paidAmount >= duesVal ? (paidAmount > duesVal ? 'over paid' : 'paid') : 'pending')
-        : ((membershipData?.status as MembershipStatus | undefined) ?? 'pending'); // stored values are MembershipStatus strings
+      const computedStatus: MembershipStatus = paidAmount <= 0
+        ? 'pending'
+        : paidAmount >= duesVal
+          ? (paidAmount > duesVal ? 'over paid' : 'paid')
+          : 'partial';
       return {
         id: `summary-${m.id}-${year}`,
         memberId: m.id,
@@ -654,10 +680,7 @@ export const DuesRenewalDashboard: React.FC<DuesRenewalDashboardProps> = ({
     const txsByYear = new Map<number, typeof membershipTransactions>();
     membershipTransactions.forEach(tx => {
       if (tx.memberId !== m.id) return;
-      const yearFromProjectId = tx.projectId?.match(/^(\d{4})\s/)?.[1];
-      const txYear = yearFromProjectId
-        ? parseInt(yearFromProjectId, 10)
-        : ((tx as any).year ? Number((tx as any).year) : new Date(tx.date).getFullYear());
+      const txYear = membershipTransactionYear(tx);
       const bucket = txsByYear.get(txYear) ?? [];
       bucket.push(tx);
       txsByYear.set(txYear, bucket);
@@ -707,12 +730,15 @@ export const DuesRenewalDashboard: React.FC<DuesRenewalDashboardProps> = ({
             const isCurrentYear = yr === year;
             const txsThisYear = isCurrentYear ? (txsByYear.get(yr) ?? []) : [];
             const storedRec = m.membership?.[String(yr)] as MembershipRecord | undefined;
+            // The selected year is authoritative from live transactions. Never
+            // revive an old compatibility amount when no confirmed transaction
+            // exists for that year.
             const paid = isCurrentYear
-              ? txsThisYear.reduce((sum, tx) => sum + (tx.amount || 0), 0)
+              ? txsThisYear.reduce((sum, tx) => sum + receivedMembershipAmount(tx), 0)
               : (storedRec?.amount != null ? Number(storedRec.amount) : 0);
             const paidDate = isCurrentYear
-              ? (txsThisYear.length > 0
-                  ? [...txsThisYear].sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime())[0].date
+              ? (txsThisYear.some(tx => receivedMembershipAmount(tx) > 0)
+                  ? [...txsThisYear].filter(tx => receivedMembershipAmount(tx) > 0).sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime())[0].date
                   : null)
               : (storedRec?.paymentDate ?? null);
             const isFirstYear = effectiveJoinYear !== null ? yr === effectiveJoinYear : false;

@@ -254,11 +254,18 @@ export default async (req, context) => {
           [`membership.${billYear}.transactionId`]: [yearMatchTx.id],
           [`membership.${billYear}.paymentDate`]: billPaymentDate || new Date().toISOString(),
           [`membership.${billYear}.purpose`]: txDescription,
+          [`jciCareer.membershipDuesHistory.${billYear}.year`]: Number(billYear),
+          [`jciCareer.membershipDuesHistory.${billYear}.status`]: 'paid',
+          [`jciCareer.membershipDuesHistory.${billYear}.amount`]: duesAmount,
+          [`jciCareer.membershipDuesHistory.${billYear}.dues`]: duesAmount,
+          [`jciCareer.membershipDuesHistory.${billYear}.transactionId`]: [yearMatchTx.id],
+          [`jciCareer.membershipDuesHistory.${billYear}.paymentDate`]: billPaymentDate || new Date().toISOString(),
+          [`jciCareer.membershipDuesHistory.${billYear}.purpose`]: txDescription,
           updatedAt: Timestamp.now(),
         };
         // Guest entry fee: mark hasPaidInitiationFee so GuestManagementView can show "Fee Paid".
         // Promotion to Probation still requires explicit board approval via GuestManagementView.
-        if (memberData?.membershipType === 'Guest') {
+        if ((memberData?.membershipType || memberData?.jciCareer?.membershipType) === 'Guest') {
           memberUpdate['hasPaidInitiationFee'] = true;
           memberUpdate['jciCareer.hasPaidInitiationFee'] = true;
         }
@@ -314,6 +321,15 @@ export default async (req, context) => {
           [`membership.${billYear}.transactionId`]: [newTxRef.id],
           [`membership.${billYear}.paymentDate`]: elsePaymentDate,
           [`membership.${billYear}.purpose`]: txDescription,
+          [`jciCareer.membershipDuesHistory.${billYear}`]: {
+            year: Number(billYear),
+            status: 'paid',
+            amount: duesAmount,
+            dues: duesAmount,
+            transactionId: [newTxRef.id],
+            paymentDate: elsePaymentDate,
+            purpose: txDescription,
+          },
           updatedAt: Timestamp.now(),
         });
         // Sync membership status atomically with the new transaction — both succeed or both fail.
@@ -496,6 +512,11 @@ export default async (req, context) => {
                 [`membership.${billYear}.transactionId`]: [],
                 [`membership.${billYear}.paymentDate`]: null,
                 [`membership.${billYear}.purpose`]: null,
+                [`jciCareer.membershipDuesHistory.${billYear}.status`]: 'pending',
+                [`jciCareer.membershipDuesHistory.${billYear}.amount`]: 0,
+                [`jciCareer.membershipDuesHistory.${billYear}.transactionId`]: [],
+                [`jciCareer.membershipDuesHistory.${billYear}.paymentDate`]: null,
+                [`jciCareer.membershipDuesHistory.${billYear}.purpose`]: null,
                 updatedAt: Timestamp.now(),
               });
               await refundBatch.commit();

@@ -28,6 +28,8 @@
 
 ## 进行中
 
+- [x] 会费状态一致性与旧数据清理工具（2026-12-24）：会费同步仅计 `Cleared` / `Reconciled` / `Partially Reconciled` 的已确认金额；部分对账使用 `matchedBankAmount`；孤儿 split 不再计入；ToyyibPay 回调同步规范 `jciCareer.membershipDuesHistory`；撤销后才重新计算会员会费；前端不再直接写受保护的会员账单字段。新增 `scripts/cleanupPre2026MembershipData.mjs`，删除 2026 年以前资料前默认 dry-run，并要求双重确认参数。待执行生产清理并保存 `financeCleanupRuns` 审计结果。
+
 - [ ] What I have / What I need 替代旧引荐字段：已更新会员编辑、目录、公开投影及 WhatsApp `/profile`，两个字段独立于 Products & Services；旧数据不转换。生产库旧引荐字段已按用户确认清理：members 21 条、memberCards 1 条、publicBusinessListings 1 条；随后按用户要求删除 interestedIndustries：members 7 条、publicBusinessListings 1 条。再次扫描指定字段均为零。Firestore rules 已发布至 `jci-lo-management-app`；应用和服务端的 Netlify 部署状态尚需确认，Meta Flow JSON 尚需验证／发布并验收。旧客户端和旧迁移脚本仍可能重新写入旧字段，部署后需复查并停用相关旧入口。
   - 本地验证：WhatsApp 相关 Node 测试 11 项通过；全量测试 492 项通过、254 项跳过，`pointsRule.properties.test.ts` 因 Firebase 空路径失败；Flow JSON 可解析，尚未通过 Meta 验证或端到端验收。Firestore rules 移除两个未使用的辅助函数后编译无警告，完整规则模拟器测试 253 项通过，已发布至目标项目。
 - [ ] Zoom 历史会议同步与 `meeting.created` 自动建档（2026-11-29，用户确认）：Board 可执行一次 Zoom 历史同步，新增或更新仍在 Zoom 的排程会议；后续 webhook 自动建档。待用户部署 Netlify functions，并在 Zoom 应用订阅 `meeting.created` 后，用非生产会议验收成员匹配、未匹配回退、重复 webhook 去重与历史同步。不会自动将 Zoom 不存在的旧系统记录标记取消，避免误删历史。
@@ -132,6 +134,8 @@
 ---
 
 ## 已完成
+
+- [x] Finance Project Account 卡片按所选年份的项目交易、银行交易及其拆分关联筛选；保留原统计口径。验证：针对性单元测试 2 项、`npm run typecheck`、`npm run build` 和 `git diff --check` 通过；尚未使用生产财务数据验收。
 
 - [x] 2026-11-29：跨分会注册弹窗复用注册品牌样式，调整 Logo 标题、圆环 / 入场动效、字段留白与固定底部按钮，明确所属分会管理员 → JCI KL 的审批顺序。桌面、平板、手机、最窄屏及短横屏几何检查通过；60 项相关测试、typecheck、build 通过，未提交真实申请。
 

@@ -699,7 +699,7 @@
 | type | enum | ✓ | `Income` \| `Expense` | 角色: B+ / Finance；系统: 交易导入/付款流程 | 收入支出汇总 |
 | category | enum | ✓ | `Projects & Activities` \| `Membership` \| `Administrative` \| `''`（split-parent 用空串） | 角色: B+ / Finance；系统: `transactionSplits.category` 汇总 | 财务分类与拆分判断 |
 | status | enum | ✓ | `Pending` \| `Cleared` \| `Reconciled` \| `Partially Reconciled` \| `Voided` | 角色: Finance；系统: 对账/付款流程 | 财务状态筛选与对账 |
-| projectId | string \| null | — | | 系统: 项目/付款流程指定 | 关联 `projects/{projectId}` |
+| projectId | string \| null | — | | 系统: 项目/付款流程指定 | 关联 `projects/{projectId}`；按交易日期年份筛选 Project Account 卡片 |
 | memberId | string \| null | — | | 系统: 会员付款/会费流程 | 关联 `members/{memberId}` |
 | bankAccountId | string | — | | 系统: 银行导入/付款账户选择 | 关联 `bankAccounts/{bankAccountId}`；余额维护 |
 | loId | string \| null | — | | 系统: `bankAccounts.loId` 解析 | LO 财务筛选 |
@@ -750,11 +750,11 @@
 | 字段路径 | 类型 | 必填 | 枚举值 / 说明 | 来 | 往 |
 |--------|------|:----:|------------|----|----|
 | id | string | ✓ | Firestore doc ID | 系统: Firestore doc id | `transactions.splitIds`、父交易拆分明细 |
-| parentTransactionId | string | ✓ | 指向 transactions 文档 | 系统: 拆分交易流程中的当前交易 | 关联 `transactions/{parentTransactionId}` |
+| parentTransactionId | string | ✓ | 指向 transactions 文档 | 系统: 拆分交易流程中的当前交易 | 关联 `transactions/{parentTransactionId}`，并以父交易日期判断 Project Account 卡片年份 |
 | category | enum | ✓ | `Projects & Activities` \| `Membership` \| `Administrative` \| `''` | 角色: B+ / Finance；系统: 拆分表单 | 父交易分类汇总 |
 | type | enum | ✓ | `Income` \| `Expense` | 系统: 父 `transactions.type` | 拆分金额汇总 |
 | year | number | — | | 系统: 父交易 `date` 年份 | 年度财务筛选 |
-| projectId | string \| null | — | | 系统: 父交易/项目流程指定 | 关联 `projects/{projectId}` |
+| projectId | string \| null | — | | 系统: 父交易/项目流程指定 | 关联 `projects/{projectId}`；用于按父交易年份筛选 Project Account 卡片 |
 | memberId | string \| null | — | | 系统: 父交易/会员付款流程指定 | 关联 `members/{memberId}` |
 | purpose | string \| null | — | | 系统: 父交易/付款请求 | 拆分明细说明 |
 | paymentRequestId | string | — | | 系统: 付款请求流程 | 关联 `paymentRequests` |
@@ -780,14 +780,14 @@
 | 字段路径 | 类型 | 必填 | 枚举值 / 说明 | 来 | 往 |
 |--------|------|:----:|------------|----|----|
 | id | string | ✓ | Firestore doc ID | 系统: Firestore doc id | 项目财务查询与汇总 |
-| projectId | string | ✓ | 指向 projects 文档 | 系统: 项目财务流程指定 | 关联 `projects/{projectId}` |
+| projectId | string | ✓ | 指向 projects 文档 | 系统: 项目财务流程指定 | 关联 `projects/{projectId}`；用于按交易年份筛选 Project Account 卡片 |
 | financialAccountId | string | ✓ | | 系统: 项目财务账户选择 | 项目账户余额与汇总 |
 | type | enum | ✓ | `income` \| `expense` | 角色: B+ / Finance；系统: 项目交易表单 | 项目收入支出汇总 |
 | amount | number | ✓ | | 角色: B+ / Finance；系统: 项目交易表单 | 项目财务汇总 |
 | categoryId | string | — | | 角色: B+ / Finance；系统: 项目财务分类选择 | 项目财务分类汇总 |
 | description | string | ✓ | | 角色: B+ / Finance；系统: 项目交易表单 | 项目交易明细展示 |
 | purpose | string | — | | 角色: B+ / Finance；系统: 项目交易表单 | 项目财务说明 |
-| date | string | ✓ | | 角色: B+ / Finance；系统: 项目交易表单 | 项目财务报表排序 |
+| date | string | ✓ | | 角色: B+ / Finance；系统: 项目交易表单 | 项目财务报表排序、Project Account 卡片年份筛选 |
 | createdBy | string | ✓ | | 系统: 创建操作人的 `auth.uid` | 交易审计 |
 | createdAt | string | ✓ | | 系统: 项目交易创建时生成 | 交易审计与排序 |
 | receiptUrl | string | — | | 角色: B+ / Finance；系统: 收据上传 | 项目交易凭证展示 |
@@ -2560,4 +2560,10 @@ Business Connect 的电话与电邮不写入此公开副本：页面可视范围
 | updatedAt | Timestamp | — | | 系统: `saveRule()` 写入时间戳 | 审计与排序 |
 
 ---
+
+## 会费结算一致性（2026）
+
+`jciCareer.membershipDuesHistory.{year}` 是会费状态的规范历史来源；`membership.{year}` 仅作为兼容投影。只有 `transactions` 中状态为 `Cleared`、`Reconciled` 或 `Partially Reconciled` 的 Membership 收款计入已收金额；部分对账只计 `reconciliation.matchedBankAmount`。`Pending`、`Failed`、`Settling`、`Voided` 不计入。ToyyibPay 回调必须同时更新两份投影，实际账务以交易记录和规范历史为准。
+
+`financeCleanupRuns` 记录经授权的旧会费清理批次及删除对象 ID / 原因，不保存会员姓名、联系方式或金额。清理脚本 `scripts/cleanupPre2026MembershipData.mjs` 默认只预览；仅在同时提供 `--apply --confirm-delete-before-2026` 时删除 2026 年以前的会费历史、旧交易、孤儿 split 与沙盒 ToyyibPay 账单。
 

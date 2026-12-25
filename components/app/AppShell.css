@@ -26,6 +26,12 @@
 .connect-dashboard-heading > span { font-size: 14px; color: #596579; }
 .connect-dashboard-highlights { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; align-items: start; }
 .connect-dashboard-highlights > * { min-width: 0; }
+.connect-dashboard-partners { display: grid; gap: 10px; }
+@media (min-width: 768px) {
+  .connect-dashboard-highlights > .connect-birthday { order: -2; }
+  .connect-dashboard-highlights > .connect-journey { order: -1; }
+  .connect-dashboard-highlights > .connect-dashboard-partners { grid-column: 1 / -1; }
+}
 .connect-dashboard > :nth-child(-n+3):not([role='dialog']) { animation: connect-enter .55s ease-out; }
 .connect-dashboard > :nth-child(2) { animation-delay: .06s; }
 .connect-dashboard > :nth-child(3) { animation-delay: .12s; }

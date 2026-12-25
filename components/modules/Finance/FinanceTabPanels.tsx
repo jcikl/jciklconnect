@@ -66,6 +66,7 @@ export const FinanceTabPanels: React.FC<FinanceTabPanelsProps> = ({
     dynamicAdministrativeProjectIds,
     error,
     filteredProjectAccounts,
+    filteredProjectCardAccounts,
     getTransactionAccountLabel,
     groupedTransactions,
     handleDeleteTransaction,
@@ -80,7 +81,6 @@ export const FinanceTabPanels: React.FC<FinanceTabPanelsProps> = ({
     hasMoreTransactions,
     hasPermission,
     loading,
-    loadingProjectAccounts,
     loadingSelectedProjectTransactions,
     loadMembers,
     loadPrPendingReconciliation,
@@ -96,6 +96,8 @@ export const FinanceTabPanels: React.FC<FinanceTabPanelsProps> = ({
     prReconcileLoading,
     prSelectedBankTx,
     projectAccounts,
+    projectCardAccountsError,
+    projectCardAccountsLoading,
     projectTrackerSummary,
     projectTransactions,
     projects,
@@ -253,8 +255,10 @@ export const FinanceTabPanels: React.FC<FinanceTabPanelsProps> = ({
         <AsyncErrorBoundary>
           <section className="finance-tab-panel finance-tab-panel--projects">
             <ProjectAccountTab
-              loadingProjectAccounts={loadingProjectAccounts}
+              loadingProjectAccounts={projectCardAccountsLoading}
               filteredProjectAccounts={filteredProjectAccounts}
+              cardProjectAccounts={filteredProjectCardAccounts}
+              projectCardAccountsError={projectCardAccountsError}
               uncategorizedProjectTxCount={uncategorizedProjectTxCount}
               selectedProjectFilter={selectedProjectFilter}
               setSelectedProjectFilter={setSelectedProjectFilter}

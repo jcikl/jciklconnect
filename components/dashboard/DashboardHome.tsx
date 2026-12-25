@@ -330,12 +330,16 @@ export const DashboardHome: React.FC<DashboardHomeProps> = ({
         onOpen={() => setShowBirthdayDrawer(true)}
       />
 
-      <DashboardPartnersCarousel
-        adsLoading={adsLoading}
-        homepageAds={homepageAds}
-        member={member}
-        onSelectAd={setSelectedAdForDetail}
-      />
+      {(adsLoading || homepageAds.length > 0) && (
+        <div className="connect-dashboard-partners">
+          <DashboardPartnersCarousel
+            adsLoading={adsLoading}
+            homepageAds={homepageAds}
+            member={member}
+            onSelectAd={setSelectedAdForDetail}
+          />
+        </div>
+      )}
 
 
       <DashboardProfileCompletionWidget

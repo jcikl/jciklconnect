@@ -1,5 +1,5 @@
 import { useState, useRef } from 'react';
-import { collection, doc, getDocs, limit, query, updateDoc, where } from 'firebase/firestore';
+import { collection, getDocs, limit, query, updateDoc, where } from 'firebase/firestore';
 import { db } from '../config/firebase';
 import { COLLECTIONS } from '../config/constants';
 import { ToyyibService } from '../services/toyyibService';
@@ -76,17 +76,8 @@ export function useToyyibPayment() {
         billPhone: (member.contact?.phone ?? member.contact?.phone) || '',
         categoryCode,
         memberId: member.id,
+        membershipYear: year,
       });
-
-      // 6. Write toyyib fields back to member's membership record
-      if (member.id) {
-        await updateDoc(doc(db, COLLECTIONS.MEMBERS, member.id), {
-          [`membership.${year}.toyyibBillCode`]: bill.billCode,
-          [`membership.${year}.toyyibPaymentUrl`]: bill.paymentUrl,
-          [`membership.${year}.toyyibPaymentStatus`]: '2',
-          [`membership.${year}.toyyibBillName`]: `${year} Renewal Membership`,
-        });
-      }
 
       return { ...bill, isExisting: false };
     } catch (e) {

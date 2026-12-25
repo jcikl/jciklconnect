@@ -28,6 +28,7 @@ import {
   getDoc,
   updateDoc,
   arrayUnion,
+  Timestamp,
 } from 'firebase/firestore';
 
 function chunkArray<T>(arr: T[], size: number): T[][] {
@@ -761,16 +762,19 @@ class ProjectFinancialService {
   /**
    * Get all project financial accounts (for admin/reporting purposes)
    */
-  async getAllProjectAccounts(year?: number): Promise<ProjectFinancialAccount[]> {
+  async getAllProjectAccounts(year?: number, selectedProjectIds?: readonly string[]): Promise<ProjectFinancialAccount[]> {
+    if (selectedProjectIds && selectedProjectIds.length === 0) return [];
+    const selected = selectedProjectIds ? new Set(selectedProjectIds) : null;
     return withDevMode(
       () => {
+        const accounts = Array.from(this.accounts.values()).filter(acc => !selected || selected.has(acc.projectId));
         if (year) {
-          return Array.from(this.accounts.values()).filter(acc => {
+          return accounts.filter(acc => {
             const pDate = acc.createdAt || new Date().toISOString();
             return new Date(pDate).getFullYear() === year;
           });
         }
-        return Array.from(this.accounts.values());
+        return accounts;
       },
       async () => {
     try {
@@ -781,7 +785,7 @@ class ProjectFinancialService {
       );
 
       let projects = projectsSnapshot.docs
-        .filter(doc => !['Draft', 'Submitted', 'Under Review', 'Rejected'].includes(doc.data().status ?? ''))
+        .filter(doc => (!selected || selected.has(doc.id)) && !['Draft', 'Submitted', 'Under Review', 'Rejected'].includes(doc.data().status ?? ''))
         .map(doc => ({ id: doc.id, ...doc.data() } as Project));
 
       if (year) {
@@ -857,9 +861,29 @@ class ProjectFinancialService {
       return accounts;
     } catch (error) {
       errorLoggingService.logError(error instanceof Error ? error : new Error(String(error)), { context: 'ProjectFinancialService.getAllProjectAccounts', year });
+      if (selected) throw error;
       return [];
     }
 });
+  }
+
+  /** Read all tracker transactions in a year, including legacy string dates. */
+  async getProjectTrackerTransactionsForYear(year: number): Promise<ProjectTransaction[]> {
+    return withDevMode(
+      () => MOCK_PROJECT_TRANSACTIONS.filter(tx => !year || new Date(tx.date).getFullYear() === year),
+      async () => {
+        const source = collection(db, COLLECTIONS.PROJECT_TRANSACTIONS);
+        const snapshots = year ? await Promise.all([
+          getDocs(query(source, where('date', '>=', `${year}-01-01`), where('date', '<', `${year + 1}-01-01`))),
+          getDocs(query(source, where('date', '>=', Timestamp.fromDate(new Date(year, 0, 1))), where('date', '<', Timestamp.fromDate(new Date(year + 1, 0, 1))))),
+        ]) : [await getDocs(source)];
+        return snapshots.flatMap(snapshot => snapshot.docs.map(document => ({
+          id: document.id,
+          ...document.data(),
+          date: document.data().date?.toDate?.()?.toISOString() || document.data().date,
+        } as ProjectTransaction)));
+      }
+    );
   }
 
   /**

@@ -36,6 +36,7 @@ import type { Transaction, BankAccount, ProjectFinancialAccount, TransactionSpli
 import type { PaymentRequest, Project, MembershipType } from '../types';
 import { involvesLo, KL_LO_NAME } from '../utils/loHosting.mjs';
 import { filterKlMembers } from '../utils/memberScope';
+import { projectIdsWithTransactions } from '../utils/projectAccountVisibility';
 
 export const UNASSIGNED_PROJECT_ID = 'UNASSIGNED_PROJECT';
 
@@ -81,6 +82,10 @@ export function useFinanceData(searchQuery?: string) {
   const [projectAccounts, setProjectAccounts] = useState<ProjectFinancialAccount[]>([]);
   const [projectTrackerSummary, setProjectTrackerSummary] = useState<Record<string, { income: number; expenses: number }>>({});
   const [loadingProjectAccounts, setLoadingProjectAccounts] = useState(false);
+  const [projectCardAccounts, setProjectCardAccounts] = useState<ProjectFinancialAccount[]>([]);
+  const [projectCardAccountsError, setProjectCardAccountsError] = useState<string | null>(null);
+  const [projectCardAccountsYear, setProjectCardAccountsYear] = useState<number | null>(null);
+  const projectAccountsLoadVersion = useRef(0);
   const [refNumberQuery, setRefNumberQuery] = useState('');
   const [reconciliationTx, setReconciliationTx] = useState<Transaction[]>([]);
   const [reconciliationPRs, setReconciliationPRs] = useState<PaymentRequest[]>([]);
@@ -245,15 +250,24 @@ export function useFinanceData(searchQuery?: string) {
   }, [reportYear, showToast]);
 
   const loadProjectAccounts = useCallback(async (year: number = projectAccountYearFilter, getIgnore?: () => boolean) => {
-    const stale = () => getIgnore?.() ?? false;
+    const version = ++projectAccountsLoadVersion.current;
+    const stale = () => version !== projectAccountsLoadVersion.current || (getIgnore?.() ?? false);
     setLoadingProjectAccounts(true);
+    setProjectCardAccountsError(null);
     try {
-      const [list, ptTrx] = await Promise.all([
+      const [list, ptTrx, bankTransactions, splits, annualTrackerTransactions] = await Promise.all([
         projectFinancialService.getAllProjectAccounts(year),
-        projectFinancialService.getAllProjectTrackerTransactions()
+        projectFinancialService.getAllProjectTrackerTransactions(),
+        FinanceService.getAllTransactions(),
+        FinanceService.getAllTransactionSplits(),
+        projectFinancialService.getProjectTrackerTransactionsForYear(year),
       ]);
+      const ids = projectIdsWithTransactions(year, bankTransactions, splits, annualTrackerTransactions);
+      const cardAccounts = await projectFinancialService.getAllProjectAccounts(undefined, ids);
       if (stale()) return;
       setProjectAccounts(list);
+      setProjectCardAccounts(cardAccounts);
+      setProjectCardAccountsYear(year);
 
       const ptSummary: Record<string, { income: number; expenses: number }> = {};
       ptTrx.forEach(tx => {
@@ -273,6 +287,7 @@ export function useFinanceData(searchQuery?: string) {
       if (!stale()) setProjectTrackerSummary(ptSummary);
     } catch (err) {
       if (stale()) return;
+      setProjectCardAccountsError('Unable to load project account cards. Please try again.');
       errorLoggingService.logError(
         err instanceof Error ? err : new Error(String(err)),
         { component: 'useFinanceData', action: 'loadProjectAccounts' }
@@ -794,6 +809,21 @@ export function useFinanceData(searchQuery?: string) {
       return pYear === projectAccountYearFilter;
     });
   }, [projectAccounts, projectAccountYearFilter, projects]);
+
+  const filteredProjectCardAccounts = useMemo(() => projectCardAccounts.filter(acc => {
+    const project = projects.find(p => p.id === acc.projectId);
+    return project ? involvesLo(project as any, KL_LO_NAME) : false;
+  }), [projectCardAccounts, projects]);
+
+  useEffect(() => {
+    if (moduleTab !== 'Project Account' || loadingProjectAccounts || projectCardAccountsError ||
+        projectCardAccountsYear !== projectAccountYearFilter || !selectedProjectFilter ||
+        selectedProjectFilter === UNASSIGNED_PROJECT_ID) return;
+    if (!filteredProjectCardAccounts.some(account => account.projectId === selectedProjectFilter)) {
+      setSelectedProjectFilter(null);
+    }
+  }, [moduleTab, loadingProjectAccounts, projectCardAccountsError, projectCardAccountsYear,
+    projectAccountYearFilter, selectedProjectFilter, filteredProjectCardAccounts]);
 
   const projectYears = useMemo(() => {
     const years = new Set<number>();
@@ -1977,6 +2007,8 @@ export function useFinanceData(searchQuery?: string) {
     uncategorizedProjectTxCount,
     projectAccountYearOptions,
     filteredProjectAccounts,
+    filteredProjectCardAccounts, projectCardAccountsError,
+    projectCardAccountsLoading: loadingProjectAccounts || (projectCardAccountsYear !== projectAccountYearFilter && !projectCardAccountsError),
     projectYears,
     filteredProjectsForModal,
     groupedProjectsForModal,
